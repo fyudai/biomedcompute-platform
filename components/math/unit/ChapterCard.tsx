@@ -18,7 +18,7 @@ export default function ChapterCard({
 }: Props) {
     return (
         <section id={chapter.id} className="rounded-2xl border bg-white p-8">
-            <Link href="">
+            <Link href={`#${chapter.id}`}>
                 <h3 className="text-xl font-semibold transition hover:text-sky-700">
                     Chapter {index + 1}: {chapter.title}
                 </h3>

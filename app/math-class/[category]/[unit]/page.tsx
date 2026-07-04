@@ -63,6 +63,7 @@ export default async function UnitPage({
                             <AboutCard
                                 objective={u.objective}
                                 chapters={u.chapters}
+                                resources={u.resources}
                             ></AboutCard>
 
                             {u.chapters.map((chapter, index) => (
@@ -71,7 +72,7 @@ export default async function UnitPage({
                                 </div>
                             ))}
 
-                            <SupportingMaterialCard />
+                            <SupportingMaterialCard resources={u.resources} />
                             <NextLearningCard />
                         </div>
                     </div>

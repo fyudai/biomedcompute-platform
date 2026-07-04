@@ -1,15 +1,27 @@
+import Link from "next/link";
+import ResourceLink from "./ResourceLink";
+import { nextLearningPaths } from "@/features/math-content/links";
+import type { MathResources } from "@/features/math-content/types";
+
 interface Props {
     objective: string;
     chapters: {
         title: string;
         id: string;
     }[];
+    resources?: MathResources;
 }
 
 export default function AboutCard({
     objective,
     chapters,
+    resources,
 }: Props) {
+    const materials = [
+        ...(resources?.reading ?? []),
+        ...(resources?.notes ?? []),
+    ];
+
     return (
         <div className="rounded-2xl border bg-white p-8">
             <h3 className="text-xl font-semibold">
@@ -27,10 +39,10 @@ export default function AboutCard({
                         Chapters
                     </h3>
                     <div className="mt-4 space-y-2">
-                        {chapters.map((unit, index) => (
-                            <a key={unit.id} href={`#${unit.id}`} className="">
+                        {chapters.map((chapter, index) => (
+                            <a key={chapter.id} href={`#${chapter.id}`} className="">
                                 <p className="text-slate-600 transition hover:text-sky-700">
-                                    {index + 1}. {unit.title}
+                                    {index + 1}. {chapter.title}
                                 </p>
                             </a>
                         ))}
@@ -44,16 +56,15 @@ export default function AboutCard({
                     </a>
                 </h3>
                 <div className="mt-4 space-y-2">
-                    <a key="furter-reading" href="">
-                        <p className="text-slate-600 transition hover:text-sky-700">
-                            Further reading
-                        </p>
-                    </a>
-                    <a key="supplementary-notes" href="">
-                        <p className="text-slate-600 transition hover:text-sky-700">
-                            Supplementary Notes
-                        </p>
-                    </a>
+                    {materials.length ? (
+                        materials.map((resource) => (
+                            <div key={resource.href}>
+                                <ResourceLink {...resource} />
+                            </div>
+                        ))
+                    ) : (
+                        <p className="text-sm text-slate-500">Coming soon</p>
+                    )}
                 </div>
             </div>
             <div className="mt-4 space-y-4">
@@ -63,16 +74,13 @@ export default function AboutCard({
                     </a>
                 </h3>
                 <div className="mt-4 space-y-2">
-                    <a key="coding-lab" href="">
-                        <p className="text-slate-600 transition hover:text-sky-700">
-                            Coding lab
-                        </p>
-                    </a>
-                    <a key="biomedical-applications" href="">
-                        <p className="text-slate-600 transition hover:text-sky-700">
-                            Biomedical applications
-                        </p>
-                    </a>
+                    {nextLearningPaths.map((path) => (
+                        <Link key={path.href} href={path.href} className="block">
+                            <p className="text-slate-600 transition hover:text-sky-700">
+                                {path.label}
+                            </p>
+                        </Link>
+                    ))}
                 </div>
             </div>
         </div>

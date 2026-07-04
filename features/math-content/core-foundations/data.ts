@@ -15,6 +15,15 @@ const units = [
         title: "Linear Algebra",
         objective: "Represent biomedical data as vectors and matrices, and understand the transformations that power dimensionality reduction and modeling.",
         chapters: linearAlgebraData,
+        resources: {
+            reading: [
+                { label: "MIT 18.06 Linear Algebra (OCW)", href: "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" },
+                { label: "3Blue1Brown — Essence of Linear Algebra", href: "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab" },
+            ],
+            notes: [
+                { label: "Immersive Linear Algebra (interactive book)", href: "http://immersivemath.com/ila/index.html" },
+            ],
+        },
     },
     {
         id: "probability-theory",

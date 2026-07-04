@@ -9,6 +9,16 @@ export interface MathChapter {
     lectures: MathLecture[];
 }
 
+export interface MathResource {
+    label: string;
+    href: string;
+}
+
+export interface MathResources {
+    reading?: MathResource[];
+    notes?: MathResource[];
+}
+
 export interface MathUnit {
     id: string;
     unit: number;
@@ -16,6 +26,7 @@ export interface MathUnit {
     href: string;
     objective: string;
     chapters: MathChapter[];
+    resources?: MathResources;
 }
 
 export interface MathCategory {

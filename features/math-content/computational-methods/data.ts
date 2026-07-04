@@ -15,6 +15,15 @@ const units = [
         title: "Information Theory",
         objective: "Learn how to quantify information and uncertainty.",
         chapters: informationTheoryData,
+        resources: {
+            reading: [
+                { label: "colah — Visual Information Theory", href: "https://colah.github.io/posts/2015-09-Visual-Information/" },
+                { label: "Shannon — A Mathematical Theory of Communication", href: "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf" },
+            ],
+            notes: [
+                { label: "MacKay — Information Theory, Inference & Learning (free book)", href: "https://www.inference.org.uk/mackay/itila/" },
+            ],
+        },
     },
     {
         id: "fourier-analysis",
