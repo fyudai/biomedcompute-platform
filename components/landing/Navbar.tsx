@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import Container from "@/components/ui/Container";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
-import { navigationLinks } from "@/features/landing/data";
+import { navLinks } from "@/features/landing/data";
 
 export default function Navbar() {
     return (
@@ -11,19 +11,23 @@ export default function Navbar() {
                 <nav className="flex items-center justify-between py-5">
 
                     {/* Logo */}
-                    <div className="font-semibold text-lg transition hover:text-brand">
-                        <Link href="/">
-                            BioMedCompute Lab
-                        </Link>
-                    </div>
+                    <Link
+                        href="/"
+                        className="font-display text-lg font-semibold text-ink transition hover:text-brand"
+                    >
+                        BioMedCompute Lab
+                    </Link>
 
-                    {/* Navigation */}
-                    <ul className="hidden md:flex gap-8">
-                        {navigationLinks.map((link) => (
+                    {/* Primary navigation */}
+                    <ul className="hidden items-center gap-8 md:flex">
+                        {navLinks.map((link) => (
                             <li key={link.label}>
-                                <a href={link.href}>
+                                <Link
+                                    href={link.href}
+                                    className="text-sm text-body transition hover:text-brand"
+                                >
                                     {link.label}
-                                </a>
+                                </Link>
                             </li>
                         ))}
                     </ul>

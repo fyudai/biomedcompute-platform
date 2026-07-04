@@ -2,7 +2,7 @@ import Container from "@/components/ui/Container";
 
 export default function Vision() {
     return (
-        <section className="py-28">
+        <section id="vision" className="scroll-mt-24 py-28">
             <Container>
                 <div className="max-w-3xl mx-auto text-center">
                     <h2 className="font-display text-4xl md:text-5xl font-medium tracking-tight">

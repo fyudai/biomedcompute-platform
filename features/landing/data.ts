@@ -1,42 +1,39 @@
 import { CTA_ROUTES } from "@/features/navigation/route";
 
-// Navigation Links in the header
-export const navigationLinks = [
-    {
-        label: "Laboratories",
-        href: "#",
-    },
-    {
-        label: "About",
-        href: "#",
-    },
-    {
-        label: "Documentation",
-        href: "#",
-    },
-    {
-        label: "GitHub",
-        href: "#",
-    },
+// Primary navigation (navbar) — the four frameworks plus About.
+export const navLinks = [
+    { label: "Math Class", href: CTA_ROUTES.mathClass },
+    { label: "Coding Labs", href: CTA_ROUTES.codingLabs },
+    { label: "Research", href: CTA_ROUTES.researchApplications },
+    { label: "Journal Club", href: CTA_ROUTES.journalClub },
+    { label: "About", href: "/about" },
 ];
 
-// Navigation Links in the footer
-export const footerLinks = [
+// Footer navigation — grouped into columns. `external` links open in a new tab.
+// NOTE: replace the GitHub / Contact placeholders with real destinations.
+export const footerSections = [
     {
-        label: "Laboratories",
-        href: "#",
+        title: "Learn",
+        links: [
+            { label: "Mathematical Foundation Class", href: CTA_ROUTES.mathClass },
+            { label: "Computational Methods & Implementation Lab", href: CTA_ROUTES.codingLabs },
+            { label: "Research Applications & Case Studies", href: CTA_ROUTES.researchApplications },
+            { label: "Frontier Research Journal Club", href: CTA_ROUTES.journalClub },
+        ],
     },
     {
-        label: "About",
-        href: "#",
+        title: "Platform",
+        links: [
+            { label: "About", href: "/about" },
+            { label: "Our Vision", href: "/#vision" },
+        ],
     },
     {
-        label: "Documentation",
-        href: "#",
-    },
-    {
-        label: "GitHub",
-        href: "#",
+        title: "Connect",
+        links: [
+            { label: "GitHub", href: "https://github.com/yudai-fukae", external: true },
+            { label: "Contact", href: "mailto:contact@biomedcompute.dev", external: true },
+        ],
     },
 ]
 
