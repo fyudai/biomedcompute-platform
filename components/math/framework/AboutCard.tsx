@@ -11,13 +11,13 @@ export default function AboutCard({
     units,
 }: Props) {
     return (
-        <div className="rounded-2xl border bg-white p-8">
+        <div className="rounded-2xl border bg-card p-8">
             <h3 className="text-xl font-semibold">
                 About this class
             </h3>
             <div className="mt-4 space-y-4">
                 <div>
-                    <p className="font-medium text-slate-600">
+                    <p className="font-medium text-muted">
                         {objective}
                     </p>
                 </div>
@@ -29,7 +29,7 @@ export default function AboutCard({
                     <div className="mt-4 space-y-2">
                         {units.map((unit, index) => (
                             <a key={unit.id} href={`#${unit.id}`} className="">
-                                <p className="text-slate-600 transition hover:text-sky-700">
+                                <p className="text-muted transition hover:text-brand">
                                     {index + 1}. {unit.title}
                                 </p>
                             </a>

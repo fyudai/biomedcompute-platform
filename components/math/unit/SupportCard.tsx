@@ -10,7 +10,7 @@ export default function SupportingMaterialCard({ resources }: Props) {
     const notes = resources?.notes ?? [];
 
     return (
-        <div id="supporting-materials" className="rounded-2xl border bg-white p-8 scroll-mt-25">
+        <div id="supporting-materials" className="rounded-2xl border bg-card p-8 scroll-mt-25">
             <h3 className="text-xl font-semibold">
                 Supporting Materials
             </h3>
@@ -26,7 +26,7 @@ export default function SupportingMaterialCard({ resources }: Props) {
                             ))}
                         </div>
                     ) : (
-                        <p className="text-sm text-slate-500">Coming soon</p>
+                        <p className="text-sm text-muted">Coming soon</p>
                     )}
                 </div>
                 <div className="col-span-1 space-y-3">
@@ -40,7 +40,7 @@ export default function SupportingMaterialCard({ resources }: Props) {
                             ))}
                         </div>
                     ) : (
-                        <p className="text-sm text-slate-500">Coming soon</p>
+                        <p className="text-sm text-muted">Coming soon</p>
                     )}
                 </div>
             </div>

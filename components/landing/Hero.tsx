@@ -9,10 +9,10 @@ export default function Hero() {
             <Container>
                 {/* Main text */}
                 <div className="text-center">
-                    <h1 className="font-serif text-6xl md:text-7xl/25 font-medium tracking-tight">
+                    <h1 className="font-display text-6xl md:text-7xl/25 font-medium tracking-tight">
                         Building Computational Intuition
                         <br />
-                        <span className="text-slate-500">
+                        <span className="text-muted">
                             in Biomedical Research
                         </span>
                     </h1>
@@ -30,18 +30,18 @@ export default function Hero() {
                                     w-full
                                     rounded-2xl
                                     border
-                                    bg-white
+                                    bg-card
                                     p-6
                                     text-left
                                     transition
-                                    hover:bg-sky-100
+                                    hover:bg-brand-soft
                                     min-h-[180px]
                                     h-full"
                             >
                                 <h3 className="text-lg font-semibold">
                                     {cta.title}
                                 </h3>
-                                <p className="mt-3 text-sm text-slate-600">
+                                <p className="mt-3 text-sm text-muted">
                                     {cta.description}
                                 </p>
                                 <div className="mt-6 text-sm font-medium">
@@ -52,8 +52,10 @@ export default function Hero() {
                     ))}
                 </div>
 
-                <div className="mt-8 text-5xl text-red-800 text-center">
-                    Currently under active development.
+                <div className="mt-8 flex justify-center">
+                    <span className="rounded-full bg-brand-soft px-4 py-1.5 text-sm font-medium text-brand">
+                        Currently under active development
+                    </span>
                 </div>
             </Container>
         </section>

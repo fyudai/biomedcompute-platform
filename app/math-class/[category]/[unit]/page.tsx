@@ -53,7 +53,7 @@ export default async function UnitPage({
 
                         {/* RIGHT */}
                         <div className="col-span-9 space-y-8">
-                            <h1 className="font-serif text-4xl">
+                            <h1 className="font-display text-4xl">
                                 Unit {u.unit}: {u.title}
                             </h1>
                             <AboutCard

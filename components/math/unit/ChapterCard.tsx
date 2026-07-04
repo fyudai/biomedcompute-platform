@@ -17,16 +17,16 @@ export default function ChapterCard({
     index,
 }: Props) {
     return (
-        <section id={chapter.id} className="rounded-2xl border bg-white p-8">
+        <section id={chapter.id} className="rounded-2xl border bg-card p-8">
             <Link href={`#${chapter.id}`}>
-                <h3 className="text-xl font-semibold transition hover:text-sky-700">
+                <h3 className="text-xl font-semibold transition hover:text-brand">
                     Chapter {index + 1}: {chapter.title}
                 </h3>
             </Link>
 
             <div className="mt-6 space-y-2">
                 {chapter.lectures.map((lec, i) => (
-                    <p key={i} className="text-slate-600">
+                    <p key={i} className="text-muted">
                         {i + 1}. {lec.title}
                     </p>
                 ))}

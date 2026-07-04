@@ -25,7 +25,7 @@ export default function FrameworkSection({
                 >
                     {/* TEXT BLOCK */}
                     <div className={`sticky top-24 h-fit ${reverse ? "md:col-start-2" : ""}`}>
-                        <h2 className="font-serif text-4xl/13 font-medium tracking-tight">
+                        <h2 className="font-display text-4xl/13 font-medium tracking-tight">
                             {/*title*/}
                             {output.map((out) => (
                                 <p key={`${out.index}-${out.value}`}>
@@ -33,7 +33,7 @@ export default function FrameworkSection({
                                 </p>
                             ))}
                         </h2>
-                        <p className="mt-4 text-lg text-slate-600 leading-relaxed">
+                        <p className="mt-4 text-lg text-muted leading-relaxed">
                             {description}
                         </p>
                     </div>
@@ -48,10 +48,10 @@ export default function FrameworkSection({
                                     border
                                     p-6
                                     transition
-                                    hover:bg-sky-50
+                                    hover:bg-brand-soft
                                     "
                             >
-                                <h3 className="font-serif font-semibold">
+                                <h3 className="font-display font-semibold">
                                     {item}
                                 </h3>
                             </div>

@@ -9,7 +9,7 @@ interface Props {
 // new-tab anchor (marked with ↗).
 export default function ResourceLink({ label, href }: Props) {
     const isExternal = /^https?:\/\//.test(href);
-    const className = "text-slate-600 transition hover:text-sky-700";
+    const className = "text-muted transition hover:text-brand";
 
     if (isExternal) {
         return (

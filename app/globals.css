@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------------------------------------------------------------------------
+   Theme palettes. Each theme overrides the same set of semantic variables;
+   the @theme block below maps them to Tailwind color/font utilities, so every
+   `text-brand` / `bg-card` / `font-display` reacts to the active [data-theme].
+   --------------------------------------------------------------------------- */
+:root,
+[data-theme="clinical"] {
+    --surface: #f7fafb;
+    --card: #ffffff;
+    --ink: #0f2530;
+    --body: #33454d;
+    --muted: #647680;
+    --faint: #94a3ab;
+    --hairline: #d5dee2;
+    --brand: #0e7490;
+    --brand-strong: #0b5261;
+    --brand-soft: #dcf0f4;
+    --progress: #16803c;
+    --footer: #0f2530;
+    --footer-text: #c5d3d8;
+    --f-display: var(--font-inter, system-ui, sans-serif);
+    --f-body: var(--font-inter, system-ui, sans-serif);
+}
+
+[data-theme="spectral"] {
+    --surface: #fbfaff;
+    --card: #ffffff;
+    --ink: #1b1233;
+    --body: #3a3350;
+    --muted: #6c6482;
+    --faint: #a49cb8;
+    --hairline: #e6e1f0;
+    --brand: #7c3aed;
+    --brand-strong: #6025c9;
+    --brand-soft: #efe8fe;
+    --progress: #7c3aed;
+    --footer: #1b1233;
+    --footer-text: #d0c8e2;
+    --f-display: var(--font-sora, system-ui, sans-serif);
+    --f-body: var(--font-inter, system-ui, sans-serif);
+}
+
+[data-theme="histology"] {
+    --surface: #fbf6f8;
+    --card: #ffffff;
+    --ink: #2a1626;
+    --body: #4a3340;
+    --muted: #7c6470;
+    --faint: #b09aa4;
+    --hairline: #ecdde5;
+    --brand: #be185d;
+    --brand-strong: #9d174d;
+    --brand-soft: #fbe4ee;
+    --progress: #059669;
+    --footer: #2a1626;
+    --footer-text: #e3d3db;
+    --f-display: var(--font-fraunces, Georgia, serif);
+    --f-body: var(--font-inter, system-ui, sans-serif);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --color-surface: var(--surface);
+    --color-card: var(--card);
+    --color-ink: var(--ink);
+    --color-body: var(--body);
+    --color-muted: var(--muted);
+    --color-faint: var(--faint);
+    --color-hairline: var(--hairline);
+    --color-brand: var(--brand);
+    --color-brand-strong: var(--brand-strong);
+    --color-brand-soft: var(--brand-soft);
+    --color-progress: var(--progress);
+    --color-footer: var(--footer);
+    --color-footer-text: var(--footer-text);
+    --font-display: var(--f-display);
+    --font-body: var(--f-body);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+    /* Bare `border`/`border-b`/`border-l` pick up the themed hairline. */
+    * {
+        border-color: var(--hairline);
+    }
+    body {
+        background: var(--surface);
+        color: var(--body);
+        font-family: var(--f-body);
+    }
 }

@@ -17,7 +17,7 @@ export default function MathSidebar() {
         <aside className="sticky top-24 flex max-h-[calc(100vh-8rem)] flex-col">
             {/* Back to the whole class */}
             <Link href="/math-class">
-                <h3 className="font-serif text-2xl font-medium border-b pb-4 transition hover:text-sky-700">
+                <h3 className="font-display text-2xl font-medium border-b pb-4 transition hover:text-brand">
                     Mathematical Foundation Class
                 </h3>
             </Link>
@@ -31,8 +31,8 @@ export default function MathSidebar() {
                             {/* Module header */}
                             <Link
                                 href={category.href}
-                                className={`text-sm font-semibold transition hover:text-sky-700 ${
-                                    isActiveCategory ? "text-sky-700" : "text-slate-900"
+                                className={`text-sm font-semibold transition hover:text-brand ${
+                                    isActiveCategory ? "text-brand" : "text-ink"
                                 }`}
                             >
                                 {category.title}
@@ -47,17 +47,17 @@ export default function MathSidebar() {
                                             key={unit.id}
                                             href={unit.href}
                                             aria-current={isActiveUnit ? "page" : undefined}
-                                            className={`block text-sm transition hover:text-sky-700 ${
+                                            className={`block text-sm transition hover:text-brand ${
                                                 isActiveCategory
                                                     ? ""
                                                     : "opacity-60 hover:opacity-100"
                                             } ${
                                                 isActiveUnit
-                                                    ? "font-medium text-sky-700"
-                                                    : "text-slate-600"
+                                                    ? "font-medium text-brand"
+                                                    : "text-muted"
                                             }`}
                                         >
-                                            <span className="text-xs text-slate-400">
+                                            <span className="text-xs text-faint">
                                                 Unit {index + 1}
                                             </span>
                                             <span className="block">{unit.title}</span>

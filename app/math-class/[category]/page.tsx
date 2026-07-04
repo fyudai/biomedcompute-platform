@@ -49,7 +49,7 @@ export default async function CategoryPage({
 
                         {/* RIGHT */}
                         <div className="col-span-9 space-y-8">
-                            <h1 className="font-serif text-4xl">
+                            <h1 className="font-display text-4xl">
                                 {found.title}
                             </h1>
                             <AboutCard
