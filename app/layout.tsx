@@ -26,8 +26,8 @@ export const metadata: Metadata = {
         "An interactive scientific-computing platform for learning and applying computational methods in biomedical research.",
 };
 
-// Applies the saved theme before first paint to avoid a flash of the default.
-const themeScript = `(function(){try{var t=localStorage.getItem('bmc-theme');if(!t||['clinical','spectral','histology'].indexOf(t)<0)t='clinical';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','clinical');}})();`;
+// Applies the saved theme + resolved mode before first paint to avoid a flash.
+const themeScript = `(function(){try{var d=document.documentElement;var t=localStorage.getItem('bmc-theme');if(!t||['clinical','spectral','histology'].indexOf(t)<0)t='clinical';d.setAttribute('data-theme',t);var m=localStorage.getItem('bmc-mode')||'system';var dark=m==='dark'||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-mode',dark?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','clinical');document.documentElement.setAttribute('data-mode','light');}})();`;
 
 export default function RootLayout({
     children,
@@ -38,6 +38,7 @@ export default function RootLayout({
         <html
             lang="en"
             data-theme="clinical"
+            data-mode="light"
             suppressHydrationWarning
             className={`${inter.variable} ${sora.variable} ${fraunces.variable} h-full antialiased`}
         >
