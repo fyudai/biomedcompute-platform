@@ -38,7 +38,7 @@ export default async function UnitPage({
     const found = getUnit(category, unit);
     if (!found) notFound();
 
-    const { category: cat, unit: u } = found;
+    const u = found.unit;
 
     return (
         <div>
@@ -48,11 +48,7 @@ export default async function UnitPage({
                     <div className="grid grid-cols-12 gap-12">
                         {/* LEFT */}
                         <div className="col-span-3">
-                            <Sidebar
-                                href={cat.href}
-                                title={cat.title}
-                                units={cat.units}
-                            />
+                            <Sidebar />
                         </div>
 
                         {/* RIGHT */}

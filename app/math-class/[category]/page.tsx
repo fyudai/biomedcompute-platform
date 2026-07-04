@@ -44,11 +44,7 @@ export default async function CategoryPage({
                     <div className="grid grid-cols-12 gap-12">
                         {/* LEFT */}
                         <div className="col-span-3">
-                            <Sidebar
-                                href={found.href}
-                                title={found.title}
-                                units={found.units}
-                            />
+                            <Sidebar />
                         </div>
 
                         {/* RIGHT */}
