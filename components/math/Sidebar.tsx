@@ -14,7 +14,7 @@ export default function MathSidebar() {
     );
 
     return (
-        <aside className="sticky top-24 h-fit">
+        <aside className="sticky top-24 flex max-h-[calc(100vh-8rem)] flex-col">
             {/* Back to the whole class */}
             <Link href="/math-class">
                 <h3 className="font-serif text-2xl font-medium border-b pb-4 transition hover:text-sky-700">
@@ -22,7 +22,7 @@ export default function MathSidebar() {
                 </h3>
             </Link>
 
-            <nav className="mt-6 space-y-6">
+            <nav className="mt-6 space-y-6 overflow-y-auto">
                 {mathClassData.map((category) => {
                     const isActiveCategory = category.id === activeCategory?.id;
 
@@ -38,7 +38,7 @@ export default function MathSidebar() {
                                 {category.title}
                             </Link>
 
-                            {/* Units */}
+                            {/* Units — dimmed for non-active modules */}
                             <div className="mt-3 space-y-3 border-l pl-4">
                                 {category.units.map((unit, index) => {
                                     const isActiveUnit = pathname === unit.href;
@@ -48,6 +48,10 @@ export default function MathSidebar() {
                                             href={unit.href}
                                             aria-current={isActiveUnit ? "page" : undefined}
                                             className={`block text-sm transition hover:text-sky-700 ${
+                                                isActiveCategory
+                                                    ? ""
+                                                    : "opacity-60 hover:opacity-100"
+                                            } ${
                                                 isActiveUnit
                                                     ? "font-medium text-sky-700"
                                                     : "text-slate-600"
