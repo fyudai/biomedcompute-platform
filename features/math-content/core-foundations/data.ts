@@ -1,3 +1,5 @@
+import type { MathUnit } from "../types"
+
 import { linearAlgebraData } from "./linear-algebra/data"
 import { probabilityTheoryData } from "./probability-theory/data"
 import { statisticsData } from "./statistics/data"
@@ -5,47 +7,50 @@ import { calculusData } from "./calculus/data"
 import { optimizationData } from "./optimization/data"
 import { numericalMethodData } from "./numerical-methods/data"
 
-export const coreFoundationData = [
+const CATEGORY = "core-foundations"
+
+const units = [
     {
         id: "linear-algebra",
-        unit: 1,
         title: "Linear Algebra",
-        href: "/math-class/core-foundations/linear-algebra",
+        objective: "Represent biomedical data as vectors and matrices, and understand the transformations that power dimensionality reduction and modeling.",
         chapters: linearAlgebraData,
     },
     {
         id: "probability-theory",
-        unit: 2,
         title: "Probability Theory",
-        href: "/math-class/core-foundations/probability-theory",
-        chapters: probabilityTheoryData
+        objective: "Quantify uncertainty in biological measurements and reason about random events.",
+        chapters: probabilityTheoryData,
     },
     {
         id: "statistics",
-        unit: 3,
         title: "Statistics",
-        href: "/math-class/core-foundations/statistics",
-        chapters: statisticsData
+        objective: "Draw reliable conclusions from noisy experimental and clinical data.",
+        chapters: statisticsData,
     },
     {
         id: "calculus",
-        unit: 4,
         title: "Calculus",
-        href: "/math-class/core-foundations/calculus",
-        chapters: calculusData
+        objective: "Understand rates of change and accumulation that underlie continuous models and learning algorithms.",
+        chapters: calculusData,
     },
     {
         id: "optimization",
-        unit: 5,
         title: "Optimization",
-        href: "/math-class/core-foundations/optimization",
-        chapters: optimizationData
+        objective: "Find the best parameters for models by minimizing objective functions.",
+        chapters: optimizationData,
     },
     {
-        id: "numerical-method",
-        unit: 6,
-        title: "Numerical Method",
-        href: "/math-class/core-foundations/numerical-method",
-        chapters: numericalMethodData
+        id: "numerical-methods",
+        title: "Numerical Methods",
+        objective: "Compute reliably with finite-precision arithmetic and approximate solutions to hard problems.",
+        chapters: numericalMethodData,
     },
 ]
+
+// Derive `unit` numbering and `href` from ids so routes and links never drift.
+export const coreFoundationData: MathUnit[] = units.map((unit, index) => ({
+    ...unit,
+    unit: index + 1,
+    href: `/math-class/${CATEGORY}/${unit.id}`,
+}))

@@ -1,19 +1,45 @@
+import { notFound } from "next/navigation";
+
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
-import Container from "@/components/ui/Container"
-import Sidebar from "@/components/math/Sidebar"
+import Container from "@/components/ui/Container";
+import Sidebar from "@/components/math/Sidebar";
 import AboutCard from "@/components/math/unit/AboutCard";
 import ChapterCard from "@/components/math/unit/ChapterCard";
 import SupportingMaterialCard from "@/components/math/unit/SupportCard";
 import NextLearningCard from "@/components/math/unit/NextLearningCard";
 
-import { computationalMethodsData } from "@/features/math-content/computational-methods/data";
-import { informationTheoryData } from "@/features/math-content/computational-methods/information-theory/data";
+import { getUnit, unitParams } from "@/features/math-content/registry";
 
-export default function Page() {
-    const OBJECTIVE = "Learn how to quantify information and uncertainty."
-    const TITLTE = "Unit 1: Information Theory"
-    const href = "/math-class/computational-mathematics"
+export function generateStaticParams() {
+    return unitParams();
+}
+
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ category: string; unit: string }>;
+}) {
+    const { category, unit } = await params;
+    const found = getUnit(category, unit);
+    return {
+        title: found
+            ? `${found.unit.title} — BioMedCompute Lab`
+            : "Not Found — BioMedCompute Lab",
+    };
+}
+
+export default async function UnitPage({
+    params,
+}: {
+    params: Promise<{ category: string; unit: string }>;
+}) {
+    const { category, unit } = await params;
+    const found = getUnit(category, unit);
+    if (!found) notFound();
+
+    const { category: cat, unit: u } = found;
+
     return (
         <div>
             <Navbar></Navbar>
@@ -23,45 +49,35 @@ export default function Page() {
                         {/* LEFT */}
                         <div className="col-span-3">
                             <Sidebar
-                                href="/math-class/computational-mathematics"
-                                title="Computational Mathematics"
-                                units={computationalMethodsData}
+                                href={cat.href}
+                                title={cat.title}
+                                units={cat.units}
                             />
                         </div>
 
                         {/* RIGHT */}
                         <div className="col-span-9 space-y-8">
                             <h1 className="font-serif text-4xl">
-                                {TITLTE}
+                                Unit {u.unit}: {u.title}
                             </h1>
                             <AboutCard
-                                objective={OBJECTIVE}
-                                chapters={informationTheoryData}
+                                objective={u.objective}
+                                chapters={u.chapters}
                             ></AboutCard>
 
-                            {informationTheoryData.map((chapter, index) => (
+                            {u.chapters.map((chapter, index) => (
                                 <div key={chapter.id} id={chapter.id} className="scroll-mt-25">
-                                    <ChapterCard
-                                        key={chapter.id}
-                                        index={index}
-                                        chapter={chapter}>
-                                    </ChapterCard>
+                                    <ChapterCard index={index} chapter={chapter}></ChapterCard>
                                 </div>
-
                             ))}
 
                             <SupportingMaterialCard />
-
-
                             <NextLearningCard />
-
                         </div>
-
                     </div>
-
                 </Container>
             </section>
             <Footer></Footer>
         </div>
-    )
+    );
 }

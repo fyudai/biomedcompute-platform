@@ -1,49 +1,40 @@
-export const differentialEquationsData = [
-    {
-        chapter: 1,
-        id: "1",
-        title: "Chapter 1",
-        lectures: [
-            {
-                id: "1",
-                title: "1-1"
-            },
-            {
-                id: "2",
-                title: "2-2"
-            },
-        ]
-    },
+import type { MathChapter } from "../../types"
 
+export const differentialEquationsData: MathChapter[] = [
     {
-        chapter: 2,
-        id: "2",
-        title: "Chapter 2",
+        id: "ordinary-differential-equations",
+        title: "Ordinary Differential Equations",
         lectures: [
-            {
-                id: "1",
-                title: "2-1"
-            },
-            {
-                id: "2",
-                title: "2-2"
-            },
-        ]
+            { id: "l1", title: "First-order ODEs" },
+            { id: "l2", title: "Linear systems of ODEs" },
+            { id: "l3", title: "Stability of equilibria" },
+        ],
     },
-
     {
-        chapter: 3,
-        id: "3",
-        title: "Chapter 3",
+        id: "solution-methods",
+        title: "Solution Methods",
         lectures: [
-            {
-                id: "1",
-                title: "3-1"
-            },
-            {
-                id: "2",
-                title: "3-2"
-            },
-        ]
+            { id: "l1", title: "Separation of variables" },
+            { id: "l2", title: "Integrating factors" },
+            { id: "l3", title: "Laplace transforms" },
+        ],
+    },
+    {
+        id: "partial-differential-equations",
+        title: "Partial Differential Equations",
+        lectures: [
+            { id: "l1", title: "The heat / diffusion equation" },
+            { id: "l2", title: "The wave equation" },
+            { id: "l3", title: "Boundary and initial conditions" },
+        ],
+    },
+    {
+        id: "biomedical-modeling",
+        title: "Biomedical Modeling",
+        lectures: [
+            { id: "l1", title: "Compartmental (pharmacokinetic) models" },
+            { id: "l2", title: "Reaction–diffusion systems" },
+            { id: "l3", title: "Numerical simulation" },
+        ],
     },
 ]

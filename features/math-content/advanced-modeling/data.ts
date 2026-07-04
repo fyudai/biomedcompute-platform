@@ -1,43 +1,48 @@
+import type { MathUnit } from "../types"
+
 import { bayesianInferenceData } from "./bayesian-inference/data"
 import { variationalMethodsData } from "./variational-methods/data"
 import { informationGeometoryData } from "./information-geometory/data"
 import { manifoldLearningData } from "./manifold-learning/data"
 import { controlTheoryData } from "./control-theory/data"
 
-export const advancedModelingData = [
+const CATEGORY = "advanced-modeling"
+
+const units = [
     {
         id: "bayesian-inference",
-        unit: 1,
         title: "Bayesian Inference",
-        href: "/math-class/advanced-modeling/bayesian-inference",
-        chapters: bayesianInferenceData
+        objective: "Reason about model parameters with full probabilistic uncertainty.",
+        chapters: bayesianInferenceData,
     },
     {
-        id: "valiational-method",
-        unit: 2,
-        title: "Valiational Method",
-        href: "/math-class/advanced-modeling/valiational-method",
-        chapters: variationalMethodsData
+        id: "variational-methods",
+        title: "Variational Methods",
+        objective: "Turn intractable inference problems into tractable optimization.",
+        chapters: variationalMethodsData,
     },
     {
-        id: "information-geometory",
-        unit: 3,
-        title: "Information Geometory",
-        href: "/math-class/advanced-modeling/information-geometory",
-        chapters: informationGeometoryData
+        id: "information-geometry",
+        title: "Information Geometry",
+        objective: "Treat families of probability distributions as geometric spaces.",
+        chapters: informationGeometoryData,
     },
     {
         id: "manifold-learning",
-        unit: 4,
         title: "Manifold Learning",
-        href: "/math-class/advanced-modeling/manifold-learning",
-        chapters: manifoldLearningData
+        objective: "Uncover the low-dimensional structure hidden in high-dimensional biomedical data.",
+        chapters: manifoldLearningData,
     },
     {
         id: "control-theory",
-        unit: 5,
         title: "Control Theory",
-        href: "/math-class/advanced-modeling/control-theory",
-        chapters: controlTheoryData
+        objective: "Steer dynamic biological systems toward desired states with feedback.",
+        chapters: controlTheoryData,
     },
 ]
+
+export const advancedModelingData: MathUnit[] = units.map((unit, index) => ({
+    ...unit,
+    unit: index + 1,
+    href: `/math-class/${CATEGORY}/${unit.id}`,
+}))
