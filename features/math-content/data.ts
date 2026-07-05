@@ -1,8 +1,30 @@
 import type { MathCategory } from "./types"
+import type { ApproachStep } from "@/features/pillars/types"
 
 import { coreFoundationData } from "./core-foundations/data"
 import { computationalMethodsData } from "./computational-methods/data"
 import { advancedModelingData } from "./advanced-modeling/data"
+
+// How the Math Class teaches — mirrors the roadmap philosophy:
+// "Understand the mathematics → Develop intuition → Connect to computation."
+// Motivation and intuition come before formalism; derivations stay optional.
+export const mathApproach: ApproachStep[] = [
+    {
+        title: "Understand",
+        description:
+            "Begin with the scientific question that motivated the mathematics, then its core concepts — motivation before equations.",
+    },
+    {
+        title: "Intuit",
+        description:
+            "Build intuition by seeing each idea geometrically and statistically, grasping what the equations mean rather than memorizing them.",
+    },
+    {
+        title: "Connect",
+        description:
+            "Bridge every concept to the algorithms it becomes and the biomedical problems it helps solve — from linear algebra to optimization.",
+    },
+]
 
 export const mathClassData: MathCategory[] = [
     {
