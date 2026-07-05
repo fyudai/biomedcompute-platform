@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { AccentBar, accentCardClass } from "@/components/ui/Card";
+import CardEyebrow from "@/components/ui/CardEyebrow";
+import NumberedRow from "@/components/ui/NumberedRow";
 
 interface Props {
     unit: {
@@ -18,23 +21,15 @@ export default function UnitCard({
     index,
 }: Props) {
     return (
-        <section
-            id={unit.id}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-hairline bg-card p-8 shadow-sm transition-all duration-300 hover:border-brand hover:shadow-lg hover:shadow-brand/5"
-        >
-            {/* Accent bar that fills in on hover */}
-            <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-brand transition-transform duration-300 group-hover:scale-x-100" />
+        <section id={unit.id} className={`${accentCardClass} p-8`}>
+            <AccentBar />
 
-            {/* Eyebrow */}
-            <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.14em] text-faint">
-                <span className="tabular-nums text-brand">
-                    Unit {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="h-px flex-1 bg-hairline transition-colors duration-300 group-hover:bg-brand/40" />
-                <span className="tabular-nums">
-                    {unit.chapters.length} Chapters
-                </span>
-            </div>
+            <CardEyebrow
+                left={`Unit ${String(index + 1).padStart(2, "0")}`}
+                right={`${unit.chapters.length} Chapters`}
+                accentLeft
+                hoverRule
+            />
 
             {/* Title */}
             <Link href={unit.href} className="group/title mt-4 flex items-baseline gap-2">
@@ -52,14 +47,9 @@ export default function UnitCard({
             {/* Chapters */}
             <ul className="mt-6 divide-y divide-hairline border-t border-hairline">
                 {unit.chapters.map((chapter, i) => (
-                    <li key={chapter.id} className="flex items-start gap-3 py-2.5 text-sm">
-                        <span className="w-6 shrink-0 tabular-nums text-xs font-semibold text-faint">
-                            {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <span className="flex-1 text-body">
-                            {chapter.title}
-                        </span>
-                    </li>
+                    <NumberedRow key={chapter.id} index={i}>
+                        {chapter.title}
+                    </NumberedRow>
                 ))}
             </ul>
         </section>

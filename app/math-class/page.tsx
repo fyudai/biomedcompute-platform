@@ -2,8 +2,9 @@ import Container from "@/components/ui/Container"
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
 import MathClassHero from "@/components/math/MathClassHero";
-import MathApproachSection from "@/components/math/MathApproachSection";
+import ApproachSection from "@/components/pillars/ApproachSection";
 import MathCurriculumSection from "@/components/math/MathCurriculumSection";
+import { mathApproach } from "@/features/math-content/data";
 
 export default function MathClassPage() {
     return (
@@ -15,7 +16,7 @@ export default function MathClassPage() {
                     <MathClassHero />
 
                     {/* Approach */}
-                    <MathApproachSection />
+                    <ApproachSection steps={mathApproach} />
 
                     {/* Curriculum */}
                     <MathCurriculumSection />

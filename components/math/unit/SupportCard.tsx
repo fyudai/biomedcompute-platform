@@ -1,4 +1,6 @@
 import ResourceLink from "./ResourceLink";
+import { Eyebrow, panelClass } from "@/components/ui/Card";
+import CardEyebrow from "@/components/ui/CardEyebrow";
 import type { MathResources } from "@/features/math-content/types";
 
 interface Props {
@@ -14,10 +16,7 @@ function ResourceColumn({
 }) {
     return (
         <div className="col-span-1">
-            <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.14em] text-faint">
-                <span>{title}</span>
-                <span className="h-px flex-1 bg-hairline" />
-            </div>
+            <CardEyebrow left={title} />
             {items.length ? (
                 <ul className="mt-3 space-y-2 text-sm">
                     {items.map((resource) => (
@@ -38,14 +37,8 @@ export default function SupportingMaterialCard({ resources }: Props) {
     const notes = resources?.notes ?? [];
 
     return (
-        <div
-            id="supporting-materials"
-            className="rounded-2xl border border-hairline bg-card p-8 shadow-sm scroll-mt-25"
-        >
-            {/* Eyebrow */}
-            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
-                Supporting Materials
-            </span>
+        <div id="supporting-materials" className={`${panelClass} scroll-mt-25`}>
+            <Eyebrow>Supporting Materials</Eyebrow>
 
             <div className="mt-6 grid grid-cols-2 gap-12">
                 <ResourceColumn title="Further reading" items={reading} />

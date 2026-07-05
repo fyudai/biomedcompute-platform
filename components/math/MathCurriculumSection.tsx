@@ -1,4 +1,4 @@
-import MathCarriculumCard from "@/components/math/MathCurriculumCard"
+import MathCurriculumCard from "@/components/math/MathCurriculumCard"
 import { mathClassData } from "@/features/math-content/data"
 
 export default function MathCurriculumSection() {
@@ -9,7 +9,7 @@ export default function MathCurriculumSection() {
             </h2>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
                 {mathClassData.map((category) => (
-                    <MathCarriculumCard
+                    <MathCurriculumCard
                         key={category.id}
                         category={category}
                     />

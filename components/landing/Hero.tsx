@@ -1,4 +1,5 @@
 import Container from "@/components/ui/Container";
+import { AccentBar } from "@/components/ui/Card";
 import { CTAButtons } from "@/features/landing/data";
 
 import Link from "next/link";
@@ -30,8 +31,7 @@ export default function Hero() {
                             href={cta.href}
                             className="group relative flex h-full min-h-[220px] flex-col overflow-hidden rounded-2xl border border-hairline bg-card p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                         >
-                            {/* Accent bar that fills in on hover */}
-                            <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-brand transition-transform duration-300 group-hover:scale-x-100" />
+                            <AccentBar />
 
                             {/* Numbered eyebrow */}
                             <div className="flex items-center gap-2.5">

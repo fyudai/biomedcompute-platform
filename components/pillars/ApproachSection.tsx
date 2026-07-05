@@ -1,13 +1,22 @@
-import { mathApproach } from "@/features/math-content/data";
+import type { ApproachStep } from "@/features/pillars/types";
 
-export default function MathApproachSection() {
+interface Props {
+    steps: ApproachStep[];
+    heading?: string;
+}
+
+// The numbered "approach" step trio shared by every framework page.
+export default function ApproachSection({
+    steps,
+    heading = "The approach",
+}: Props) {
     return (
         <div className="mt-20">
             <h2 className="font-display text-2xl font-medium text-ink">
-                The approach
+                {heading}
             </h2>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
-                {mathApproach.map((step, index) => (
+                {steps.map((step, index) => (
                     <div
                         key={step.title}
                         className="rounded-2xl border bg-card p-6"

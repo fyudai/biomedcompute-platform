@@ -1,16 +1,11 @@
 import Link from "next/link";
+import { AccentBar, Eyebrow, panelClass } from "@/components/ui/Card";
 import { nextLearningPaths } from "@/features/math-content/links";
 
 export default function NextLearningCard() {
     return (
-        <div
-            id="next-learning-path"
-            className="rounded-2xl border border-hairline bg-card p-8 shadow-sm scroll-mt-25"
-        >
-            {/* Eyebrow */}
-            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
-                Next Learning Paths
-            </span>
+        <div id="next-learning-path" className={`${panelClass} scroll-mt-25`}>
+            <Eyebrow>Next Learning Paths</Eyebrow>
 
             <div className="mt-6 grid grid-cols-2 gap-6">
                 {nextLearningPaths.map((path) => (
@@ -19,8 +14,7 @@ export default function NextLearningCard() {
                         href={path.href}
                         className="group relative col-span-1 flex flex-col overflow-hidden rounded-xl border border-hairline p-5 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-md hover:shadow-brand/5"
                     >
-                        {/* Accent bar that fills in on hover */}
-                        <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-brand transition-transform duration-300 group-hover:scale-x-100" />
+                        <AccentBar />
 
                         <div className="flex items-center justify-between gap-2">
                             <p className="font-display font-semibold text-ink transition-colors duration-300 group-hover:text-brand">
