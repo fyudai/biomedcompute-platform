@@ -1,274 +1,246 @@
-# Coding Lab Roadmap
+# Mathematics Class Roadmap
 
 ---
 
 # Vision
 
-The Coding Lab is the core practical component of BioMedCompute Lab. Its purpose is not simply to teach programming, but to bridge the gap between mathematical theory and biomedical research by transforming mathematical concepts into computational algorithms, software implementations, and scientific applications.
+The Mathematics Class provides the theoretical foundation for BioMedCompute Lab. Its purpose is not to replace a traditional mathematics textbook or university course, but to develop the mathematical intuition required to understand computational methods used in modern biomedical science.
 
-Unlike conventional programming tutorials, every Coding Lab follows the philosophy:
+Unlike conventional mathematics education, every mathematical topic is continuously connected to computational algorithms, biomedical research, and real-world scientific applications. Rather than treating mathematics as an isolated discipline, the Mathematics Class demonstrates how mathematical ideas become computational tools for solving biological and medical problems.
 
-> **Understand the mathematics → Design the algorithm → Build the implementation → Develop computational intuition → Apply to biomedical research.**
+The philosophy of the Mathematics Class is:
 
-The primary goal is to help learners understand *why* an algorithm works, *how* it is implemented, and *when* it should be applied in biomedical science.
+> **Understand the mathematics → Develop intuition → Connect to computation → Explore biomedical applications.**
+
+The ultimate goal is to help learners understand not only **how mathematics works**, but **why it matters** in computational biomedical science.
 
 ---
 
 # Learning Objectives
 
-After completing a Coding Lab, learners should be able to:
+After completing a mathematical unit, learners should be able to:
 
-- Explain the computational problem being solved.
-- Understand the mathematical principles behind the algorithm.
-- Design the algorithm from first principles.
-- Implement the method from scratch.
-- Experiment with parameters and interpret their effects.
-- Apply the algorithm to biomedical datasets.
-- Understand the strengths and limitations of the method.
-- Connect the method to current biomedical research.
+- Understand the fundamental mathematical concepts.
+- Interpret mathematical equations intuitively rather than memorizing formulas.
+- Explain the assumptions and limitations of the theory.
+- Visualize mathematical ideas geometrically or statistically whenever possible.
+- Recognize how the mathematics appears in computational algorithms.
+- Identify biomedical problems where the mathematics is applied.
+- Build a strong theoretical foundation before entering the Coding Lab.
 
 ---
 
 # General Learning Flow
 
 ```text
-Mathematics
+Motivation
       ↓
-Computational Problem
+Mathematical Concepts
       ↓
-Algorithm Design
+Mathematical Intuition
       ↓
-Implementation
+Visualization
       ↓
-Computational Intuition
+Connections to Computational Methods
       ↓
-Interactive Experimentation
+Biomedical Motivation
       ↓
-Biomedical Dataset
-      ↓
-Research Applications
+Next Learning Paths
 ```
 
 ---
 
-# Standard Structure of Every Coding Lab
+# Standard Structure of Every Mathematical Unit
 
 ## 1. Overview
 
 Purpose:
-Introduce the computational method and explain why it is important.
+
+Introduce the mathematical topic and explain its importance.
 
 Contents:
 
-- Motivation
 - Learning objectives
-- Prerequisite mathematical concepts
-- Related Math Class
+- Motivation
+- Prerequisite topics
+- Related units
 - Related Coding Labs
 - Related Research Applications
 
 Example:
 
-> Information Theory allows us to quantify uncertainty and information contained in data. It serves as a foundation for neuroscience, genomics, communication systems, and machine learning.
+> Information Theory provides mathematical tools for measuring uncertainty and information. It serves as a foundation for neuroscience, machine learning, communication systems, genomics, and statistical inference.
 
 ---
 
-## 2. Computational Problem
+## 2. Why This Mathematics?
 
 Purpose:
 
-Clearly define the problem before introducing any mathematics or code.
+Begin with the scientific motivation before introducing equations.
 
 Questions to answer:
 
-- What problem are we trying to solve?
-- Why is this difficult?
-- Why do traditional methods fail?
-- What assumptions are made?
+- Why was this mathematics developed?
+- What scientific problem does it solve?
+- Why are existing methods insufficient?
+- Why is this topic important in biomedical science?
 
-Example:
-
-Instead of introducing entropy immediately,
-
-start with
-
-> "How can we quantify uncertainty in a probability distribution?"
+This section gives learners a reason to care before studying the theory.
 
 ---
 
-## 3. Mathematical Review
+## 3. Mathematical Foundations
 
 Purpose:
 
-Review only the mathematical concepts necessary for implementation.
+Introduce the core mathematical concepts.
 
-Contents:
+Possible contents:
 
 - Definitions
-- Mathematical intuition
-- Derivations (optional)
-- Inputs
-- Outputs
+- Theorems
 - Assumptions
+- Notation
+- Terminology
 
-This section links directly to the corresponding Math Class.
-
----
-
-## 4. Algorithm Design
-
-Purpose:
-
-Translate mathematical equations into computational procedures.
-
-This is one of the most important sections.
-
-Contents:
-
-- Algorithm overview
-- Flowcharts
-- Pseudocode
-- Computational pipeline
-- Complexity discussion
-
-Example:
-
-```text
-Probability Distribution
-
-↓
-
-For each probability
-
-↓
-
-Compute
-
-−p log p
-
-↓
-
-Accumulate
-
-↓
-
-Entropy
-```
-
-The learner should understand the algorithm before writing code.
+The emphasis is on understanding concepts rather than memorizing formulas.
 
 ---
 
-## 5. Implementation From Scratch
+## 4. Mathematical Intuition
 
 Purpose:
 
-Build the computational method using only fundamental programming constructs.
+Develop intuition behind the equations.
 
-Goals:
+Questions to explore:
 
-- No hidden libraries
-- Maximum transparency
-- Educational implementation
+- What does this equation actually represent?
+- Why is this definition reasonable?
+- How should we interpret the variables?
+- What happens under extreme cases?
+- What assumptions are embedded?
 
-Topics:
-
-- Data structures
-- Functions
-- Numerical considerations
-- Code organization
-
-Only after learners understand the implementation should optimized libraries be introduced.
+This section focuses on conceptual understanding rather than formal proofs.
 
 ---
 
-## 6. Computational Intuition
+## 5. Visual Understanding
 
 Purpose:
 
-Develop intuition through experimentation.
+Explain mathematics using figures, diagrams, and geometric interpretations.
 
-Rather than asking learners to memorize equations, encourage them to predict algorithm behavior.
+Examples:
 
-Example questions:
-
-- What happens if noise increases?
-- What happens when sample size becomes smaller?
-- What happens if parameters change?
-- Which assumptions become invalid?
-- Why does the algorithm fail?
-
-This section distinguishes understanding from memorization.
-
----
-
-## 7. Interactive Experimentation
-
-Purpose:
-
-Allow learners to manipulate parameters and observe algorithm behavior.
-
-Possible interactive controls:
-
-- Sliders
-- Dropdowns
-- Checkboxes
-- Random data generators
-
-Possible visualizations:
-
+- Vector spaces
 - Probability distributions
-- Time series
-- Images
-- Graphs
-- Dynamical systems
-- Decision boundaries
+- Information diagrams
+- Fourier spectra
+- Dynamical systems trajectories
+- Optimization landscapes
+- Graph structures
 
-The emphasis is on exploration rather than obtaining a "correct answer."
+Whenever possible, learners should "see" the mathematics before manipulating equations.
 
 ---
 
-## 8. Biomedical Dataset
+## 6. Mathematical Derivations
 
 Purpose:
 
-Demonstrate the algorithm using real biomedical data.
+Present derivations that explain where equations originate.
 
-Possible datasets:
+Contents may include:
 
-- EEG
-- fMRI
-- Microscopy images
-- Whole-slide pathology
-- Genomics
-- Transcriptomics
-- ECG
-- Calcium imaging
-- Neural spike trains
-- Electronic Health Records
+- Step-by-step derivations
+- Alternative derivations
+- Important identities
+- Simplifications
+- Assumptions used
+
+This section remains optional for learners who wish to study more rigorously.
+
+---
+
+## 7. Connections to Computational Methods
+
+Purpose:
+
+Bridge mathematics and computation.
 
 This section answers:
 
-> "How is this algorithm actually used in biomedical science?"
+> "How does this mathematics become an algorithm?"
+
+Examples:
+
+Information Theory →
+
+- Entropy estimation
+- Mutual information estimation
+- Information bottleneck
+
+Linear Algebra →
+
+- Principal Component Analysis
+- Graph Neural Networks
+- Image transformations
+
+Optimization →
+
+- Gradient Descent
+- Neural Network Training
+
+This prepares learners for the Coding Lab.
 
 ---
 
-## 9. Strengths and Limitations
+## 8. Biomedical Motivation
 
 Purpose:
 
-Teach learners when the method should and should not be used.
+Demonstrate how the mathematics is used in biomedical science.
 
-Topics:
+Examples:
 
-- Assumptions
-- Advantages
-- Weaknesses
-- Numerical stability
-- Computational complexity
-- Typical failure cases
+Information Theory
 
-Understanding limitations is as important as understanding successes.
+- Neural coding
+- Brain-machine interfaces
+- Gene regulation
+
+Linear Algebra
+
+- Medical image reconstruction
+- Dimensionality reduction
+- Genomics
+
+Differential Equations
+
+- Pharmacokinetics
+- Disease progression
+- Population dynamics
+
+The objective is to continuously connect theory with scientific research.
+
+---
+
+## 9. Summary
+
+Purpose:
+
+Review the most important concepts.
+
+Contents:
+
+- Key ideas
+- Essential equations
+- Common misconceptions
+- Practical interpretations
+
+Learners should leave the unit with a clear conceptual picture.
 
 ---
 
@@ -276,18 +248,18 @@ Understanding limitations is as important as understanding successes.
 
 Purpose:
 
-Encourage active learning.
+Reinforce understanding through active learning.
 
-Exercise types:
+Possible exercises:
 
-- Complete missing code
-- Modify parameters
-- Improve implementations
-- Compare methods
-- Analyze results
-- Open-ended challenges
+- Conceptual questions
+- Short derivations
+- Visual interpretation
+- Mathematical proofs
+- Parameter analysis
+- Thought experiments
 
-Solutions may be provided separately.
+Exercises emphasize understanding rather than lengthy calculations.
 
 ---
 
@@ -295,43 +267,49 @@ Solutions may be provided separately.
 
 Purpose:
 
-Guide learners to continue exploring related topics.
+Connect learners to the rest of the platform.
 
-This section connects the platform together.
+### Coding Lab
 
-### Related Math Class
+Implement the mathematics through programming.
 
-Review mathematical concepts if needed.
+Examples:
 
-Example:
+- Entropy estimation
+- Fourier Transform implementation
+- Principal Component Analysis
+
+---
+
+### Research Applications
+
+Explore biomedical studies using the mathematical concepts.
+
+Examples:
+
+- Neural information coding
+- EEG signal analysis
+- Medical image segmentation
+
+---
+
+### Related Mathematical Units
+
+Continue learning connected mathematical topics.
+
+Examples:
+
+Information Theory →
 
 - Probability Theory
-- Optimization
-- Linear Algebra
-
----
-
-### Related Coding Labs
-
-Continue building computational skills.
-
-Example:
-
+- Statistics
 - Bayesian Inference
-- Hidden Markov Models
-- Fourier Transform
 
----
+Linear Algebra →
 
-### Related Research Applications
-
-Explore real biomedical studies using this method.
-
-Example:
-
-- Information transmission in neural populations
-- Gene regulatory network inference
-- EEG signal analysis
+- Optimization
+- Matrix Calculus
+- Graph Theory
 
 ---
 
@@ -339,17 +317,17 @@ Example:
 
 Purpose:
 
-Provide high-quality external references.
+Provide high-quality learning resources.
 
 Possible resources:
 
-- Classic textbooks
-- Survey papers
-- Seminal research papers
-- Online lectures
-- Documentation
+- Mathematics textbooks
+- Review articles
+- Classical papers
+- Lecture notes
+- Interactive visualizations
 
-This section is optional for learners wishing to explore more deeply.
+These references allow learners to deepen their understanding beyond the platform.
 
 ---
 
@@ -357,81 +335,72 @@ This section is optional for learners wishing to explore more deeply.
 
 Purpose:
 
-Store advanced or optional material that would interrupt the main learning flow.
+Provide optional advanced material without interrupting the main learning flow.
 
-Examples:
+Possible contents:
 
-- Mathematical proofs
-- Extended derivations
-- Historical notes
+- Detailed proofs
+- Historical background
 - Alternative formulations
-- Additional examples
-- Implementation details
+- Advanced examples
+- Additional exercises
+- Extended discussions
 
-This allows the primary lesson to remain focused while still supporting advanced learners.
+This section supports learners seeking a deeper mathematical treatment while keeping the primary lesson approachable.
 
 ---
 
 # Design Principles
 
-Every Coding Lab should satisfy the following principles.
+Every mathematical unit should follow these principles.
 
-## Mathematics First
+## Intuition Before Formalism
 
-Algorithms should always originate from mathematical reasoning rather than library functions.
-
----
-
-## Build Before Libraries
-
-Learners should first implement methods manually before using optimized scientific libraries.
+Learners should first understand the meaning of mathematical ideas before studying formal definitions and proofs.
 
 ---
 
-## Interactive Learning
+## Motivation Before Equations
 
-Learning occurs through experimentation, visualization, and exploration rather than passive reading.
-
----
-
-## Biomedical Motivation
-
-Every computational method should clearly explain its relevance to biomedical science.
+Every concept should begin with the scientific question that motivated its development.
 
 ---
 
-## Research-Oriented
+## Visualization Whenever Possible
 
-Methods should connect naturally to modern scientific literature and current biomedical research.
+Graphs, diagrams, animations, and geometric interpretations should accompany abstract concepts.
 
 ---
 
-## Reusable Structure
+## Computation-Oriented Mathematics
 
-Every Coding Lab follows the same architecture regardless of topic.
+Mathematics should naturally prepare learners for algorithm design and software implementation.
 
-This consistency allows learners to navigate unfamiliar computational methods more efficiently.
+---
+
+## Biomedical Context
+
+Every topic should explain how the mathematics contributes to biomedical science and research.
+
+---
+
+## Consistent Learning Structure
+
+Every mathematical unit follows the same architecture, allowing learners to focus on understanding new concepts rather than adapting to different lesson formats.
 
 ---
 
 # Long-Term Vision
 
-As BioMedCompute Lab grows, every Coding Lab will become a node within an interconnected computational knowledge graph.
+The Mathematics Class serves as the theoretical foundation of BioMedCompute Lab and is tightly integrated with the Coding Labs and Research Applications.
 
-Each lab will connect to:
-
-- Mathematical foundations
-- Other computational methods
-- Biomedical datasets
-- Research applications
-- Scientific publications
-
-Ultimately, learners will be able to navigate biomedical computation from multiple perspectives:
+Each mathematical topic becomes a node in an interconnected learning graph, linking:
 
 - Mathematical concepts
-- Computational methods
-- Biomedical domains
-- Research papers
-- Real-world datasets
+- Computational algorithms
+- Coding Labs
+- Biomedical datasets
+- Research Applications
+- Scientific literature
 
-rather than following a single linear curriculum.
+Rather than functioning as an isolated mathematics course, the Mathematics Class becomes the starting point for understanding how modern biomedical science is built upon mathematical thinking.

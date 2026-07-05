@@ -12,6 +12,29 @@ interface Props {
     resources?: MathResources;
 }
 
+// Small uppercase section header with a trailing hairline rule.
+function SectionHeader({
+    label,
+    href,
+}: {
+    label: string;
+    href?: string;
+}) {
+    const text = href ? (
+        <a href={href} className="transition-colors hover:text-brand">
+            {label}
+        </a>
+    ) : (
+        label
+    );
+    return (
+        <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.14em] text-faint">
+            <span className="tabular-nums">{text}</span>
+            <span className="h-px flex-1 bg-hairline" />
+        </div>
+    );
+}
+
 export default function AboutCard({
     objective,
     chapters,
@@ -23,65 +46,76 @@ export default function AboutCard({
     ];
 
     return (
-        <div className="rounded-2xl border bg-card p-8">
-            <h3 className="text-xl font-semibold">
+        <div className="rounded-2xl border border-hairline bg-card p-8 shadow-sm">
+            {/* Eyebrow */}
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
                 About this unit
-            </h3>
-            <div className="mt-4 space-y-4">
-                <div>
-                    <p className="font-medium text-muted">
-                        {objective}
-                    </p>
-                </div>
+            </span>
 
-                <div className="">
-                    <h3 className="text-xl font-semibold">
-                        Chapters
-                    </h3>
-                    <div className="mt-4 space-y-2">
-                        {chapters.map((chapter, index) => (
-                            <a key={chapter.id} href={`#${chapter.id}`} className="">
-                                <p className="text-muted transition hover:text-brand">
-                                    {index + 1}. {chapter.title}
-                                </p>
+            {/* Objective — lead paragraph */}
+            <p className="mt-4 text-lg leading-relaxed text-body">
+                {objective}
+            </p>
+
+            {/* Chapters */}
+            <div className="mt-8">
+                <SectionHeader label={`${String(chapters.length).padStart(2, "0")} Chapters`} />
+                <ul className="mt-2 divide-y divide-hairline">
+                    {chapters.map((chapter, index) => (
+                        <li key={chapter.id}>
+                            <a
+                                href={`#${chapter.id}`}
+                                className="group/item flex items-center gap-3 py-2.5 text-sm transition-colors"
+                            >
+                                <span className="w-6 shrink-0 tabular-nums text-xs font-semibold text-faint transition-colors group-hover/item:text-brand">
+                                    {String(index + 1).padStart(2, "0")}
+                                </span>
+                                <span className="flex-1 text-body transition-colors group-hover/item:text-brand">
+                                    {chapter.title}
+                                </span>
+                                <span
+                                    aria-hidden
+                                    className="-translate-x-1 text-brand opacity-0 transition-all duration-200 group-hover/item:translate-x-0 group-hover/item:opacity-100"
+                                >
+                                    ↓
+                                </span>
                             </a>
-                        ))}
-                    </div>
-                </div>
+                        </li>
+                    ))}
+                </ul>
             </div>
-            <div className="mt-4 space-y-4">
-                <h3 className="text-xl font-semibold">
-                    <a href="#supporting-materials" className="transition hover:text-brand">
-                        Supporting Materials
-                    </a>
-                </h3>
-                <div className="mt-4 space-y-2">
+
+            {/* Supporting Materials */}
+            <div className="mt-8">
+                <SectionHeader label="Supporting Materials" href="#supporting-materials" />
+                <ul className="mt-3 space-y-2 text-sm">
                     {materials.length ? (
                         materials.map((resource) => (
-                            <div key={resource.href}>
+                            <li key={resource.href}>
                                 <ResourceLink {...resource} />
-                            </div>
+                            </li>
                         ))
                     ) : (
-                        <p className="text-sm text-muted">Coming soon</p>
+                        <li className="text-muted">Coming soon</li>
                     )}
-                </div>
+                </ul>
             </div>
-            <div className="mt-4 space-y-4">
-                <h3 className="text-xl font-semibold">
-                    <a href="#next-learning-path" className="transition hover:text-brand">
-                        Next Learning Path
-                    </a>
-                </h3>
-                <div className="mt-4 space-y-2">
+
+            {/* Next Learning Path */}
+            <div className="mt-8">
+                <SectionHeader label="Next Learning Path" href="#next-learning-path" />
+                <ul className="mt-3 space-y-2 text-sm">
                     {nextLearningPaths.map((path) => (
-                        <Link key={path.href} href={path.href} className="block">
-                            <p className="text-muted transition hover:text-brand">
+                        <li key={path.href}>
+                            <Link
+                                href={path.href}
+                                className="text-body transition-colors hover:text-brand"
+                            >
                                 {path.label}
-                            </p>
-                        </Link>
+                            </Link>
+                        </li>
                     ))}
-                </div>
+                </ul>
             </div>
         </div>
     );

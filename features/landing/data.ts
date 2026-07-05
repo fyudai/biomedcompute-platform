@@ -37,28 +37,32 @@ export const footerSections = [
     },
 ]
 
-// CTA Buttons
+// CTA Buttons — the four pillars, presented as a guided path (Learn → Discuss).
 export const CTAButtons = [
     {
         id: "cta-math",
+        kicker: "Learn",
         title: "Math Foundation Class",
-        description: "Lean the mathematical knowledge for modern scientific computing.",
+        description: "Learn the mathematical knowledge for modern scientific computing.",
         href: CTA_ROUTES.mathClass
     },
     {
         id: "cta-code",
+        kicker: "Implement",
         title: "Computational Methods & Implementation Lab",
-        description: "Transforme mathematical theory into practical computational tools",
+        description: "Transform mathematical theory into practical computational tools.",
         href: CTA_ROUTES.codingLabs
     },
     {
         id: "cta-research",
+        kicker: "Apply",
         title: "Research Applications & Case Studies",
         description: "Connect computational knowledge to real-world biomedical research.",
         href: CTA_ROUTES.researchApplications
     },
     {
         id: "cta-journal",
+        kicker: "Discuss",
         title: "Frontier Research Journal Club",
         description: "A collaborative community for cutting-edge scientific developments.",
         href: CTA_ROUTES.journalClub

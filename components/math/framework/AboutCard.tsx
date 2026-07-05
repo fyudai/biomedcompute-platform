@@ -11,31 +11,49 @@ export default function AboutCard({
     units,
 }: Props) {
     return (
-        <div className="rounded-2xl border bg-card p-8">
-            <h3 className="text-xl font-semibold">
+        <div className="rounded-2xl border border-hairline bg-card p-8 shadow-sm">
+            {/* Eyebrow */}
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
                 About this class
-            </h3>
-            <div className="mt-4 space-y-4">
-                <div>
-                    <p className="font-medium text-muted">
-                        {objective}
-                    </p>
+            </span>
+
+            {/* Objective — lead paragraph */}
+            <p className="mt-4 text-lg leading-relaxed text-body">
+                {objective}
+            </p>
+
+            {/* Units */}
+            <div className="mt-8">
+                <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.14em] text-faint">
+                    <span className="tabular-nums">
+                        {String(units.length).padStart(2, "0")} Units
+                    </span>
+                    <span className="h-px flex-1 bg-hairline" />
                 </div>
 
-                <div className="">
-                    <h3 className="text-xl font-semibold">
-                        Units
-                    </h3>
-                    <div className="mt-4 space-y-2">
-                        {units.map((unit, index) => (
-                            <a key={unit.id} href={`#${unit.id}`} className="">
-                                <p className="text-muted transition hover:text-brand">
-                                    {index + 1}. {unit.title}
-                                </p>
+                <ul className="mt-2 divide-y divide-hairline">
+                    {units.map((unit, index) => (
+                        <li key={unit.id}>
+                            <a
+                                href={`#${unit.id}`}
+                                className="group/unit flex items-center gap-3 py-2.5 text-sm transition-colors"
+                            >
+                                <span className="w-6 shrink-0 tabular-nums text-xs font-semibold text-faint transition-colors group-hover/unit:text-brand">
+                                    {String(index + 1).padStart(2, "0")}
+                                </span>
+                                <span className="flex-1 text-body transition-colors group-hover/unit:text-brand">
+                                    {unit.title}
+                                </span>
+                                <span
+                                    aria-hidden
+                                    className="-translate-x-1 text-brand opacity-0 transition-all duration-200 group-hover/unit:translate-x-0 group-hover/unit:opacity-100"
+                                >
+                                    ↓
+                                </span>
                             </a>
-                        ))}
-                    </div>
-                </div>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </div>
     );
