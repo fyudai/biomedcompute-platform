@@ -1,7 +1,46 @@
+import Link from "next/link";
+
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
 import Container from "@/components/ui/Container";
 import { Pillar } from "@/features/pillars/types";
+import type { TopicCard } from "@/features/content/types";
+
+// A topic becomes a link only once its route exists (status "available"),
+// so pillars can list planned scope without dead-ending the visitor.
+function TopicTile({ topic }: { topic: TopicCard }) {
+    const body = (
+        <>
+            <h3 className="text-lg font-semibold text-ink transition-colors duration-300 group-hover:text-brand">
+                {topic.title}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+                {topic.description}
+            </p>
+        </>
+    );
+
+    if (topic.status !== "available") {
+        return <div className="rounded-2xl border bg-card p-6">{body}</div>;
+    }
+
+    return (
+        <Link
+            href={topic.href}
+            className="group relative overflow-hidden rounded-2xl border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/5"
+        >
+            {/* Accent bar that fills in on hover */}
+            <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-brand transition-transform duration-300 group-hover:scale-x-100" />
+            {body}
+            <span
+                aria-hidden
+                className="mt-4 inline-block text-brand opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100"
+            >
+                →
+            </span>
+        </Link>
+    );
+}
 
 export default function PillarPage({ pillar }: { pillar: Pillar }) {
     return (
@@ -57,17 +96,7 @@ export default function PillarPage({ pillar }: { pillar: Pillar }) {
                         </h2>
                         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                             {pillar.topics.map((topic) => (
-                                <div
-                                    key={topic.id}
-                                    className="rounded-2xl border bg-card p-6"
-                                >
-                                    <h3 className="text-lg font-semibold text-ink">
-                                        {topic.title}
-                                    </h3>
-                                    <p className="mt-2 text-sm leading-relaxed text-muted">
-                                        {topic.description}
-                                    </p>
-                                </div>
+                                <TopicTile key={topic.id} topic={topic} />
                             ))}
                         </div>
                     </div>
