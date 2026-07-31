@@ -11,7 +11,7 @@
 
 | Layer | Status |
 | --- | --- |
-| Landing entry (`components/landing/ComputationLab.tsx`) | ✅ Live |
+| Landing entry (`components/landing/FrameworkSection.tsx`, from `features/landing/data.ts` → `frameworks`) | ✅ Live |
 | Pillar page `/coding-labs` (`app/coding-labs/page.tsx` → `PillarPage`) | ✅ Live, cards link to domain pages |
 | Pillar data (`features/pillars/data.ts` → `codingLabsPillar`) | ✅ Approach + topics defined |
 | Topic list (`features/content/data/codingData.ts`) | ✅ Derived from the coding-content registry |

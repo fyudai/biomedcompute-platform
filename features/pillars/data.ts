@@ -9,23 +9,8 @@ export const codingLabsPillar: Pillar = {
     title: "From theory to running code",
     description:
         "Transform mathematical concepts into executable algorithms. Implement the methods behind modern biomedical computing from first principles, then experiment with parameters, datasets, and real signals to see how they behave.",
-    approach: [
-        {
-            title: "Implement",
-            description:
-                "Build each algorithm from scratch in Python, so you understand its internal mechanics — not just the library call.",
-        },
-        {
-            title: "Visualize",
-            description:
-                "See the output as you go: spectra, filters, segmentations, and learning curves rendered in place.",
-        },
-        {
-            title: "Experiment",
-            description:
-                "Turn the knobs. Change parameters and datasets to develop intuition for how methods actually behave.",
-        },
-    ],
+    // No `approach` — "Implement → Visualize → Experiment" is presented on the
+    // landing page and /about (features/approach/data.ts).
     topicsHeading: "Labs",
     topics: codingLabTopics,
 };

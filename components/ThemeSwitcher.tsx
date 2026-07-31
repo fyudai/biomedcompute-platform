@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const THEMES = [
     { id: "clinical", label: "Clinical Precision", dot: "#0e7490" },
@@ -17,6 +17,64 @@ const MODES = [
 type ThemeId = (typeof THEMES)[number]["id"];
 type ModeId = (typeof MODES)[number]["id"];
 
+/* -------------------------------------------------------------------------
+   The <html> attributes and localStorage are the store — React subscribes to
+   them, it does not own them.
+
+   The no-flash script in app/layout.tsx writes both before React exists, so a
+   component holding its own useState would have to render a default and then
+   correct itself in an effect: a cascading render, and a visible flash of the
+   wrong swatch on every page load. Reading through useSyncExternalStore gets
+   the applied value on the first client render instead.
+   ------------------------------------------------------------------------- */
+
+const listeners = new Set<() => void>();
+
+function subscribe(onStoreChange: () => void) {
+    listeners.add(onStoreChange);
+    return () => {
+        listeners.delete(onStoreChange);
+    };
+}
+
+function emit() {
+    for (const listener of listeners) listener();
+}
+
+function isTheme(value: string | null): value is ThemeId {
+    return THEMES.some((t) => t.id === value);
+}
+
+function isMode(value: string | null): value is ModeId {
+    return MODES.some((m) => m.id === value);
+}
+
+// Read straight off the DOM: the script has already validated the stored value
+// and applied it, so the attribute is the truth.
+function getTheme(): ThemeId {
+    const attr = document.documentElement.getAttribute("data-theme");
+    return isTheme(attr) ? attr : "clinical";
+}
+
+// The mode *preference* is not recoverable from the DOM — `data-mode` holds
+// the resolved light/dark, and "system" resolves to one of those two. So it is
+// read back from storage, which is also what the no-flash script reads.
+function getMode(): ModeId {
+    let stored: string | null = null;
+    try {
+        stored = localStorage.getItem("bmc-mode");
+    } catch {
+        /* storage unavailable — fall through to the default */
+    }
+    return isMode(stored) ? stored : "system";
+}
+
+// Hydration reads what layout.tsx put in the markup; the script's real values
+// arrive on the getSnapshot immediately after, which React resolves with a
+// re-render rather than a mismatch.
+const serverTheme = (): ThemeId => "clinical";
+const serverMode = (): ModeId => "system";
+
 function prefersDark() {
     return (
         typeof window !== "undefined" &&
@@ -30,18 +88,10 @@ function applyMode(mode: ModeId) {
 }
 
 export default function ThemeSwitcher() {
-    const [theme, setTheme] = useState<ThemeId>("clinical");
-    const [mode, setMode] = useState<ModeId>("system");
+    const theme = useSyncExternalStore(subscribe, getTheme, serverTheme);
+    const mode = useSyncExternalStore(subscribe, getMode, serverMode);
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
-
-    // Reflect what the no-flash script already applied / stored.
-    useEffect(() => {
-        const attr = document.documentElement.getAttribute("data-theme");
-        if (attr && THEMES.some((t) => t.id === attr)) setTheme(attr as ThemeId);
-        const stored = localStorage.getItem("bmc-mode");
-        if (stored && MODES.some((m) => m.id === stored)) setMode(stored as ModeId);
-    }, []);
 
     // Keep in sync with the OS while in System mode.
     useEffect(() => {
@@ -70,7 +120,7 @@ export default function ThemeSwitcher() {
         } catch {
             /* ignore storage errors */
         }
-        setTheme(id);
+        emit();
     }
 
     function chooseMode(id: ModeId) {
@@ -80,7 +130,7 @@ export default function ThemeSwitcher() {
         } catch {
             /* ignore storage errors */
         }
-        setMode(id);
+        emit();
     }
 
     const active = THEMES.find((t) => t.id === theme) ?? THEMES[0];
