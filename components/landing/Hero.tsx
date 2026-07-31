@@ -1,4 +1,5 @@
 import Container from "@/components/ui/Container";
+import StatusBadge from "@/components/ui/StatusBadge";
 import { CTAButtons } from "@/features/landing/data";
 
 import Link from "next/link";
@@ -60,9 +61,7 @@ export default function Hero() {
                 </div>
 
                 <div className="mt-8 flex justify-center">
-                    <span className="rounded-full bg-brand-soft px-4 py-1.5 text-sm font-medium text-brand">
-                        Currently under active development
-                    </span>
+                    <StatusBadge />
                 </div>
             </Container>
         </section>

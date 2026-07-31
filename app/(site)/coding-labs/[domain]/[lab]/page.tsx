@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import PageSection from "@/components/ui/PageSection";
 import SidebarLayout from "@/components/ui/SidebarLayout";
+import { CTA_LABELS, CTA_ROUTES } from "@/features/navigation/route";
 
 import SectionNav from "@/components/coding/lab/SectionNav";
 import OverviewCard from "@/components/coding/lab/OverviewCard";
@@ -76,15 +78,18 @@ export default async function LabPage({
                     />
                 }
             >
-                {/* Title block */}
+                {/* Title block. The breadcrumb replaces what used to be an
+                    eyebrow reading "Lab 01 · Information Theory" — it says the
+                    same two things, and links them. */}
                 <div>
-                    <div className="flex flex-wrap items-center gap-3 text-xs font-medium uppercase tracking-[0.14em]">
-                        <span className="tabular-nums text-brand">
-                            Lab {String(l.lab).padStart(2, "0")}
-                        </span>
-                        <span className="text-faint">{found.domain.title}</span>
-                    </div>
-                    <h1 className="mt-4 font-display text-3xl sm:text-4xl">
+                    <Breadcrumb
+                        items={[
+                            { label: CTA_LABELS.codingLabs, href: CTA_ROUTES.codingLabs },
+                            { label: found.domain.title, href: found.domain.href },
+                            { label: `Lab ${String(l.lab).padStart(2, "0")}` },
+                        ]}
+                    />
+                    <h1 className="mt-3 font-display text-3xl sm:text-4xl">
                         {l.title}
                     </h1>
                     <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted">

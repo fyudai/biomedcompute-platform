@@ -3,6 +3,8 @@
 import { useId, useState } from "react";
 import { usePathname } from "next/navigation";
 
+import SidebarToggleButton from "@/components/ui/SidebarToggleButton";
+
 /**
  * The responsive shell shared by the three sidebars — the math curriculum, the
  * coding curriculum, and the in-lab section nav.
@@ -71,6 +73,11 @@ export default function SidebarPanel({
                     ▾
                 </span>
             </button>
+
+            {/* Collapse control, `lg` only — below that the disclosure button
+                above already does this job, and hiding the sidebar entirely
+                would leave no way to reach the curriculum at all. */}
+            <SidebarToggleButton variant="hide" />
 
             <div
                 id={panelId}

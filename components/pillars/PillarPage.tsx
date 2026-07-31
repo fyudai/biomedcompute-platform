@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import PageSection from "@/components/ui/PageSection";
+import StatusBadge from "@/components/ui/StatusBadge";
 import type { Pillar } from "@/features/pillars/types";
 import type { TopicCard } from "@/features/content/types";
 
@@ -54,9 +55,9 @@ export default function PillarPage({ pillar }: { pillar: Pillar }) {
                 <p className="mt-6 text-lg leading-relaxed text-muted">
                     {pillar.description}
                 </p>
-                <span className="mt-6 inline-block rounded-full bg-brand-soft px-4 py-1.5 text-sm font-medium text-brand">
-                    In active development
-                </span>
+                <div className="mt-6">
+                    <StatusBadge />
+                </div>
             </div>
 
             {/* Topics */}

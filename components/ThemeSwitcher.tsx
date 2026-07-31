@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 const THEMES = [
     { id: "clinical", label: "Clinical Precision", dot: "#0e7490" },
@@ -87,11 +87,35 @@ function applyMode(mode: ModeId) {
     document.documentElement.setAttribute("data-mode", dark ? "dark" : "light");
 }
 
+/* -------------------------------------------------------------------------
+   Keyboard behaviour.
+
+   The menu is one composite widget, not six tab stops: `role="menu"` promises
+   arrow-key navigation, and a reader who lands on it with a screen reader is
+   told to expect exactly that. So the six options share a single tab stop
+   (roving `tabIndex`), arrows move between them, Home/End jump to the ends,
+   and Escape closes and hands focus back to the trigger — otherwise focus is
+   left on an element that no longer exists.
+
+   Focus leaving the widget closes it, which covers Tab, Shift+Tab, and a click
+   somewhere else without a separate Tab case that would fight the browser for
+   where focus goes next.
+   ------------------------------------------------------------------------- */
+
+const ITEM_COUNT = THEMES.length + MODES.length;
+
 export default function ThemeSwitcher() {
     const theme = useSyncExternalStore(subscribe, getTheme, serverTheme);
     const mode = useSyncExternalStore(subscribe, getMode, serverMode);
     const [open, setOpen] = useState(false);
+    // Which of the six options owns the tab stop.
+    const [activeIndex, setActiveIndex] = useState(0);
     const ref = useRef<HTMLDivElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+    const menuId = useId();
+    const themeLabelId = useId();
+    const modeLabelId = useId();
 
     // Keep in sync with the OS while in System mode.
     useEffect(() => {
@@ -112,6 +136,71 @@ export default function ThemeSwitcher() {
         document.addEventListener("mousedown", onClick);
         return () => document.removeEventListener("mousedown", onClick);
     }, []);
+
+    // Move real focus to whichever option holds the tab stop. This is what
+    // makes the arrow keys do anything a screen reader can follow.
+    useEffect(() => {
+        if (!open) return;
+        itemRefs.current[activeIndex]?.focus();
+    }, [open, activeIndex]);
+
+    function openMenu() {
+        // Open on the active theme, so the arrows start from where you are.
+        const index = THEMES.findIndex((t) => t.id === theme);
+        setActiveIndex(index < 0 ? 0 : index);
+        setOpen(true);
+    }
+
+    function closeMenu({ returnFocus }: { returnFocus: boolean }) {
+        setOpen(false);
+        if (returnFocus) triggerRef.current?.focus();
+    }
+
+    function onKeyDown(event: React.KeyboardEvent) {
+        if (!open) {
+            // The trigger's own Enter/Space fire a click; ArrowDown is the
+            // menu-pattern way in.
+            if (event.key === "ArrowDown") {
+                event.preventDefault();
+                openMenu();
+            }
+            return;
+        }
+
+        switch (event.key) {
+            case "Escape":
+                event.preventDefault();
+                closeMenu({ returnFocus: true });
+                break;
+            case "ArrowDown":
+            case "ArrowRight":
+                event.preventDefault();
+                setActiveIndex((i) => (i + 1) % ITEM_COUNT);
+                break;
+            case "ArrowUp":
+            case "ArrowLeft":
+                event.preventDefault();
+                setActiveIndex((i) => (i - 1 + ITEM_COUNT) % ITEM_COUNT);
+                break;
+            case "Home":
+                event.preventDefault();
+                setActiveIndex(0);
+                break;
+            case "End":
+                event.preventDefault();
+                setActiveIndex(ITEM_COUNT - 1);
+                break;
+        }
+    }
+
+    // Tab, Shift+Tab, or a click elsewhere — anything that takes focus out of
+    // the widget closes it. React's onBlur is focusout, so it catches the
+    // children too.
+    function onBlur(event: React.FocusEvent) {
+        if (!ref.current?.contains(event.relatedTarget as Node | null)) {
+            setOpen(false);
+        }
+    }
 
     function chooseTheme(id: ThemeId) {
         document.documentElement.setAttribute("data-theme", id);
@@ -136,12 +225,14 @@ export default function ThemeSwitcher() {
     const active = THEMES.find((t) => t.id === theme) ?? THEMES[0];
 
     return (
-        <div className="relative" ref={ref}>
+        <div className="relative" ref={ref} onKeyDown={onKeyDown} onBlur={onBlur}>
             <button
+                ref={triggerRef}
                 type="button"
-                onClick={() => setOpen((o) => !o)}
+                onClick={() => (open ? closeMenu({ returnFocus: false }) : openMenu())}
                 aria-haspopup="menu"
                 aria-expanded={open}
+                aria-controls={open ? menuId : undefined}
                 aria-label={`Appearance: ${active.label}, ${mode} mode`}
                 className="flex items-center gap-2 rounded-full border px-3 py-2 text-sm transition hover:border-brand"
             >
@@ -154,54 +245,88 @@ export default function ThemeSwitcher() {
 
             {open && (
                 <div
+                    id={menuId}
                     role="menu"
+                    aria-label="Appearance"
                     className="absolute right-0 z-50 mt-2 w-56 rounded-xl border bg-card p-1.5 shadow-lg"
                 >
-                    <p className="px-2 pt-1 pb-1.5 text-xs font-medium text-faint">
+                    <p
+                        id={themeLabelId}
+                        className="px-2 pt-1 pb-1.5 text-xs font-medium text-faint"
+                    >
                         Color theme
                     </p>
-                    {THEMES.map((t) => (
-                        <button
-                            key={t.id}
-                            type="button"
-                            role="menuitemradio"
-                            aria-checked={t.id === theme}
-                            onClick={() => chooseTheme(t.id)}
-                            className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-brand-soft ${
-                                t.id === theme ? "font-medium text-brand" : "text-body"
-                            }`}
-                        >
-                            <span
-                                className="h-3.5 w-3.5 rounded-full"
-                                style={{ backgroundColor: t.dot }}
-                            />
-                            {t.label}
-                            {t.id === theme && <span className="ml-auto text-brand">✓</span>}
-                        </button>
-                    ))}
+                    {/* The two sets are separate choices, so each is a group
+                        named by the label above it — otherwise a screen reader
+                        reads six flat options and no reason for the split. */}
+                    <div role="group" aria-labelledby={themeLabelId}>
+                        {THEMES.map((t, index) => (
+                            <button
+                                key={t.id}
+                                ref={(el) => {
+                                    itemRefs.current[index] = el;
+                                }}
+                                type="button"
+                                role="menuitemradio"
+                                aria-checked={t.id === theme}
+                                tabIndex={activeIndex === index ? 0 : -1}
+                                onClick={() => {
+                                    setActiveIndex(index);
+                                    chooseTheme(t.id);
+                                }}
+                                className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-brand-soft ${
+                                    t.id === theme ? "font-medium text-brand" : "text-body"
+                                }`}
+                            >
+                                <span
+                                    className="h-3.5 w-3.5 rounded-full"
+                                    style={{ backgroundColor: t.dot }}
+                                />
+                                {t.label}
+                                {t.id === theme && <span className="ml-auto text-brand">✓</span>}
+                            </button>
+                        ))}
+                    </div>
 
                     <div className="my-1.5 border-t" />
 
-                    <p className="px-2 pb-1.5 text-xs font-medium text-faint">
+                    <p
+                        id={modeLabelId}
+                        className="px-2 pb-1.5 text-xs font-medium text-faint"
+                    >
                         Appearance
                     </p>
-                    <div className="flex gap-1 px-1 pb-0.5">
-                        {MODES.map((m) => (
-                            <button
-                                key={m.id}
-                                type="button"
-                                role="menuitemradio"
-                                aria-checked={m.id === mode}
-                                onClick={() => chooseMode(m.id)}
-                                className={`flex-1 rounded-lg border px-2 py-1.5 text-xs transition hover:bg-brand-soft ${
-                                    m.id === mode
-                                        ? "border-brand font-medium text-brand"
-                                        : "text-muted"
-                                }`}
-                            >
-                                {m.label}
-                            </button>
-                        ))}
+                    <div
+                        role="group"
+                        aria-labelledby={modeLabelId}
+                        className="flex gap-1 px-1 pb-0.5"
+                    >
+                        {MODES.map((m, index) => {
+                            const itemIndex = THEMES.length + index;
+                            return (
+                                <button
+                                    key={m.id}
+                                    ref={(el) => {
+                                        itemRefs.current[itemIndex] = el;
+                                    }}
+                                    type="button"
+                                    role="menuitemradio"
+                                    aria-checked={m.id === mode}
+                                    tabIndex={activeIndex === itemIndex ? 0 : -1}
+                                    onClick={() => {
+                                        setActiveIndex(itemIndex);
+                                        chooseMode(m.id);
+                                    }}
+                                    className={`flex-1 rounded-lg border px-2 py-1.5 text-xs transition hover:bg-brand-soft ${
+                                        m.id === mode
+                                            ? "border-brand font-medium text-brand"
+                                            : "text-muted"
+                                    }`}
+                                >
+                                    {m.label}
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
             )}

@@ -18,6 +18,15 @@ const FALLBACK = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 export const SITE_URL = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? FALLBACK);
 
+/**
+ * How the platform describes its own maturity, in one place.
+ *
+ * The hero, the math class hero, every pillar page, and the footer all carry
+ * this badge, and they had drifted into three different sentences saying the
+ * same thing.
+ */
+export const DEVELOPMENT_STATUS = "In active development";
+
 /** Root-relative path → absolute URL, without doubling the slash. */
 export function absoluteUrl(path: string): string {
     return new URL(path, SITE_URL).href;

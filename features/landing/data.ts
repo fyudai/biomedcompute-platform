@@ -1,4 +1,4 @@
-import { CTA_ROUTES } from "@/features/navigation/route";
+import { CTA_LABELS, CTA_ROUTES } from "@/features/navigation/route";
 import { mathClassData } from "@/features/math-content/data";
 import { codingLabsData } from "@/features/coding-content/data";
 import { availableLabs } from "@/features/coding-content/registry";
@@ -15,30 +15,61 @@ export const navLinks = [
     { label: "About", href: "/about" },
 ];
 
-// Footer navigation — grouped into columns. `external` links open in a new tab.
-// NOTE: replace the GitHub / Contact placeholders with real destinations.
-export const footerSections = [
+export interface FooterLink {
+    label: string;
+    href: string;
+    /** Opens in a new tab. */
+    external?: boolean;
+}
+
+export interface FooterSection {
+    title: string;
+    /** The page the column indexes; its heading links there. */
+    href?: string;
+    links: FooterLink[];
+}
+
+// Footer navigation — grouped into columns.
+//
+// The two built frameworks index their own second level, straight from the
+// registries: the footer is the one place on every page that can show the
+// shape of the curriculum, and listing four pillar names told a reader
+// nothing they could not already see in the navbar. Deriving it also means a
+// new domain or category appears here the day it is added.
+//
+// There is no "Connect" column: it held a GitHub link pointing at a personal
+// profile rather than this repo, and a `mailto:` on a domain that is not
+// configured. Both were marked as placeholders to replace, and a dead link in
+// the footer of every page is worse than no column. `external` stays on the
+// type because that column is coming back once its destinations are real.
+export const footerSections: FooterSection[] = [
     {
-        title: "Learn",
-        links: [
-            { label: "Mathematical Foundation Class", href: CTA_ROUTES.mathClass },
-            { label: "Computational Methods & Implementation Lab", href: CTA_ROUTES.codingLabs },
-            { label: "Research Applications & Case Studies", href: CTA_ROUTES.researchApplications },
-            { label: "Frontier Research Journal Club", href: CTA_ROUTES.journalClub },
-        ],
+        title: CTA_LABELS.mathClass,
+        href: CTA_ROUTES.mathClass,
+        links: mathClassData.map((category) => ({
+            label: category.title,
+            href: category.href,
+        })),
+    },
+    {
+        title: CTA_LABELS.codingLabs,
+        href: CTA_ROUTES.codingLabs,
+        links: codingLabsData.map((domain) => ({
+            label: domain.title,
+            href: domain.href,
+        })),
     },
     {
         title: "Platform",
         links: [
+            {
+                label: "Research Applications",
+                href: CTA_ROUTES.researchApplications,
+            },
+            { label: "Journal Club", href: CTA_ROUTES.journalClub },
             { label: "About", href: "/about" },
+            { label: "The approach", href: "/about#approach" },
             { label: "Our Vision", href: "/#vision" },
-        ],
-    },
-    {
-        title: "Connect",
-        links: [
-            { label: "GitHub", href: "https://github.com/yudai-fukae", external: true },
-            { label: "Contact", href: "mailto:contact@biomedcompute.dev", external: true },
         ],
     },
 ]

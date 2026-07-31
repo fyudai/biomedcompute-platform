@@ -192,6 +192,45 @@
     --nav-offset: 9rem;
 }
 
+/* ---- Collapsible curriculum sidebar ----
+   Driven by `data-sidebar` on <html>, which the no-flash script in layout.tsx
+   writes before first paint and lib/sidebar.ts flips.
+
+   The state has to reach CSS rather than React. The sidebar is part of the
+   first paint, so a reader who collapsed it would otherwise watch it appear
+   and then vanish on every navigation — the same flash the script exists to
+   prevent for the theme. Both toggle buttons are always in the markup and
+   these rules choose between them, so the right one is on screen before any
+   JavaScript runs, and `SidebarLayout` stays a Server Component.
+
+   Each button's margin lives with the rule that reveals it: the buttons are
+   `display: none` the rest of the time, and a margin on a hidden button would
+   reserve space for something nobody can see.
+
+   Unlayered on purpose. Tailwind's utilities sit in `@layer utilities`, and a
+   layered rule cannot override them — these have to beat `lg:col-span-3` and
+   `lg:col-span-9` on the two columns. */
+[data-sidebar-toggle] {
+    display: none;
+}
+
+@media (width >= 64rem) {
+    [data-sidebar="closed"] [data-sidebar-column] {
+        display: none;
+    }
+    [data-sidebar="closed"] [data-sidebar-content] {
+        grid-column: span 12 / span 12;
+    }
+    [data-sidebar="open"] [data-sidebar-toggle="hide"] {
+        display: inline-flex;
+        margin-bottom: 1rem;
+    }
+    [data-sidebar="closed"] [data-sidebar-toggle="show"] {
+        display: inline-flex;
+        margin-bottom: 1.5rem;
+    }
+}
+
 @layer base {
     /* Anything addressable by fragment is a potential jump target: the section
        cards, the chapter and lab cards, the skip link's <main>. The property

@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import PageSection from "@/components/ui/PageSection";
 import SidebarLayout from "@/components/ui/SidebarLayout";
+import { CTA_LABELS, CTA_ROUTES } from "@/features/navigation/route";
 import Sidebar from "@/components/math/Sidebar";
 import AboutCard from "@/components/math/framework/AboutCard";
 import UnitCard from "@/components/math/framework/UnitCard";
@@ -38,9 +40,17 @@ export default async function CategoryPage({
     return (
         <PageSection>
             <SidebarLayout sidebar={<Sidebar />}>
-                <h1 className="font-display text-3xl sm:text-4xl">
-                    {found.title}
-                </h1>
+                <div>
+                    <Breadcrumb
+                        items={[
+                            { label: CTA_LABELS.mathClass, href: CTA_ROUTES.mathClass },
+                            { label: found.title },
+                        ]}
+                    />
+                    <h1 className="mt-3 font-display text-3xl sm:text-4xl">
+                        {found.title}
+                    </h1>
+                </div>
                 <AboutCard objective={found.objective} units={found.units} />
 
                 {/* The anchor target is the card's own <section id>, not a

@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import PageSection from "@/components/ui/PageSection";
 import SidebarLayout from "@/components/ui/SidebarLayout";
+import { CTA_LABELS, CTA_ROUTES } from "@/features/navigation/route";
 import Sidebar from "@/components/coding/Sidebar";
 import AboutCard from "@/components/coding/domain/AboutCard";
 import LabCard from "@/components/coding/domain/LabCard";
@@ -39,7 +41,17 @@ export default async function DomainPage({
     return (
         <PageSection>
             <SidebarLayout sidebar={<Sidebar />}>
-                <h1 className="font-display text-3xl sm:text-4xl">{found.title}</h1>
+                <div>
+                    <Breadcrumb
+                        items={[
+                            { label: CTA_LABELS.codingLabs, href: CTA_ROUTES.codingLabs },
+                            { label: found.title },
+                        ]}
+                    />
+                    <h1 className="mt-3 font-display text-3xl sm:text-4xl">
+                        {found.title}
+                    </h1>
+                </div>
                 <AboutCard objective={found.objective} labs={found.labs} />
 
                 {found.labs.map((lab, index) => (

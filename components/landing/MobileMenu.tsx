@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
 import Container from "@/components/ui/Container";
+import { isActivePath } from "@/features/navigation/route";
 import type { NavigationLink } from "@/types/common";
 
 /**
@@ -90,10 +91,7 @@ export default function MobileMenu({ links }: { links: NavigationLink[] }) {
                     <Container>
                         <ul className="flex flex-col py-2">
                             {links.map((link) => {
-                                const active =
-                                    link.href === "/"
-                                        ? pathname === "/"
-                                        : pathname.startsWith(link.href);
+                                const active = isActivePath(pathname, link.href);
                                 return (
                                     <li key={link.label}>
                                         <Link
