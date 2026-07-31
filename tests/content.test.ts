@@ -18,7 +18,13 @@ import {
     journalClubPillar,
     researchApplicationsPillar,
 } from "@/features/pillars/data";
-import { CTAButtons, footerSections, navLinks } from "@/features/landing/data";
+import {
+    CTAButtons,
+    footerSections,
+    frameworks,
+    liveLabs,
+    navLinks,
+} from "@/features/landing/data";
 import { aboutPaths } from "@/features/about/data";
 import { pillarApproaches } from "@/features/approach/data";
 import type { CodingLab, CodeSample } from "@/features/coding-content/types";
@@ -396,6 +402,8 @@ const CONTENT_SOURCES: Record<string, unknown> = {
     "primary nav": navLinks,
     footer: footerSections,
     "landing CTAs": CTAButtons,
+    "landing frameworks": frameworks,
+    "landing live labs": liveLabs,
     "about paths": aboutPaths,
     "pillar approaches": pillarApproaches,
 };
