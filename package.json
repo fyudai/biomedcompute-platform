@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "sync-pyodide": "node scripts/sync-pyodide.mjs",
+    "test": "node --import ./scripts/register-ts.mjs --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.ts\"",
     "predev": "npm run sync-pyodide",
-    "prebuild": "npm run sync-pyodide",
+    "prebuild": "npm run sync-pyodide && npm test",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

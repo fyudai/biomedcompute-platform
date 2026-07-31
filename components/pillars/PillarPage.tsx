@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import PageSection from "@/components/ui/PageSection";
-import { Pillar } from "@/features/pillars/types";
+import type { Pillar } from "@/features/pillars/types";
 import type { TopicCard } from "@/features/content/types";
 
 // A topic becomes a link only once its route exists (status "available"),

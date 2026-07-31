@@ -1,4 +1,4 @@
-import { TopicCard } from "@/features/content/types";
+import type { TopicCard } from "@/features/content/types";
 
 export interface ApproachStep {
     title: string;

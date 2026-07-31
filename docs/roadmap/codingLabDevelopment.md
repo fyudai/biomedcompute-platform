@@ -365,7 +365,12 @@ Explore framework (`docs/product-spec.md`).
 5. Author sections 9–13 (Connect) — wire cross-links to other pillars.
 6. Set `status: "available"` — that alone makes `labParams()` prerender the
    route and turns the lab into a link everywhere it is listed.
-7. QA against the design principles below.
+7. Run `npm test` — `tests/content.test.ts` checks the invariants this loop
+   depends on: derived `href`s match their routes, ids are unique, every
+   authored link resolves, and every `requires` names the *full* transitive
+   set of listings it builds on (the runtime resolves only one level deep).
+   It also runs as part of `prebuild`.
+8. QA against the design principles below.
 
 ---
 

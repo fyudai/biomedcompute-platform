@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { MathCategory } from "@/features/math-content/types"
+import type { MathCategory } from "@/features/math-content/types"
 
 interface Props {
     category: MathCategory

@@ -1,0 +1,446 @@
+import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import { describe, it } from "node:test";
+
+import {
+    allRoutes,
+    codingDomainPath,
+    codingLabPath,
+    mathCategoryPath,
+    mathUnitPath,
+} from "@/features/navigation/routes";
+import { mathClassData } from "@/features/math-content/data";
+import { nextLearningPaths } from "@/features/math-content/links";
+import { codingLabsData } from "@/features/coding-content/data";
+import { defaultNextPaths } from "@/features/coding-content/links";
+import {
+    codingLabsPillar,
+    journalClubPillar,
+    researchApplicationsPillar,
+} from "@/features/pillars/data";
+import { CTAButtons, footerSections, navLinks } from "@/features/landing/data";
+import { aboutPaths } from "@/features/about/data";
+import { pillarApproaches } from "@/features/approach/data";
+import type { CodingLab, CodeSample } from "@/features/coding-content/types";
+
+/* ---------------------------------------------------------------------------
+   The content model is plain TypeScript data, and the compiler already proves
+   it is well *typed*. What it cannot prove is that the data is well *formed*:
+   that a derived `href` matches the route it claims, that a `requires` id
+   names a listing that exists, that an authored link lands somewhere real.
+
+   Those are exactly the mistakes authoring produces, and there are 24 more
+   labs and 19 math units to author. Hence a checker rather than a test suite —
+   it reads the registries the way the app does and asserts the invariants the
+   roadmap relies on.
+   --------------------------------------------------------------------------- */
+
+const ROOT = new URL("../", import.meta.url);
+const ROUTES = allRoutes();
+const ROUTE_PATHS = new Set(ROUTES.map((route) => route.path));
+
+/** Every duplicate in `values`, so a failure names all of them at once. */
+function duplicates(values: string[]): string[] {
+    const seen = new Set<string>();
+    const repeated = new Set<string>();
+    for (const value of values) {
+        if (seen.has(value)) repeated.add(value);
+        seen.add(value);
+    }
+    return [...repeated];
+}
+
+/* ---- Route inventory ---------------------------------------------------- */
+
+/**
+ * The route patterns Next will actually serve, read off the filesystem:
+ * every `page.tsx` under `app/`, with route-group segments dropped and
+ * `[param]` turned into a wildcard.
+ *
+ * This is what keeps `allRoutes()` honest. It is hand-written URL shapes, and
+ * without this check a sitemap could advertise a path that 404s — or miss a
+ * whole route family — and nothing would notice.
+ */
+function routePatterns(): RegExp[] {
+    const patterns: RegExp[] = [];
+
+    function walk(directory: URL, segments: string[]) {
+        for (const entry of readdirSync(directory, { withFileTypes: true })) {
+            if (entry.isDirectory()) {
+                // "(site)" is a route group: it organises files, not URLs.
+                const isGroup = /^\(.*\)$/.test(entry.name);
+                walk(new URL(`${entry.name}/`, directory), [
+                    ...segments,
+                    ...(isGroup ? [] : [entry.name]),
+                ]);
+            } else if (entry.name === "page.tsx") {
+                const source = segments
+                    .map((segment) =>
+                        /^\[.*\]$/.test(segment) ? "[^/]+" : segment,
+                    )
+                    .join("/");
+                patterns.push(new RegExp(`^/${source}$`));
+            }
+        }
+    }
+
+    walk(new URL("app/", ROOT), []);
+    return patterns;
+}
+
+describe("route inventory", () => {
+    const patterns = routePatterns();
+
+    it("lists no route twice", () => {
+        assert.deepEqual(duplicates(ROUTES.map((route) => route.path)), []);
+    });
+
+    it("only lists paths a page.tsx can serve", () => {
+        for (const route of ROUTES) {
+            assert.ok(
+                patterns.some((pattern) => pattern.test(route.path)),
+                `${route.path} matches no page.tsx under app/`,
+            );
+        }
+    });
+
+    it("covers every page.tsx in the app", () => {
+        for (const pattern of patterns) {
+            assert.ok(
+                ROUTES.some((route) => pattern.test(route.path)),
+                `no route in allRoutes() matches ${pattern} — a page exists that the sitemap never mentions`,
+            );
+        }
+    });
+});
+
+/* ---- Math Class registry ------------------------------------------------ */
+
+describe("math registry", () => {
+    it("has unique ids at every level", () => {
+        assert.deepEqual(
+            duplicates(mathClassData.map((category) => category.id)),
+            [],
+            "duplicate category id",
+        );
+
+        for (const category of mathClassData) {
+            assert.deepEqual(
+                duplicates(category.units.map((unit) => unit.id)),
+                [],
+                `duplicate unit id in ${category.id}`,
+            );
+
+            for (const unit of category.units) {
+                assert.deepEqual(
+                    duplicates(unit.chapters.map((chapter) => chapter.id)),
+                    [],
+                    `duplicate chapter id in ${unit.href}`,
+                );
+
+                for (const chapter of unit.chapters) {
+                    assert.deepEqual(
+                        duplicates(
+                            chapter.lectures.map((lecture) => lecture.id),
+                        ),
+                        [],
+                        `duplicate lecture id in ${unit.href}#${chapter.id}`,
+                    );
+                }
+            }
+        }
+    });
+
+    it("derives href from ids", () => {
+        for (const category of mathClassData) {
+            assert.equal(category.href, mathCategoryPath(category.id));
+            for (const unit of category.units) {
+                assert.equal(
+                    unit.href,
+                    mathUnitPath(category.id, unit.id),
+                    `unit ${unit.id} in ${category.id}`,
+                );
+            }
+        }
+    });
+
+    it("numbers units sequentially from 1", () => {
+        for (const category of mathClassData) {
+            assert.deepEqual(
+                category.units.map((unit) => unit.unit),
+                category.units.map((_, index) => index + 1),
+                `unit numbering in ${category.id}`,
+            );
+        }
+    });
+});
+
+/* ---- Coding Lab registry ------------------------------------------------ */
+
+describe("coding registry", () => {
+    it("has unique domain and lab ids", () => {
+        assert.deepEqual(
+            duplicates(codingLabsData.map((domain) => domain.id)),
+            [],
+            "duplicate domain id",
+        );
+
+        for (const domain of codingLabsData) {
+            assert.deepEqual(
+                duplicates(domain.labs.map((lab) => lab.id)),
+                [],
+                `duplicate lab id in ${domain.id}`,
+            );
+        }
+    });
+
+    it("derives href from ids", () => {
+        for (const domain of codingLabsData) {
+            assert.equal(domain.href, codingDomainPath(domain.id));
+            for (const lab of domain.labs) {
+                assert.equal(
+                    lab.href,
+                    codingLabPath(domain.id, lab.id),
+                    `lab ${lab.id} in ${domain.id}`,
+                );
+            }
+        }
+    });
+
+    it("numbers labs sequentially from 1", () => {
+        for (const domain of codingLabsData) {
+            assert.deepEqual(
+                domain.labs.map((lab) => lab.lab),
+                domain.labs.map((_, index) => index + 1),
+                `lab numbering in ${domain.id}`,
+            );
+        }
+    });
+
+    it("gives every available lab a route and some content", () => {
+        for (const lab of everyLab()) {
+            if (lab.status !== "available") continue;
+            assert.ok(
+                ROUTE_PATHS.has(lab.href),
+                `${lab.href} is available but not routable`,
+            );
+            // "Empty but labeled" is a valid section state; an available lab
+            // with no sections at all is not — it would render as thirteen
+            // stand-ins.
+            assert.ok(
+                lab.overview,
+                `${lab.href} is available but has no overview`,
+            );
+        }
+    });
+
+    it("has unique ids within each lab", () => {
+        for (const lab of everyLab()) {
+            assert.deepEqual(
+                duplicates(
+                    (lab.implementation?.samples ?? []).map(
+                        (sample) => sample.id,
+                    ),
+                ),
+                [],
+                `duplicate code sample id in ${lab.href}`,
+            );
+            assert.deepEqual(
+                duplicates((lab.exercises ?? []).map((item) => item.id)),
+                [],
+                `duplicate exercise id in ${lab.href}`,
+            );
+            assert.deepEqual(
+                duplicates((lab.notes ?? []).map((note) => note.id)),
+                [],
+                `duplicate note id in ${lab.href}`,
+            );
+        }
+    });
+});
+
+function everyLab(): CodingLab[] {
+    return codingLabsData.flatMap((domain) => domain.labs);
+}
+
+/* ---- Runnable listings -------------------------------------------------- */
+
+describe("runnable listings", () => {
+    for (const lab of everyLab()) {
+        const samples = lab.implementation?.samples ?? [];
+        const runnable = samples.filter((sample) => sample.runnable);
+        if (runnable.length === 0) continue;
+
+        const byId = new Map(samples.map((sample) => [sample.id, sample]));
+        const position = new Map(
+            samples.map((sample, index) => [sample.id, index]),
+        );
+
+        describe(lab.href, () => {
+            it("requires only listings that exist, earlier, and run", () => {
+                for (const sample of runnable) {
+                    for (const id of sample.runnable?.requires ?? []) {
+                        assert.notEqual(
+                            id,
+                            sample.id,
+                            `${sample.id} requires itself`,
+                        );
+                        const dependency = byId.get(id);
+                        assert.ok(
+                            dependency,
+                            `${sample.id} requires "${id}", which is not a listing in this lab`,
+                        );
+                        assert.ok(
+                            dependency.runnable,
+                            `${sample.id} requires "${id}", which is not runnable`,
+                        );
+                        assert.ok(
+                            position.get(id)! < position.get(sample.id)!,
+                            `${sample.id} requires "${id}", which comes later in the lab`,
+                        );
+                    }
+                }
+            });
+
+            /**
+             * `PythonRuntime` resolves `requires` one level deep — it runs the
+             * ids a listing names, and does not look at what *those* listings
+             * require. So a listing has to name its whole transitive closure
+             * or the learner gets a NameError on the first click.
+             *
+             * If the runtime is ever made to resolve dependencies
+             * transitively, this check becomes optional rather than wrong.
+             */
+            it("names its transitive dependencies explicitly", () => {
+                for (const sample of runnable) {
+                    const declared = new Set(sample.runnable?.requires ?? []);
+                    for (const id of declared) {
+                        for (const inherited of byId.get(id)?.runnable
+                            ?.requires ?? []) {
+                            assert.ok(
+                                declared.has(inherited),
+                                `${sample.id} requires "${id}", which requires "${inherited}" — add "${inherited}" to ${sample.id}'s requires, the runtime does not resolve them transitively`,
+                            );
+                        }
+                    }
+                }
+            });
+
+            it("gives every runnable listing something to print", () => {
+                for (const sample of runnable) {
+                    assert.ok(
+                        sample.runnable?.demo || runsOnItsOwn(sample),
+                        `${sample.id} is runnable but has no demo — pressing Run would print nothing`,
+                    );
+                }
+            });
+        });
+    }
+});
+
+// A listing made only of `def`/`class`/`import` produces no output on its own,
+// which is what `demo` exists for. One that already executes a statement at
+// module level does not need one.
+function runsOnItsOwn(sample: CodeSample): boolean {
+    return sample.code
+        .split("\n")
+        .some(
+            (line) =>
+                /^\S/.test(line) &&
+                !/^(def |class |import |from |#|@)/.test(line),
+        );
+}
+
+/* ---- Links -------------------------------------------------------------- */
+
+/**
+ * Every `href` reachable from a content tree, with one exclusion: anything
+ * under an object marked `status: "planned"`.
+ *
+ * That exclusion is the roadmap's rule, not a convenience. A planned lab or
+ * topic carries an `href` for a route that deliberately does not exist yet —
+ * it is listed *without* a link precisely so it cannot dead-end a visitor.
+ * What is available has to resolve.
+ *
+ * The rule is keyed on the value, so it also skips a planned `InteractiveSpec`.
+ * That is harmless while the spec carries no links; if it ever gains any, this
+ * is the place that has to learn the difference.
+ */
+function* hrefsIn(value: unknown): Generator<string> {
+    if (Array.isArray(value)) {
+        for (const item of value) yield* hrefsIn(item);
+        return;
+    }
+    if (value === null || typeof value !== "object") return;
+
+    const record = value as Record<string, unknown>;
+    if (record.status === "planned") return;
+
+    for (const [key, child] of Object.entries(record)) {
+        if (key === "href" && typeof child === "string") {
+            yield child;
+        } else {
+            yield* hrefsIn(child);
+        }
+    }
+}
+
+const CONTENT_SOURCES: Record<string, unknown> = {
+    "math registry": mathClassData,
+    "coding registry": codingLabsData,
+    "math next-learning links": nextLearningPaths,
+    "coding next-path fallbacks": defaultNextPaths,
+    "coding labs pillar": codingLabsPillar,
+    "research applications pillar": researchApplicationsPillar,
+    "journal club pillar": journalClubPillar,
+    "primary nav": navLinks,
+    footer: footerSections,
+    "landing CTAs": CTAButtons,
+    "about paths": aboutPaths,
+    "pillar approaches": pillarApproaches,
+};
+
+describe("links", () => {
+    for (const [name, source] of Object.entries(CONTENT_SOURCES)) {
+        const hrefs = [...hrefsIn(source)];
+
+        it(`${name}: internal links resolve to real routes`, () => {
+            for (const href of hrefs) {
+                if (!href.startsWith("/") && !href.startsWith("#")) continue;
+                // "/#vision" and "/about#team" are a route plus a fragment.
+                const path = href.split("#")[0] || "/";
+                assert.ok(
+                    ROUTE_PATHS.has(path),
+                    `${name}: "${href}" points at ${path}, which is not a route`,
+                );
+            }
+        });
+
+        it(`${name}: external links are absolute URLs`, () => {
+            for (const href of hrefs) {
+                if (href.startsWith("/") || href.startsWith("#")) continue;
+                assert.doesNotThrow(
+                    () => new URL(href),
+                    `${name}: "${href}" is neither a site path nor an absolute URL`,
+                );
+            }
+        });
+    }
+
+    it("links every available topic card to a real route", () => {
+        const pillars = [
+            codingLabsPillar,
+            researchApplicationsPillar,
+            journalClubPillar,
+        ];
+        for (const pillar of pillars) {
+            for (const topic of pillar.topics) {
+                if (topic.status !== "available") continue;
+                assert.ok(
+                    ROUTE_PATHS.has(topic.href),
+                    `${pillar.slug}: topic "${topic.id}" is available but ${topic.href} is not a route`,
+                );
+            }
+        }
+    });
+});

@@ -1,5 +1,5 @@
 import { codingLabsData } from "@/features/coding-content/data";
-import { TopicCard } from "../types";
+import type { TopicCard } from "../types";
 
 // Derived from the coding-content registry so the pillar page, the domain
 // pages, and the lab pages can never describe different curricula.

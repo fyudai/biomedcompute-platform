@@ -1,4 +1,4 @@
-import { TopicCard } from "../types";
+import type { TopicCard } from "../types";
 
 export const researchApplicationTopics: TopicCard[] = [
     {
@@ -7,6 +7,7 @@ export const researchApplicationTopics: TopicCard[] = [
         description:
             "Information transmission and coding principles in neuronal populations.",
         href: "/research-applications/neural-coding",
+        status: "planned",
     },
 
     {
@@ -15,6 +16,7 @@ export const researchApplicationTopics: TopicCard[] = [
         description:
             "Deep learning and graph-based analysis of histopathology images.",
         href: "/research-applications/computational-pathology",
+        status: "planned",
     },
 
     {
@@ -23,6 +25,7 @@ export const researchApplicationTopics: TopicCard[] = [
         description:
             "MRI, CT, PET, and computational analysis of biomedical images.",
         href: "/research-applications/medical-imaging",
+        status: "planned",
     },
 
     {
@@ -31,6 +34,7 @@ export const researchApplicationTopics: TopicCard[] = [
         description:
             "Computational methods for gene expression and sequence analysis.",
         href: "/research-applications/genomics",
+        status: "planned",
     },
 
     {
@@ -39,6 +43,7 @@ export const researchApplicationTopics: TopicCard[] = [
         description:
             "Signal processing and machine learning for neural interfaces.",
         href: "/research-applications/brain-computer-interface",
+        status: "planned",
     },
 
     {
@@ -47,5 +52,6 @@ export const researchApplicationTopics: TopicCard[] = [
         description:
             "Modeling complex biological networks and regulatory systems.",
         href: "/research-applications/systems-biology",
+        status: "planned",
     },
 ];

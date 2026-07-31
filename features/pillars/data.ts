@@ -1,7 +1,7 @@
 import { codingLabTopics } from "@/features/content/data/codingData";
 import { researchApplicationTopics } from "@/features/content/data/applicationData";
 import { journalClubTopics } from "@/features/content/data/journalData";
-import { Pillar } from "./types";
+import type { Pillar } from "./types";
 
 export const codingLabsPillar: Pillar = {
     slug: "coding-labs",

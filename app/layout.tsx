@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Sora, Fraunces } from "next/font/google";
 import "./globals.css";
 
+import { SITE_URL } from "@/lib/site";
+
 const inter = Inter({
     subsets: ["latin"],
     variable: "--font-inter",
@@ -21,6 +23,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
+    // Resolves the relative URLs Next generates for canonical and social tags.
+    // Also what makes the sitemap and the page metadata agree on one origin.
+    metadataBase: SITE_URL,
     title: "BioMedCompute Lab",
     description:
         "An interactive scientific-computing platform for learning and applying computational methods in biomedical research.",
