@@ -1,4 +1,5 @@
 import Container from "@/components/ui/Container";
+import ApproachGroups from "@/components/approach/ApproachGroups";
 
 export default function Vision() {
     return (
@@ -18,10 +19,16 @@ export default function Vision() {
                         encouraging users to understand underlying principles, build algorithms
                         from scratch, and explore complex biological systems through computation.
                     </p>
-                    <p className="mt-10 text-sm text-faint">
-                        Built for researchers, students, and engineers in computational science.
-                    </p>
                 </div>
+
+                {/* How that vision plays out in each pillar. */}
+                <div className="mt-16 mx-auto max-w-5xl">
+                    <ApproachGroups />
+                </div>
+
+                <p className="mt-12 text-center text-sm text-faint">
+                    Built for researchers, students, and engineers in computational science.
+                </p>
             </Container>
         </section>
     );

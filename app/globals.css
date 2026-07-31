@@ -110,7 +110,42 @@
     --footer-text: #d6bfc9;
 }
 
+/* ---- Status colors ----
+   Shared by every theme: a failing Python traceback should read the same way
+   whichever palette is active. Both rules are unlayered and equally specific,
+   so the dark one wins by order. */
+:root {
+    --danger: #b42318;
+}
+[data-mode="dark"] {
+    --danger: #f97066;
+}
+
+/* ---- Python syntax ----
+   One set per mode rather than per theme: the code listings sit on --card,
+   which is near-white in every light theme and near-black in every dark one,
+   so a single pair stays legible across all three. Comments follow --muted and
+   declared names follow --brand, which is what ties the listing back to the
+   active palette. */
+:root {
+    --syntax-keyword: #8250df;
+    --syntax-string: #0a7d33;
+    --syntax-number: #b45309;
+    --syntax-builtin: #0550ae;
+}
+[data-mode="dark"] {
+    --syntax-keyword: #d2a8ff;
+    --syntax-string: #7ee787;
+    --syntax-number: #fbbf24;
+    --syntax-builtin: #79c0ff;
+}
+
 @theme inline {
+    --color-danger: var(--danger);
+    --color-syntax-keyword: var(--syntax-keyword);
+    --color-syntax-string: var(--syntax-string);
+    --color-syntax-number: var(--syntax-number);
+    --color-syntax-builtin: var(--syntax-builtin);
     --color-surface: var(--surface);
     --color-card: var(--card);
     --color-ink: var(--ink);

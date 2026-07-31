@@ -11,17 +11,27 @@
 
 | Layer | Status |
 | --- | --- |
-| Landing entry (`components/landing/ComputationLab.tsx`) | ✅ Live |
-| Pillar page `/coding-labs` (`app/coding-labs/page.tsx` → `PillarPage`) | ✅ Live, static |
+| Landing entry (`components/landing/FrameworkSection.tsx`, from `features/landing/data.ts` → `frameworks`) | ✅ Live |
+| Pillar page `/coding-labs` (`app/coding-labs/page.tsx` → `PillarPage`) | ✅ Live, cards link to domain pages |
 | Pillar data (`features/pillars/data.ts` → `codingLabsPillar`) | ✅ Approach + topics defined |
-| Topic list (`features/content/data/codingData.ts`) | ✅ 6 labs, each with an `href` |
-| Individual lab routes (`/coding-labs/<slug>`) | ❌ **`href`s dead-end — no page exists** |
-| Lab content model / registry | ❌ Not started |
-| Interactive code + visualization runtime | ❌ Not started |
+| Topic list (`features/content/data/codingData.ts`) | ✅ Derived from the coding-content registry |
+| Lab content model / registry (`features/coding-content/`) | ✅ Types, registry, 6 domains, 25 labs |
+| Domain routes (`/coding-labs/[domain]`) | ✅ All 6 prerendered |
+| Lab routes (`/coding-labs/[domain]/[lab]`) | ✅ Shell live; reference lab authored |
+| Reference lab (Information Theory / entropy) | ✅ All 13 sections |
+| Syntax highlighting, read-only listings | ✅ Phase 3 — own Python tokenizer, server-rendered |
+| **Code editor** for runnable listings (Monaco) | 🔄 Phase 4a — textarea overlay ships today, Monaco replaces it |
+| **Python runtime** (Pyodide, in a worker) | ✅ Phase 4b — Implementation listings run |
+| **Output** panel (stdout/stderr + traceback) | ✅ Phase 4c — per listing, under the editor |
+| Interactive experiment widget | ❌ Phase 4d — `InteractiveSpec` renders as a preview |
+| Biomedical dataset loading | ❌ Phase 5 — section 8 describes the data, does not load it |
 
-**The gap:** every lab card already links to `/coding-labs/<slug>`, but those
-routes 404. The Math Class pillar has already solved the equivalent problem —
-we mirror its architecture rather than invent a new one.
+**Where we are:** Phases 0–2 are done. The pillar's six cards now reach live
+domain pages, and one fully authored lab —
+`/coding-labs/information-theory/entropy` — renders all 13 sections end to end.
+The remaining 24 labs are declared with `status: "planned"`: they appear in the
+navigation and on their domain page, but are deliberately not routable, so
+there are no empty pages and no dead links anywhere in the pillar.
 
 ### Reference architecture (Math Class, already built)
 
@@ -60,22 +70,69 @@ Sections: Overview · Problem · Math Review · Algorithm ·
           Limitations · Exercises · Next Paths · Reading · Notes
 ```
 
-Proposed file layout (parallel to `features/math-content/`):
+As built (parallel to `features/math-content/`):
 
 ```
 features/coding-content/
-  types.ts        ← CodingDomain, CodingLab, LabSection, InteractiveSpec
-  data.ts         ← domains → labs (metadata + section content)
+  types.ts        ← CodingDomain, CodingLab, the 13 section types, InteractiveSpec
+  sections.ts     ← LAB_SECTIONS (ordering, anchors, labels) + authoredSections()
+  data.ts         ← the 6 domains
   registry.ts     ← getDomain / getLab / domainParams / labParams
+  links.ts        ← shared next-learning-path fallbacks
+  <domain>/data.ts         ← labs in the domain; derives `lab` number + `href`
   <domain>/<lab>/data.ts   ← per-lab content (mirrors math-content nesting)
 app/coding-labs/
-  page.tsx                 ← already exists (PillarPage)
-  [domain]/page.tsx
-  [domain]/[lab]/page.tsx
+  page.tsx                 ← PillarPage
+  [domain]/page.tsx        ← generateStaticParams() from domainParams()
+  [domain]/[lab]/page.tsx  ← generateStaticParams() from labParams()
 components/coding/
-  Sidebar · lab/OverviewCard · lab/AlgorithmCard · lab/CodeBlock ·
-  lab/InteractiveWidget · lab/DatasetCard · lab/ExerciseCard ...
+  Sidebar.tsx                    ← full-curriculum navigator (domain pages)
+  domain/AboutCard · domain/LabCard
+  lab/SectionNav                 ← in-lab section nav with scroll-spy
+  lab/LabSection · lab/primitives ← shared card chrome, shared list styles
+  lab/OverviewCard · ProblemCard · MathReviewCard · AlgorithmCard ·
+  lab/ImplementationCard · CodeBlock · IntuitionCard · ExperimentCard ·
+  lab/DatasetCard · AssessmentCard · ExercisesCard · NextPathsCard ·
+  lab/ReadingCard · NotesCard · ResourceLink
 ```
+
+### The interactive listing — editor · runtime · output
+
+Everything a learner *does* on a lab page happens inside one Implementation
+listing, and it is three parts with three separate lifetimes:
+
+```
+┌─ Listing card (CodeBlock) ──────────────────────────────┐
+│ caption · language                     [Revert][Edit][Run]│
+├──────────────────────────────────────────────────────────┤
+│  EDITOR — Monaco, Python, auto-height, own theme         │  ← per listing
+│                                                           │
+├──────────────────────────────────────────────────────────┤
+│  OUTPUT — stdout/stderr in order, or a Python traceback  │  ← per listing
+└──────────────────────────────────────────────────────────┘
+                             │  code ▼        ▲ output
+              ┌──────────────┴─────────────────────────────┐
+              │  RUNTIME — one Pyodide worker per lab page │  ← shared
+              │  one interpreter · one namespace           │
+              └────────────────────────────────────────────┘
+```
+
+Each listing owns an editor and an output panel; **all** listings on the page
+share a single interpreter, which is what makes `requires` chaining (listing 3
+runs 1 and 2 first) and the shared namespace work. The three parts are
+independently swappable — Phase 4a replaces the editor without touching the
+worker protocol in `lib/pyodide/runtime.ts` or the output panel.
+
+Two conventions worth keeping:
+
+- **`status: "available" | "planned"`** on every lab. `labParams()` returns only
+  available labs, so a planned lab is visible in the navigation but never
+  resolves to an empty page. `TopicCard.status` does the same job for pillar
+  cards, which is why the Research Applications and Journal Club cards stay
+  unlinked while the Coding Lab cards became links.
+- **All 13 sections always render.** A section with no data still appears,
+  numbered and labeled, with a muted stand-in — the definition of done in §5
+  requires the full structure, and it makes the authoring gap visible.
 
 > ⚠️ **Next.js caveat (see `AGENTS.md`):** this repo runs a modified Next.js.
 > Before adding dynamic routes / `generateStaticParams`, read the routing guide
@@ -88,39 +145,171 @@ components/coding/
 The feature ships in vertical slices. Each phase is independently mergeable and
 leaves `/coding-labs` in a working state.
 
-### Phase 0 — Foundations (data & types)
-- [ ] Define `features/coding-content/types.ts` (`CodingDomain`, `CodingLab`,
-      `LabSection`, and an `InteractiveSpec` for experiment widgets).
-- [ ] Stand up `registry.ts` with `getDomain` / `getLab` / `domainParams` /
+### Phase 0 — Foundations (data & types) ✅
+- [x] Define `features/coding-content/types.ts` (`CodingDomain`, `CodingLab`,
+      the 13 section types, and an `InteractiveSpec` for experiment widgets).
+- [x] Stand up `registry.ts` with `getDomain` / `getLab` / `domainParams` /
       `labParams` — the single source of truth, exactly as `math-content`.
-- [ ] Migrate the 6 topics from `content/data/codingData.ts` into the new
+- [x] Migrate the 6 topics from `content/data/codingData.ts` into the new
       domain model so the pillar page and deep routes read the same data.
-- **Exit:** registry resolves all 6 domains; no dead data duplication.
+- **Exit:** registry resolves all 6 domains; no dead data duplication. ✅
 
-### Phase 1 — Domain pages (`/coding-labs/[domain]`)
-- [ ] Add `[domain]/page.tsx` with `generateStaticParams()` from `domainParams`.
-- [ ] List the labs in each domain; wire pillar cards to real routes.
-- **Exit:** every card on `/coding-labs` links to a live domain page. No 404s.
+### Phase 1 — Domain pages (`/coding-labs/[domain]`) ✅
+- [x] Add `[domain]/page.tsx` with `generateStaticParams()` from `domainParams`.
+- [x] List the labs in each domain; wire pillar cards to real routes.
+- **Exit:** every card on `/coding-labs` links to a live domain page. No 404s. ✅
 
-### Phase 2 — Lab page shell (`/coding-labs/[domain]/[lab]`)
-- [ ] Add `[domain]/[lab]/page.tsx` + `labParams()`.
-- [ ] Build `components/coding/Sidebar.tsx` (section nav, scroll-spy) and the
-      static section cards: Overview, Problem, Math Review, Algorithm,
-      Limitations, Next Paths, Reading, Notes.
-- [ ] Cross-link Math Review → Math Class units and Next Paths → other pillars.
-- **Exit:** one **reference lab (Information Theory / entropy)** fully renders
-      all non-interactive sections end to end.
+### Phase 2 — Lab page shell (`/coding-labs/[domain]/[lab]`) ✅
+- [x] Add `[domain]/[lab]/page.tsx` + `labParams()`.
+- [x] Build the in-lab `SectionNav` (13 sections, scroll-spy) plus
+      `components/coding/Sidebar.tsx` as the cross-domain navigator, and all
+      13 section cards.
+- [x] Cross-link Math Review → Math Class units and Next Paths → other pillars.
+- **Exit:** the **reference lab (Information Theory / entropy)** renders all 13
+      sections end to end. ✅
 
 ### Phase 3 — Code & algorithm presentation
-- [ ] `CodeBlock` with syntax highlighting for the "Implementation from scratch"
-      section; pseudocode/flowchart rendering for "Algorithm Design."
+- [x] Pseudocode block and pipeline flowchart rendering for "Algorithm Design"
+      (driven by the `pipeline` array — authors write stages, not markup).
+- [x] Syntax highlighting inside `CodeBlock`, via `lib/syntax/python.ts` +
+      `CodeSource` — one ~150-line Python tokenizer, no dependency, rendered on
+      the server. Shiki was rejected for the client cost (a TextMate grammar
+      plus an Oniguruma wasm build) that buys nothing for a corpus where every
+      listing is Python. Colors are CSS vars (`--syntax-*`, one set per mode),
+      with comments on `--muted` and declared names on `--brand` so listings
+      track the active palette.
+- **Scope, revised in Phase 4a:** the tokenizer keeps the *read-only* half —
+      non-runnable snippets, and the pre-hydration render of runnable ones. The
+      editing half moves to Monaco. The tokenizer is not deleted and not
+      extended: it stays a server-side renderer, which is why listings still
+      appear in the static HTML.
 - **Exit:** Implementation and Algorithm sections read cleanly for the ref lab.
+      ✅ for Implementation. The Algorithm section's `pseudocode` block is
+      deliberately still plain — it is not Python and has no grammar.
 
-### Phase 4 — Interactive experimentation runtime
-- [ ] Decide execution model (see Open Questions) — client-side (Pyodide/WASM)
-      vs. server sandbox — against the spec's **< 2 s** interactivity target.
+### Phase 4 — The interactive listing: editor · runtime · output
+
+One phase, three independent parts, in the order the learner meets them. 4b and
+4c shipped; 4a replaces the editor that 4b was prototyped against.
+
+#### 4a — Editor: Monaco ◀ current
+
+The textarea-over-`<pre>` overlay that shipped with 4b is a demo-grade editor:
+one caret, no bracket matching, no undo beyond the browser's, and a metric
+contract (`CODE_BOX`) that silently breaks the caret alignment the moment
+anything changes a line box. Section 5 asks learners to *edit and re-run* a
+from-scratch implementation, so the editing surface is a first-class part of
+the product, not chrome around a listing. **Decision: Monaco** (see Q5).
+
+- [ ] Add `monaco-editor` — the one new dependency. No React wrapper:
+      `@monaco-editor/react` exists mostly to inject a script tag and defaults
+      to loading Monaco from a CDN, which is the opposite of how the Pyodide
+      runtime is served here.
+- [ ] `scripts/sync-monaco.mjs`, modeled on `sync-pyodide.mjs`: copy a
+      **whitelisted subset** of `monaco-editor/min/vs` into
+      `public/monaco/v<version>/vs/`, gitignore it, assert the copied version
+      against `MONACO_VERSION` in `lib/monaco/editor.ts`, and print the byte
+      total so the payload stays visible. Wire it into `predev`/`prebuild`
+      next to `sync-pyodide`, and extend the `immutable` cache header in
+      `next.config.ts` to `/monaco/:version/:file*` — same version-pinned-path
+      reasoning as Pyodide.
+      Subset: `loader.js`, `editor/editor.main.js`, `editor/editor.main.css`,
+      `editor/editor.main.nls.js`, `base/worker/workerMain.js`. Note what is
+      *not* copied: no `basic-languages/`, no TypeScript/JSON/HTML/CSS language
+      services — we register one grammar ourselves (below).
+- [ ] `lib/monaco/editor.ts` — `MONACO_VERSION`, the asset base URL, and a
+      memoized `loadMonaco()` that injects `vs/loader.js` once and resolves
+      `require(["vs/editor/editor.main"])`. Same shape and the same reason as
+      `lib/pyodide/runtime.ts`: the browser needs the version to build the URL,
+      and the sync script reads it back so a bump can't half-land.
+- [ ] `lib/monaco/python.ts` — our own `register` + `setMonarchTokensProvider`
+      + `setLanguageConfiguration` (comments, brackets, auto-closing pairs,
+      `:`-triggered indent), with the keyword and builtin word lists
+      **imported from `lib/syntax/python.ts`** (export the two `Set`s, which
+      are module-private today). One word list, two consumers — the read-only
+      renderer and the editor cannot drift, which is the property the Phase 3
+      note cared about and the reason we don't ship Monaco's stock Python.
+- [ ] `lib/monaco/theme.ts` — Monaco themes take literal hex, so resolve
+      `--syntax-*`, `--ink`, `--muted`, `--brand`, `--card` off
+      `getComputedStyle(document.documentElement)`, `defineTheme`, and
+      re-define + `setTheme` when `data-theme` / `data-mode` change on `<html>`
+      (a `MutationObserver`, since the theme switch is an attribute swap). The
+      3 palettes × 2 modes are all generated; no hex is written twice.
+- [ ] `components/coding/lab/MonacoEditor.tsx` — client-only, loaded with
+      `next/dynamic` + `ssr: false` **from inside `RunnableCode`**, which is
+      already `"use client"`; `ssr: false` is rejected in a Server Component in
+      this Next (see `01-app/02-guides/lazy-loading.md` in
+      `node_modules/next/dist/docs/`). Options: no minimap, no suggest widget
+      or word-based suggestions (without a language server they suggest
+      nonsense), `scrollBeyondLastLine: false`, `automaticLayout: true`,
+      `wordWrap: "off"`, font matched to `CODE_BOX`, height driven by
+      `onDidContentSizeChange` up to a cap and scrolling past it,
+      `readOnly: true` until Edit. Keybindings: ⌘/Ctrl+Enter runs, Escape
+      leaves the editor so it is never a keyboard trap.
+- [ ] **Mount policy.** The server keeps rendering the `CodeSource` `<pre>`, so
+      code is still in the static HTML and readable with JS off. Monaco takes
+      over when the listing scrolls into view, or on the first Edit/Run —
+      whichever comes first. Because both render from the same word lists and
+      the same CSS vars, the swap is invisible: no color shift, and no layout
+      shift if the `<pre>` and the editor agree on line height.
+- [ ] Delete `CodeEditor.tsx`. `CODE_BOX` stops being a two-layer alignment
+      contract and becomes plain type metrics shared by the read-only `<pre>`
+      and Monaco's font options.
+- **Exit:** a runnable listing is a real editor — multi-cursor, bracket
+      matching, a proper undo stack, ⌘↵ to run — with no CDN, no color shift on
+      mount, and the read-only path unchanged.
+
+#### 4b — Runtime: Pyodide ✅
+- [x] Decide execution model (see Q1) — **resolved: in-browser Pyodide in a
+      worker for code execution, JS for the interactive loop.**
+- [x] `PythonRuntime` (one interpreter per lab page, shared namespace,
+      `requires` resolved automatically) → `RunnableCode` → `CodeBlock` slots.
+      The interpreter is a module worker (`public/pyodide.worker.js`), booted
+      on the first click and never on page load, so the ~12 MB cost is paid
+      only by learners who actually run something. Cancel is
+      `worker.terminate()`, not a message — Python holds the worker's only
+      thread, so a runaway loop would never read one.
+- **Untouched by 4a:** the worker protocol in `lib/pyodide/runtime.ts` takes a
+      string of Python. Where that string comes from is the editor's problem.
+
+#### 4c — Output ✅
+- [x] Per listing, under the editor: stdout and stderr interleaved in order, a
+      formatted traceback on failure (on `--danger`, which is theme-independent
+      by design), an explicit "ran without error, and printed nothing", and a
+      note naming the listings that `requires` pulled in first.
+
+#### 4d — Interactive experiment widget
 - [ ] `InteractiveWidget`: sliders/dropdowns → live plot (the "Explore" stage).
+      Computes in JS — see Q1. Plots render as themed SVG from returned
+      arrays, not matplotlib rasters.
 - **Exit:** the ref lab's Experiment section runs and re-renders on param change.
+
+**Runtime layout** (planned files marked ◇):
+
+```
+lib/syntax/python.ts         ← Python tokenizer + KEYWORDS/BUILTINS (Phase 3)
+lib/pyodide/runtime.ts       ← PYODIDE_VERSION + index/worker URLs + protocol types
+lib/monaco/editor.ts       ◇ ← MONACO_VERSION + asset URL + memoized loadMonaco()
+lib/monaco/python.ts       ◇ ← Monarch grammar from lib/syntax's word lists
+lib/monaco/theme.ts        ◇ ← CSS vars → defineTheme, re-run on theme change
+public/pyodide.worker.js     ← module worker: one interpreter, one namespace
+public/pyodide/v<version>/   ← gitignored; synced from node_modules by prebuild
+public/monaco/v<version>/  ◇ ← gitignored; whitelisted subset, same treatment
+scripts/sync-pyodide.mjs     ← copies assets, fails loudly on a version mismatch
+scripts/sync-monaco.mjs    ◇ ← same, plus a printed byte total
+components/coding/lab/
+  PythonRuntime.tsx          ← context: sources, results, run/cancel, generations
+  RunnableCode.tsx           ← Run/Stop/Edit/Revert + output panel
+  MonacoEditor.tsx         ◇ ← client-only editor; replaces CodeEditor.tsx
+  CodeSource.tsx             ← tokens → spans (read-only + pre-hydration render)
+  CodeBlock.tsx              ← `actions` / `body` / `footer` slots
+  CodeEditor.tsx           ✗ ← textarea overlay; deleted by 4a
+```
+
+Authoring a runnable listing is one field — `runnable: { requires, demo }` on a
+`CodeSample`. `requires` names the listings it builds on, so a learner who runs
+listing 3 first gets 1 and 2 executed for them instead of a `NameError`;
+`demo` is what a definitions-only listing prints when Run is pressed.
 
 ### Phase 5 — Biomedical dataset integration
 - [ ] Dataset loading + the "Biomedical Dataset" section for the ref lab
@@ -163,12 +352,19 @@ Explore framework (`docs/product-spec.md`).
 ```
 
 **Checklist per lab:**
-1. Add the lab entry to `features/coding-content/<domain>/<lab>/data.ts`.
+1. Author `features/coding-content/<domain>/<lab>/data.ts` as a `LabDefinition`
+   and swap it in for the planned stub in `<domain>/data.ts` (`lab` numbering
+   and `href` are derived there — never write them by hand).
 2. Author sections 1–3 (Understand) — link the Math Class unit for §3.
-3. Author sections 4–6 (Build) — algorithm from first principles, no hidden libs.
+3. Author sections 4–6 (Build) — algorithm from first principles, no hidden
+   libs. Mark each listing `runnable` (see Phase 4) and give it a `demo`; the
+   listings must run top-to-bottom in one namespace, and `requires` has to name
+   the earlier listings each one depends on. Stdlib only — the synced runtime
+   ships no third-party packages.
 4. Author sections 7–8 (Explore) — define the `InteractiveSpec` + dataset.
 5. Author sections 9–13 (Connect) — wire cross-links to other pillars.
-6. Verify the route renders (`labParams()` picks it up automatically).
+6. Set `status: "available"` — that alone makes `labParams()` prerender the
+   route and turns the lab into a link everywhere it is listed.
 7. QA against the design principles below.
 
 ---
@@ -185,38 +381,87 @@ A lab is shippable when it satisfies the design principles from `codingLab.md`:
 - **Reusable Structure** — all 13 sections present (empty-but-labeled is OK).
 
 And the platform performance criteria (`product-spec.md`):
-- Interactive execution response **< 2 s**.
-- Static routes prerendered via `generateStaticParams`.
+- Interactive execution response **< 2 s** (after the one-time interpreter boot).
+- Static routes prerendered via `generateStaticParams` — including the source
+  of every listing, which is why the read-only render stays server-side.
+- Nothing heavy on page load: the editor mounts on view, the interpreter boots
+  on the first Run. A learner who only reads a lab downloads neither.
 
 ---
 
 ## 6. Open questions / decisions needed
 
-1. **Code execution model** — biggest architectural decision. In-browser
-   (Pyodide/WebAssembly, no backend, easy deploy) vs. server-side sandbox
-   (heavier, but full Python ecosystem). Gates Phase 4.
-2. **Domain vs. flat routing** — `/coding-labs/[domain]/[lab]` (3 levels, matches
-   Math Class) vs. flat `/coding-labs/[lab]` (the current `codingData.ts` hrefs
-   are already flat). Decide before Phase 1 — it changes the registry shape.
-3. **Content format** — structured TS data objects (like `math-content`) vs.
-   MDX for prose-heavy sections. Affects `types.ts` in Phase 0.
-4. **Reference lab** — confirm Information Theory / entropy as the vertical-slice
-   pilot (it's the worked example throughout `codingLab.md`).
+1. **Code execution model** — ✅ **resolved: in-browser Pyodide in a module
+   worker, loaded lazily; JS for the interactive loop.** The < 2 s target is
+   really two budgets, and one runtime cannot serve both:
+
+   | Interaction | Runtime | Budget |
+   | --- | --- | --- |
+   | Dragging a slider, redrawing a plot | JS, in-page | 16 ms (60 fps) |
+   | "Run"/edit the from-scratch listing | Pyodide, in a worker | one-time boot, then ms |
+
+   Entropy over 64 bins is a few lines of JS that run on every pointer-move;
+   shipping ~12 MB of WASM to compute it would be worse on every axis. What
+   Pyodide *is* worth is making section 5's from-scratch Python executable and
+   editable, which is what "Build Before Libraries" actually promises. So the
+   runtime backs the **Implementation** section, and the Phase 4 experiment
+   widget will compute in JS.
+
+   No backend, no server sandbox, and `InteractiveSpec` stayed untouched —
+   the decision cost zero authored content, as designed.
+2. **Domain vs. flat routing** — ✅ **resolved: domain → lab, 3 levels.** Mirrors
+   Math Class, gives each domain a landing page, and scales to many labs per
+   domain. The 6 pre-existing flat `href`s were already domain-shaped, so they
+   became the domain routes unchanged.
+3. **Content format** — ✅ **resolved: structured TS data objects**, as
+   `math-content` does. Type-checked cross-links are worth more here than MDX's
+   prose ergonomics, and the section contract is what keeps every lab uniform.
+4. **Reference lab** — ✅ **confirmed: Information Theory / entropy.**
+5. **Code editor** — ✅ **resolved: Monaco, self-hosted, one Python grammar of
+   our own.** Section 5 is an editing surface, not a listing with a caret bolted
+   on, and the textarea overlay cannot become one — a second cursor, bracket
+   matching, or a real undo stack are all out of reach by construction.
+   Rejected alternatives:
+
+   | Option | Why not |
+   | --- | --- |
+   | Keep the textarea overlay | No multi-cursor / bracket matching / undo; caret alignment is a standing regression risk in `CODE_BOX` |
+   | CodeMirror 6 | Smaller and a fine fit, but Monaco is the editor learners already know from VS Code — familiarity is the feature here |
+   | `@monaco-editor/react` | A script-injecting wrapper that defaults to a CDN; ~40 lines of our own loader keeps the assets self-hosted like Pyodide's |
+   | Monaco ESM + bundler workers | Needs bundler-specific worker plumbing (`monaco-editor-webpack-plugin` has no Turbopack equivalent); the AMD loader is bundler-agnostic |
+   | Monaco's stock Python grammar | Folds builtins into keywords and never tags declared names, so an editable listing would not match the server-rendered one |
+
+   Scope is deliberately narrow: **runnable listings only.** Non-runnable
+   snippets and the Algorithm section's pseudocode keep the server-rendered
+   tokenizer, so opening a lab still costs no editor bytes.
+6. **Where lab-to-lab links point before the target lab exists** — currently the
+   entropy lab's "Related Coding Labs" links resolve to the *domain* page rather
+   than the planned lab. Fine at this scale; revisit if planned-lab stubs ever
+   get their own routes.
 
 ---
 
 ## 7. Critical path
 
 ```
-Phase 0 (types + registry)
-   └─▶ Phase 1 (domain routes, kill the 404s)
-          └─▶ Phase 2 (lab shell + reference lab)
-                 ├─▶ Phase 3 (code presentation)
-                 └─▶ Phase 4 (interactive runtime)  ◀── needs Q1 resolved
-                        └─▶ Phase 5 (datasets)
-                               └─▶ Phase 6 (scale content, §4 loop)
+Phase 0 (types + registry)              ✅ done
+   └─▶ Phase 1 (domain routes)          ✅ done
+          └─▶ Phase 2 (lab shell + ref lab)  ✅ done
+                 ├─▶ Phase 3 (read-only code presentation)  ✅ done
+                 └─▶ Phase 4 (interactive listing)
+                        ├─ 4a editor — Monaco     ◀── current
+                        ├─ 4b runtime — Pyodide   ✅ done
+                        ├─ 4c output              ✅ done
+                        └─ 4d experiment widget   (independent of 4a/4b)
+                               └─▶ Phase 5 (datasets)
+                                      └─▶ Phase 6 (scale content, §4 loop)
 ```
 
-The highest-value, lowest-risk first move is **Phases 0–1**: they convert the
-six already-advertised-but-dead lab links into real pages using the exact
-pattern Math Class has proven, with no new runtime dependencies.
+The four parts of Phase 4 are only loosely coupled. 4a touches the editor and
+nothing below it: the worker protocol, the output panel, and every authored
+`runnable: { requires, demo }` field survive it unchanged. 4d does not depend on
+4a or 4b at all — it computes in JS (Q1) — so it can proceed in parallel, and
+Phase 5 is gated on neither.
+
+Phase 6 is pure authoring against the §4 loop, and every new lab only has to
+flip its `status` to `"available"` to become routable.
