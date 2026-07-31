@@ -30,8 +30,10 @@ export default function CodeBlock({
     return (
         <figure className="overflow-hidden rounded-xl border border-hairline">
             {/* Caption bar */}
-            <figcaption className="flex items-center gap-3 border-b border-hairline bg-brand-soft/40 px-4 py-2.5">
-                <span className="flex-1 text-sm font-medium text-ink">
+            {/* Wraps rather than squeezes: on a narrow screen the caption and
+                the Run/Edit/Revert buttons do not fit on one line. */}
+            <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline bg-brand-soft/40 px-4 py-2.5">
+                <span className="min-w-0 flex-1 text-sm font-medium text-ink">
                     {caption}
                 </span>
                 <span className="text-xs font-medium uppercase tracking-[0.14em] text-brand">

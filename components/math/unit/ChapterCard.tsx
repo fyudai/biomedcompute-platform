@@ -17,7 +17,7 @@ export default function ChapterCard({
     return (
         <section
             id={chapter.id}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-hairline bg-card p-8 shadow-sm transition-all duration-300 hover:border-brand hover:shadow-lg hover:shadow-brand/5"
+            className="group relative flex flex-col overflow-hidden rounded-2xl border border-hairline bg-card p-6 shadow-sm sm:p-8 transition-all duration-300 hover:border-brand hover:shadow-lg hover:shadow-brand/5"
         >
             {/* Accent bar that fills in on hover */}
             <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-brand transition-transform duration-300 group-hover:scale-x-100" />

@@ -4,7 +4,7 @@ export default function MathClassHero() {
             <p className="text-sm font-semibold uppercase tracking-wider text-brand">
                 Mathematical Foundation Class
             </p>
-            <h1 className="mt-4 font-display text-5xl font-medium tracking-tight text-ink text-balance">
+            <h1 className="mt-4 font-display text-3xl font-medium tracking-tight text-ink text-balance sm:text-4xl lg:text-5xl">
                 From axioms to algorithms
             </h1>
             <p className="mt-6 text-lg leading-relaxed text-muted">

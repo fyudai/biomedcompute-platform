@@ -16,7 +16,7 @@ export default function LabCard({ lab, index }: Props) {
     return (
         <section
             id={lab.id}
-            className={`group relative flex flex-col overflow-hidden rounded-2xl border border-hairline bg-card p-8 shadow-sm transition-all duration-300 ${
+            className={`group relative flex flex-col overflow-hidden rounded-2xl border border-hairline bg-card p-6 shadow-sm sm:p-8 transition-all duration-300 ${
                 available
                     ? "hover:border-brand hover:shadow-lg hover:shadow-brand/5"
                     : ""

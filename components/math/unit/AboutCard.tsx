@@ -46,7 +46,7 @@ export default function AboutCard({
     ];
 
     return (
-        <div className="rounded-2xl border border-hairline bg-card p-8 shadow-sm">
+        <div className="rounded-2xl border border-hairline bg-card p-6 shadow-sm sm:p-8">
             {/* Eyebrow */}
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
                 About this unit

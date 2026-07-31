@@ -5,7 +5,7 @@ export default function NextLearningCard() {
     return (
         <div
             id="next-learning-path"
-            className="rounded-2xl border border-hairline bg-card p-8 shadow-sm scroll-mt-25"
+            className="rounded-2xl border border-hairline bg-card p-6 shadow-sm sm:p-8 scroll-mt-25"
         >
             {/* Eyebrow */}
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">

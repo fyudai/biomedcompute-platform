@@ -18,14 +18,14 @@ export default function FrameworkSection({
     });
 
     return (
-        <section className="py-24">
+        <section className="py-16 lg:py-24">
             <Container>
                 <div
-                    className={`grid gap-12 ${reverse ? "md:grid-cols-[60%_40%]" : "md:grid-cols-[40%_60%]"} ${reverse ? "md:grid-flow-col-dense" : ""}`}
+                    className={`grid gap-8 md:gap-12 ${reverse ? "md:grid-cols-[60%_40%]" : "md:grid-cols-[40%_60%]"} ${reverse ? "md:grid-flow-col-dense" : ""}`}
                 >
                     {/* TEXT BLOCK */}
-                    <div className={`sticky top-24 h-fit ${reverse ? "md:col-start-2" : ""}`}>
-                        <h2 className="font-display text-4xl/13 font-medium tracking-tight">
+                    <div className={`md:sticky md:top-24 md:h-fit ${reverse ? "md:col-start-2" : ""}`}>
+                        <h2 className="font-display text-3xl/11 font-medium tracking-tight sm:text-4xl/13">
                             {/*title*/}
                             {output.map((out) => (
                                 <p key={`${out.index}-${out.value}`}>

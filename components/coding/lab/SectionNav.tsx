@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import SidebarPanel from "@/components/ui/SidebarPanel";
+
 interface Section {
     id: string;
     label: string;
@@ -58,8 +60,10 @@ export default function SectionNav({ domain, labTitle, sections }: Props) {
         };
     }, [ids]);
 
+    const activeLabel = sections.find((section) => section.id === active)?.label;
+
     return (
-        <aside className="sticky top-24 flex max-h-[calc(100vh-8rem)] flex-col">
+        <SidebarPanel label="On this page" current={activeLabel ?? labTitle}>
             {/* Back to the domain */}
             <Link href={domain.href} className="group/back border-b pb-4">
                 <span className="text-xs font-medium uppercase tracking-[0.14em] text-faint transition-colors group-hover/back:text-brand">
@@ -70,14 +74,14 @@ export default function SectionNav({ domain, labTitle, sections }: Props) {
                 </h3>
             </Link>
 
-            <nav className="mt-6 space-y-1 overflow-y-auto">
+            <nav className="mt-6 space-y-1 lg:min-h-0 lg:overflow-y-auto">
                 {sections.map((section, index) => {
                     const isActive = section.id === active;
                     return (
                         <a
                             key={section.id}
                             href={`#${section.id}`}
-                            aria-current={isActive ? "true" : undefined}
+                            aria-current={isActive ? "location" : undefined}
                             className={`flex items-baseline gap-3 border-l-2 py-1.5 pl-3 text-sm transition-colors ${
                                 isActive
                                     ? "border-brand font-medium text-brand"
@@ -92,6 +96,6 @@ export default function SectionNav({ domain, labTitle, sections }: Props) {
                     );
                 })}
             </nav>
-        </aside>
+        </SidebarPanel>
     );
 }

@@ -5,19 +5,17 @@ import Link from "next/link";
 
 export default function Hero() {
     return (
-        <section className="min-h-[80vh] flex items-center pt-30">
+        <section className="flex items-center pt-28 pb-8 lg:min-h-[80vh] lg:pt-30">
             <Container>
                 {/* Main text */}
                 <div className="text-center">
-                    <h1 className="font-display text-6xl md:text-7xl/25 font-medium tracking-tight">
-                        Building Computational Intuition
-                        <br />
-                        <span className="text-muted">
+                    <h1 className="font-display text-4xl font-medium tracking-tight text-balance sm:text-5xl md:text-7xl/25">
+                        Building Computational Intuition{" "}
+                        <span className="text-muted md:block">
                             in Biomedical Research
                         </span>
                     </h1>
-                    <br />
-                    <p className="text-lg">
+                    <p className="mx-auto mt-6 max-w-4xl text-base leading-relaxed sm:text-lg">
                         BioMedCompute Lab is a living computational platform that combines mathematical learning, algorithm implementation, real-world biomedical research applications, and frontier scientific discovery in one unified ecosystem.
                     </p>
                 </div>

@@ -3,26 +3,34 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import SidebarPanel from "@/components/ui/SidebarPanel";
 import { mathClassData } from "@/features/math-content/data";
 
 // Full-curriculum navigator: every module and every unit is always visible, so
 // any unit in any module is one click away from anywhere in the math class.
+// Below `lg` it collapses into a single button — see `SidebarPanel`.
 export default function MathSidebar() {
     const pathname = usePathname();
     const activeCategory = mathClassData.find((category) =>
         pathname.startsWith(category.href),
     );
+    const activeUnit = activeCategory?.units.find(
+        (unit) => pathname === unit.href,
+    );
 
     return (
-        <aside className="sticky top-24 flex max-h-[calc(100vh-8rem)] flex-col">
+        <SidebarPanel
+            label="Mathematical Foundation Class"
+            current={activeUnit?.title ?? activeCategory?.title ?? "Curriculum"}
+        >
             {/* Back to the whole class */}
-            <Link href="/math-class">
+            <Link href="/math-class" className="hidden lg:block">
                 <h3 className="font-display text-2xl font-medium border-b pb-4 transition hover:text-brand">
                     Mathematical Foundation Class
                 </h3>
             </Link>
 
-            <nav className="mt-6 space-y-6 overflow-y-auto">
+            <nav className="space-y-6 lg:mt-6 lg:min-h-0 lg:overflow-y-auto">
                 {mathClassData.map((category) => {
                     const isActiveCategory = category.id === activeCategory?.id;
 
@@ -69,6 +77,6 @@ export default function MathSidebar() {
                     );
                 })}
             </nav>
-        </aside>
+        </SidebarPanel>
     );
 }
