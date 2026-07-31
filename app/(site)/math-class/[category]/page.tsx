@@ -43,10 +43,12 @@ export default async function CategoryPage({
                 </h1>
                 <AboutCard objective={found.objective} units={found.units} />
 
+                {/* The anchor target is the card's own <section id>, not a
+                    wrapper — two elements carrying the same id is invalid, and
+                    it made which one "#linear-algebra" meant depend on
+                    document order. */}
                 {found.units.map((unit, index) => (
-                    <div key={unit.id} id={unit.id} className="scroll-mt-25">
-                        <UnitCard index={index} unit={unit} />
-                    </div>
+                    <UnitCard key={unit.id} index={index} unit={unit} />
                 ))}
             </SidebarLayout>
         </PageSection>

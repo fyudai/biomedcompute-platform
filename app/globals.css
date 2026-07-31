@@ -172,7 +172,35 @@
     --font-body: var(--f-body);
 }
 
+/* ---- Anchor offset ----
+   The navbar is `fixed`, so it is out of flow and an anchor jump would put the
+   target's first line underneath it. This is how much room to leave.
+
+   The bar measures 71px (`py-4` + a 38px control row + the bottom hairline)
+   and 79px at `lg` (`py-5`). This is deliberately well clear of both rather
+   than a tight fit: the bar is translucent (`bg-card/80 backdrop-blur`), so a
+   card that stops just short of it still reads as tucked underneath, and the
+   jump should land the section with visible air above it.
+
+   One value for every breakpoint. The 8px the bar gains at `lg` is not worth
+   a media query, and a single number is one thing to keep true.
+
+   Kept as a variable rather than repeated as a `scroll-mt-25` utility because
+   it is one fact about the navbar, and it has to stay true for every anchor
+   target on the site — including ones nobody has written yet. */
+:root {
+    --nav-offset: 9rem;
+}
+
 @layer base {
+    /* Anything addressable by fragment is a potential jump target: the section
+       cards, the chapter and lab cards, the skip link's <main>. The property
+       is inert until something actually scrolls to the element, so this costs
+       nothing on the elements that are never linked to. */
+    [id] {
+        scroll-margin-top: var(--nav-offset);
+    }
+
     /* Native controls / scrollbars follow the resolved mode. */
     [data-mode="light"] {
         color-scheme: light;

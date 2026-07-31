@@ -16,16 +16,26 @@ export default function Navbar() {
                     {/* Logo */}
                     <Link
                         href="/"
-                        className="font-display text-base font-semibold text-ink transition hover:text-brand sm:text-lg"
+                        className="font-display text-base font-semibold whitespace-nowrap text-ink transition hover:text-brand sm:text-lg"
                     >
                         BioMedCompute Lab
                     </Link>
 
-                    {/* Primary navigation — below md this row is hidden and
-                        MobileMenu carries the same links. */}
-                    <ul className="hidden items-center gap-8 md:flex">
+                    {/* Primary navigation — below lg this row is hidden and
+                        MobileMenu carries the same links.
+
+                        It used to appear at `md`, where it does not actually
+                        fit: logo + five labels + the theme control need ~790px
+                        and the container offers 720px at that width. The row
+                        stayed on one line by wrapping the logo instead, which
+                        grew the whole bar from 71px to 89px — and the navbar is
+                        `fixed`, so its height is what every anchor jump has to
+                        clear (`--nav-offset` in globals.css). Handing 768–1023px
+                        back to the hamburger keeps the bar one constant height
+                        at every width, and nothing gets clipped. */}
+                    <ul className="hidden items-center gap-8 lg:flex">
                         {navLinks.map((link) => (
-                            <li key={link.label}>
+                            <li key={link.label} className="whitespace-nowrap">
                                 <Link
                                     href={link.href}
                                     className="text-sm text-body transition hover:text-brand"

@@ -8,7 +8,7 @@ import Container from "@/components/ui/Container";
 import type { NavigationLink } from "@/types/common";
 
 /**
- * The primary navigation below `md`, where the link row is hidden.
+ * The primary navigation below `lg`, where the link row is hidden.
  *
  * It is a client island inside the otherwise-static navbar. The panel is
  * `absolute` against the fixed <header>, so it hangs under the bar at full
@@ -49,7 +49,7 @@ export default function MobileMenu({ links }: { links: NavigationLink[] }) {
     }, [open]);
 
     return (
-        <div className="md:hidden" ref={ref}>
+        <div className="lg:hidden" ref={ref}>
             <button
                 type="button"
                 onClick={() => setOpen((value) => !value)}

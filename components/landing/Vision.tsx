@@ -3,7 +3,7 @@ import ApproachGroups from "@/components/approach/ApproachGroups";
 
 export default function Vision() {
     return (
-        <section id="vision" className="scroll-mt-24 py-20 lg:py-28">
+        <section id="vision" className="py-20 lg:py-28">
             <Container>
                 <div className="max-w-3xl mx-auto text-center">
                     <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight">

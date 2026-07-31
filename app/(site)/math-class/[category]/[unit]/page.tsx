@@ -51,10 +51,10 @@ export default async function UnitPage({
                     resources={u.resources}
                 />
 
+                {/* As on the category page: the id belongs to the card, and
+                    duplicating it on a wrapper made the anchor ambiguous. */}
                 {u.chapters.map((chapter, index) => (
-                    <div key={chapter.id} id={chapter.id} className="scroll-mt-25">
-                        <ChapterCard index={index} chapter={chapter} />
-                    </div>
+                    <ChapterCard key={chapter.id} index={index} chapter={chapter} />
                 ))}
 
                 <SupportingMaterialCard resources={u.resources} />
