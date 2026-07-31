@@ -27,6 +27,7 @@ import {
 } from "@/features/landing/data";
 import { aboutPaths } from "@/features/about/data";
 import { pillarApproaches } from "@/features/approach/data";
+
 import type { CodingLab, CodeSample } from "@/features/coding-content/types";
 
 /* ---------------------------------------------------------------------------
@@ -434,6 +435,16 @@ describe("links", () => {
             }
         });
     }
+
+    // `ApproachGroups` keys its cards on this id, on both the landing page
+    // and /about.
+    it("gives every approach a unique id", () => {
+        assert.deepEqual(
+            duplicates(pillarApproaches.map((entry) => entry.id)),
+            [],
+            "duplicate approach id",
+        );
+    });
 
     it("links every available topic card to a real route", () => {
         const pillars = [

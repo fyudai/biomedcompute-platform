@@ -9,8 +9,6 @@ export const codingLabsPillar: Pillar = {
     title: "From theory to running code",
     description:
         "Transform mathematical concepts into executable algorithms. Implement the methods behind modern biomedical computing from first principles, then experiment with parameters, datasets, and real signals to see how they behave.",
-    // No `approach` — "Implement → Visualize → Experiment" is presented on the
-    // landing page and /about (features/approach/data.ts).
     topicsHeading: "Labs",
     topics: codingLabTopics,
 };
@@ -21,23 +19,6 @@ export const researchApplicationsPillar: Pillar = {
     title: "Methods, meet real data",
     description:
         "Connect computational methods to real biomedical research. Work through case studies drawn from published science — EEG, histopathology, medical imaging, and genomics — and reproduce their results end to end.",
-    approach: [
-        {
-            title: "Study",
-            description:
-                "Read the method and the biology behind each case, and why the computation matters.",
-        },
-        {
-            title: "Reproduce",
-            description:
-                "Rebuild published results from real datasets, step by step.",
-        },
-        {
-            title: "Extend",
-            description:
-                "Apply the approach to new questions and datasets of your own.",
-        },
-    ],
     topicsHeading: "Case studies",
     topics: researchApplicationTopics,
 };
@@ -48,23 +29,6 @@ export const journalClubPillar: Pillar = {
     title: "Read the frontier together",
     description:
         "A living community for the computational methods shaping biomedical science. We break down frontier papers, review new methods, and share our own work — collaboratively and in the open.",
-    approach: [
-        {
-            title: "Discuss",
-            description:
-                "Break down landmark and frontier papers together, section by section.",
-        },
-        {
-            title: "Review",
-            description:
-                "Evaluate methods, assumptions, and reproducibility with a critical eye.",
-        },
-        {
-            title: "Present",
-            description:
-                "Share your own work and findings, and get feedback from the community.",
-        },
-    ],
     topicsHeading: "What we do",
     topics: journalClubTopics,
 };

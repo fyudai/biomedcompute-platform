@@ -1,13 +1,22 @@
 import { CTA_ROUTES } from "@/features/navigation/route";
-import type { ApproachStep } from "@/features/pillars/types";
 
-// How each pillar teaches.
+// How each pillar teaches — all four of them.
 //
-// This used to live on the pillar pages themselves — `mathApproach` in
-// math-content, and `codingLabsPillar.approach` — and was rendered once each.
-// It now reads as one story in two places (the landing page's Vision section
-// and /about), so it lives here rather than being duplicated or imported
-// across feature boundaries.
+// This used to live on the pillar pages themselves, one "The approach" block
+// per page, rendered once each. Collected here it reads as one story told in
+// two places (the landing page's Vision section and /about), which is also the
+// only place a reader can compare the four: the shared Understand → Build →
+// Explore arc is the point, and it is invisible when each pillar states its
+// own version on its own page.
+//
+// `ApproachStep` lived in features/pillars/types.ts while `Pillar.approach`
+// existed. Nothing renders a per-pillar approach any more, so it belongs to
+// the module that owns the concept.
+
+export interface ApproachStep {
+    title: string;
+    description: string;
+}
 
 export interface PillarApproach {
     id: string;
@@ -64,6 +73,54 @@ export const pillarApproaches: PillarApproach[] = [
                 title: "Experiment",
                 description:
                     "Turn the knobs. Change parameters and datasets to develop intuition for how methods actually behave.",
+            },
+        ],
+    },
+    {
+        id: "research-applications",
+        pillar: "Research Applications & Case Studies",
+        href: CTA_ROUTES.researchApplications,
+        summary:
+            "Reproduce the published result before trusting the method — or extending it.",
+        steps: [
+            {
+                title: "Study",
+                description:
+                    "Read the method and the biology behind each case, and why the computation matters.",
+            },
+            {
+                title: "Reproduce",
+                description:
+                    "Rebuild published results from real datasets, step by step.",
+            },
+            {
+                title: "Extend",
+                description:
+                    "Apply the approach to new questions and datasets of your own.",
+            },
+        ],
+    },
+    {
+        id: "journal-club",
+        pillar: "Frontier Research Journal Club",
+        href: CTA_ROUTES.journalClub,
+        summary:
+            "Read the frontier together — papers broken down, methods questioned, work shared in the open.",
+        steps: [
+            {
+                title: "Discuss",
+                description:
+                    "Break down landmark and frontier papers together, section by section.",
+            },
+            {
+                title: "Review",
+                description:
+                    "Evaluate methods, assumptions, and reproducibility with a critical eye.",
+            },
+            {
+                title: "Present",
+                description:
+                    "Share your own work and findings, and get feedback from the community.",
             },
         ],
     },

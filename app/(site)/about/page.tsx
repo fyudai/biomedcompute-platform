@@ -98,8 +98,11 @@ export default function About() {
                 </div>
             </div>
 
-            {/* How each pillar teaches */}
-            <div className="mt-20">
+            {/* How each pillar teaches — where the four pillars' own "The
+                approach" sections moved to. The `id` keeps the section
+                linkable, which is the only way to point at it from
+                elsewhere. */}
+            <div id="approach" className="mt-20">
                 <h2 className="font-display text-2xl font-medium text-ink">
                     The approach, pillar by pillar
                 </h2>
