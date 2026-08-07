@@ -1,8 +1,8 @@
 import CodeBlock from "./CodeBlock";
-import LabSection from "./LabSection";
+import ContentSection from "@/components/ui/ContentSection";
 import PythonRuntime from "./PythonRuntime";
 import RunnableCode from "./RunnableCode";
-import { BulletList, MinorHeader } from "./primitives";
+import { BulletList, MinorHeader } from "@/components/ui/primitives";
 import type { LabImplementation } from "@/features/coding-content/types";
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
 
 export default function ImplementationCard({ index, implementation }: Props) {
     return (
-        <LabSection
+        <ContentSection
             id="implementation"
             index={index}
             label="Implementation From Scratch"
@@ -51,6 +51,6 @@ export default function ImplementationCard({ index, implementation }: Props) {
                     )}
                 </>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }

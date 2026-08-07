@@ -1,5 +1,5 @@
-import LabSection from "./LabSection";
-import { BulletList, Columns, MinorHeader, PairList } from "./primitives";
+import ContentSection from "@/components/ui/ContentSection";
+import { BulletList, Columns, MinorHeader, PairList } from "@/components/ui/primitives";
 import type { LabAssessment } from "@/features/coding-content/types";
 
 interface Props {
@@ -9,7 +9,7 @@ interface Props {
 
 export default function AssessmentCard({ index, assessment }: Props) {
     return (
-        <LabSection
+        <ContentSection
             id="assessment"
             index={index}
             label="Strengths and Limitations"
@@ -39,6 +39,6 @@ export default function AssessmentCard({ index, assessment }: Props) {
                     </div>
                 </>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }

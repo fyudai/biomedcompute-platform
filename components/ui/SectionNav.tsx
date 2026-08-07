@@ -12,15 +12,17 @@ interface Section {
 }
 
 interface Props {
-    domain: { title: string; href: string };
-    labTitle: string;
+    /** One level up — the domain for a lab, the unit for a lecture. */
+    parent: { title: string; href: string };
+    /** The page you are on. */
+    title: string;
     sections: Section[];
 }
 
-// The lab page is long, so its sidebar navigates *within* the lab: the 13
-// sections with a scroll-spy marking where you are. Cross-lab navigation
-// lives one level up, on the domain page.
-export default function SectionNav({ domain, labTitle, sections }: Props) {
+// A long content page navigates *within* itself: its sections, with a
+// scroll-spy marking where you are. Navigation between sibling pages lives one
+// level up, which is what the `parent` link goes back to.
+export default function SectionNav({ parent, title, sections }: Props) {
     const [active, setActive] = useState(sections[0]?.id ?? "");
 
     // Depend on the id list rather than the array identity — the props come
@@ -63,14 +65,14 @@ export default function SectionNav({ domain, labTitle, sections }: Props) {
     const activeLabel = sections.find((section) => section.id === active)?.label;
 
     return (
-        <SidebarPanel label="On this page" current={activeLabel ?? labTitle}>
-            {/* Back to the domain */}
-            <Link href={domain.href} className="group/back border-b pb-4">
+        <SidebarPanel label="On this page" current={activeLabel ?? title}>
+            {/* Back up a level */}
+            <Link href={parent.href} className="group/back border-b pb-4">
                 <span className="text-xs font-medium uppercase tracking-[0.14em] text-faint transition-colors group-hover/back:text-brand">
-                    ← {domain.title}
+                    ← {parent.title}
                 </span>
                 <h3 className="mt-2 font-display text-xl font-medium leading-tight text-ink transition-colors group-hover/back:text-brand">
-                    {labTitle}
+                    {title}
                 </h3>
             </Link>
 

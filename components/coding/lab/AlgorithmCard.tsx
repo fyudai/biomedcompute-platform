@@ -1,5 +1,5 @@
-import LabSection from "./LabSection";
-import { MinorHeader } from "./primitives";
+import ContentSection from "@/components/ui/ContentSection";
+import { MinorHeader } from "@/components/ui/primitives";
 import type { LabAlgorithm } from "@/features/coding-content/types";
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 // from the `pipeline` array so authors write stages, not markup.
 export default function AlgorithmCard({ index, algorithm }: Props) {
     return (
-        <LabSection
+        <ContentSection
             id="algorithm"
             index={index}
             label="Algorithm Design"
@@ -87,6 +87,6 @@ export default function AlgorithmCard({ index, algorithm }: Props) {
                     </div>
                 </>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }

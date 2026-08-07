@@ -1,4 +1,4 @@
-import LabSection from "./LabSection";
+import ContentSection from "@/components/ui/ContentSection";
 import type { ExerciseKind, LabExercise } from "@/features/coding-content/types";
 
 interface Props {
@@ -19,7 +19,7 @@ export default function ExercisesCard({ index, exercises }: Props) {
     const authored = Boolean(exercises?.length);
 
     return (
-        <LabSection
+        <ContentSection
             id="exercises"
             index={index}
             label="Exercises"
@@ -53,6 +53,6 @@ export default function ExercisesCard({ index, exercises }: Props) {
                     ))}
                 </ol>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import LabSection from "./LabSection";
-import { BulletList, Columns, MinorHeader } from "./primitives";
+import ContentSection from "@/components/ui/ContentSection";
+import { BulletList, Columns, MinorHeader } from "@/components/ui/primitives";
 import type { LabMathReview } from "@/features/coding-content/types";
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 // Math Class unit for the full development.
 export default function MathReviewCard({ index, mathReview }: Props) {
     return (
-        <LabSection
+        <ContentSection
             id="math-review"
             index={index}
             label="Mathematical Review"
@@ -95,6 +95,6 @@ export default function MathReviewCard({ index, mathReview }: Props) {
                     )}
                 </>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }

@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
 
-// Shared building blocks for the 13 lab sections. Keeping them here is what
-// lets each section card stay about its content rather than its chrome.
+// The house style for the small structures that repeat inside a section card —
+// headers, lists, pairings. Keeping them here is what lets each section card
+// stay about its content rather than its chrome.
+//
+// Shared by the Coding Lab's 13 sections and the Math Class's unit and lecture
+// sections, so nothing in here may mention either.
 
 /** Small uppercase header with a trailing hairline rule. */
 export function MinorHeader({
@@ -84,7 +88,7 @@ export function Columns({ children }: { children: ReactNode }) {
 export function NotAuthored() {
     return (
         <p className="mt-4 text-sm leading-relaxed text-muted">
-            Not yet authored for this lab.
+            Not yet authored.
         </p>
     );
 }

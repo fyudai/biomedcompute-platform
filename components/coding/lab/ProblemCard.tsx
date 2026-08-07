@@ -1,5 +1,5 @@
-import LabSection from "./LabSection";
-import { BulletList, MinorHeader, NumberedList, PairList } from "./primitives";
+import ContentSection from "@/components/ui/ContentSection";
+import { BulletList, MinorHeader, NumberedList, PairList } from "@/components/ui/primitives";
 import type { LabProblem } from "@/features/coding-content/types";
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 // question is deliberately the most prominent thing on the card.
 export default function ProblemCard({ index, problem }: Props) {
     return (
-        <LabSection
+        <ContentSection
             id="problem"
             index={index}
             label="Computational Problem"
@@ -53,6 +53,6 @@ export default function ProblemCard({ index, problem }: Props) {
                     </div>
                 </>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }

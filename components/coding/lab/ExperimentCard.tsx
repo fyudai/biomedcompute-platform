@@ -1,5 +1,5 @@
-import LabSection from "./LabSection";
-import { MinorHeader } from "./primitives";
+import ContentSection from "@/components/ui/ContentSection";
+import { MinorHeader } from "@/components/ui/primitives";
 import type { InteractiveSpec } from "@/features/coding-content/types";
 
 interface Props {
@@ -20,7 +20,7 @@ export default function ExperimentCard({ index, experiment }: Props) {
     const planned = experiment?.status === "planned";
 
     return (
-        <LabSection
+        <ContentSection
             id="experiment"
             index={index}
             label="Interactive Experimentation"
@@ -109,6 +109,6 @@ export default function ExperimentCard({ index, experiment }: Props) {
                     )}
                 </>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }

@@ -1,5 +1,5 @@
-import LabSection from "./LabSection";
-import ResourceLink from "./ResourceLink";
+import ContentSection from "@/components/ui/ContentSection";
+import ResourceLink from "@/components/ui/ResourceLink";
 import type { LabResource } from "@/features/coding-content/types";
 
 interface Props {
@@ -11,7 +11,7 @@ export default function ReadingCard({ index, reading }: Props) {
     const authored = Boolean(reading?.length);
 
     return (
-        <LabSection
+        <ContentSection
             id="reading"
             index={index}
             label="Further Reading"
@@ -27,6 +27,6 @@ export default function ReadingCard({ index, reading }: Props) {
                     ))}
                 </ul>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }

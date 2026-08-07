@@ -1,4 +1,4 @@
-import ResourceLink from "./ResourceLink";
+import ResourceLink from "@/components/ui/ResourceLink";
 import type { MathResources } from "@/features/math-content/types";
 
 interface Props {
@@ -22,7 +22,7 @@ function ResourceColumn({
                 <ul className="mt-3 space-y-2 text-sm">
                     {items.map((resource) => (
                         <li key={resource.href}>
-                            <ResourceLink {...resource} />
+                            <ResourceLink {...resource} tone="muted" />
                         </li>
                     ))}
                 </ul>

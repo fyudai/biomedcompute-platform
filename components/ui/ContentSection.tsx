@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { NotAuthored } from "./primitives";
+import { NotAuthored } from "@/components/ui/primitives";
 
 interface Props {
     id: string;
@@ -15,10 +15,20 @@ interface Props {
     authored?: boolean;
 }
 
-// The card chrome shared by all 13 sections. Every section renders whether or
-// not it has content — the roadmap's definition of done requires all thirteen
-// to be present, and an empty-but-labeled section is a valid state.
-export default function LabSection({
+/**
+ * One numbered section of a long content page: the Coding Lab's 13, and the
+ * Math Class's unit and lecture sections.
+ *
+ * Every section renders whether or not it has content. Both roadmaps define
+ * done as "all sections present", and an empty-but-labeled section is a valid
+ * intermediate state that makes the authoring gap visible instead of hiding
+ * it. `authored={false}` is that state.
+ *
+ * Nothing here knows what kind of page it is on — the section list, its
+ * numbering, and its labels all come from the caller (`LAB_SECTIONS` and, from
+ * Phase 1, `UNIT_SECTIONS` / `LECTURE_SECTIONS`).
+ */
+export default function ContentSection({
     id,
     index,
     label,

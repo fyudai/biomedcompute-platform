@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import LabSection from "./LabSection";
-import { MinorHeader } from "./primitives";
+import ContentSection from "@/components/ui/ContentSection";
+import { MinorHeader } from "@/components/ui/primitives";
 import type { LabLink, LabNextPaths } from "@/features/coding-content/types";
 
 interface Props {
@@ -49,7 +49,7 @@ function PathGroup({ title, links }: { title: string; links: LabLink[] }) {
 // Section 11 — the links that turn individual labs into a knowledge graph.
 export default function NextPathsCard({ index, nextPaths }: Props) {
     return (
-        <LabSection
+        <ContentSection
             id="next-paths"
             index={index}
             label="Next Learning Paths"
@@ -65,6 +65,6 @@ export default function NextPathsCard({ index, nextPaths }: Props) {
                     />
                 </div>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }

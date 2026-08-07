@@ -1,6 +1,6 @@
-import LabSection from "./LabSection";
-import ResourceLink from "./ResourceLink";
-import { MinorHeader } from "./primitives";
+import ContentSection from "@/components/ui/ContentSection";
+import ResourceLink from "@/components/ui/ResourceLink";
+import { MinorHeader } from "@/components/ui/primitives";
 import type { LabDataset } from "@/features/coding-content/types";
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 
 export default function DatasetCard({ index, dataset }: Props) {
     return (
-        <LabSection
+        <ContentSection
             id="dataset"
             index={index}
             label="Biomedical Dataset"
@@ -54,6 +54,6 @@ export default function DatasetCard({ index, dataset }: Props) {
                     )}
                 </>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }

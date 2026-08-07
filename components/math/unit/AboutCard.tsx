@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ResourceLink from "./ResourceLink";
+import ResourceLink from "@/components/ui/ResourceLink";
 import { nextLearningPaths } from "@/features/math-content/links";
 import type { MathResources } from "@/features/math-content/types";
 
@@ -92,7 +92,7 @@ export default function AboutCard({
                     {materials.length ? (
                         materials.map((resource) => (
                             <li key={resource.href}>
-                                <ResourceLink {...resource} />
+                                <ResourceLink {...resource} tone="muted" />
                             </li>
                         ))
                     ) : (

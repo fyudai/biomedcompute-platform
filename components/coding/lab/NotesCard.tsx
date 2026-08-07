@@ -1,4 +1,4 @@
-import LabSection from "./LabSection";
+import ContentSection from "@/components/ui/ContentSection";
 import type { LabNote } from "@/features/coding-content/types";
 
 interface Props {
@@ -12,7 +12,7 @@ export default function NotesCard({ index, notes }: Props) {
     const authored = Boolean(notes?.length);
 
     return (
-        <LabSection
+        <ContentSection
             id="notes"
             index={index}
             label="Supplementary Notes"
@@ -46,6 +46,6 @@ export default function NotesCard({ index, notes }: Props) {
                     ))}
                 </div>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }

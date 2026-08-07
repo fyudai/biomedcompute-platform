@@ -1,4 +1,4 @@
-import LabSection from "./LabSection";
+import ContentSection from "@/components/ui/ContentSection";
 import type { LabIntuition } from "@/features/coding-content/types";
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 // underneath it, so a reader can cover the answer and commit to a guess.
 export default function IntuitionCard({ index, intuition }: Props) {
     return (
-        <LabSection
+        <ContentSection
             id="intuition"
             index={index}
             label="Computational Intuition"
@@ -37,6 +37,6 @@ export default function IntuitionCard({ index, intuition }: Props) {
                     ))}
                 </ol>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }

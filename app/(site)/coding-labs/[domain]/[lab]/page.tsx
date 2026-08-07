@@ -5,7 +5,7 @@ import PageSection from "@/components/ui/PageSection";
 import SidebarLayout from "@/components/ui/SidebarLayout";
 import { CTA_LABELS, CTA_ROUTES } from "@/features/navigation/route";
 
-import SectionNav from "@/components/coding/lab/SectionNav";
+import SectionNav from "@/components/ui/SectionNav";
 import OverviewCard from "@/components/coding/lab/OverviewCard";
 import ProblemCard from "@/components/coding/lab/ProblemCard";
 import MathReviewCard from "@/components/coding/lab/MathReviewCard";
@@ -65,11 +65,11 @@ export default async function LabPage({
             <SidebarLayout
                 sidebar={
                     <SectionNav
-                        domain={{
+                        parent={{
                             title: found.domain.title,
                             href: found.domain.href,
                         }}
-                        labTitle={l.title}
+                        title={l.title}
                         sections={LAB_SECTIONS.map((section) => ({
                             id: section.id,
                             label: section.label,

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import LabSection from "./LabSection";
-import { MinorHeader, NumberedList } from "./primitives";
+import ContentSection from "@/components/ui/ContentSection";
+import { MinorHeader, NumberedList } from "@/components/ui/primitives";
 import type { LabOverview } from "@/features/coding-content/types";
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 
 export default function OverviewCard({ index, overview }: Props) {
     return (
-        <LabSection
+        <ContentSection
             id="overview"
             index={index}
             label="Overview"
@@ -54,6 +54,6 @@ export default function OverviewCard({ index, overview }: Props) {
                     </div>
                 </>
             )}
-        </LabSection>
+        </ContentSection>
     );
 }
