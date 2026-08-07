@@ -24,6 +24,7 @@ const PRIORITY: Record<RouteKind, number> = {
     category: 0.8,
     domain: 0.8,
     unit: 0.7,
+    lecture: 0.6,
     lab: 0.7,
     page: 0.5,
 };

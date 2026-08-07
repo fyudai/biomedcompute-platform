@@ -26,6 +26,75 @@ export interface LectureDefinition {
     id: string;
     title: string;
     status?: ContentStatus;
+    /** One line — the lead on the lecture page, and its meta description. */
+    summary?: string;
+
+    foundations?: LectureFoundations;
+    intuition?: LectureIntuition;
+    visual?: LectureVisual;
+    derivation?: LectureDerivation;
+    keyIdeas?: LectureKeyIdeas;
+    exercises?: LectureExercise[];
+}
+
+/* ---- The lecture's sections -------------------------------------------------
+   The teaching half of `mathClass.md`'s 13 — §3, §4, §5, §6, §9, and §10 — at
+   the altitude of a single idea. The framing half lives on the unit hub; see
+   the table in §2 of `mathClassDevelopment.md`.
+
+   `formula` fields hold LaTeX, rendered to static HTML on the server by
+   `components/ui/Formula.tsx`. */
+
+/** §3 Mathematical Foundations — the definitions the rest of it rests on. */
+export interface LectureFoundations {
+    summary: string;
+    definitions: { term: string; formula?: string; description: string }[];
+    notation?: { symbol: string; meaning: string }[];
+    assumptions?: string[];
+}
+
+/** §4 Mathematical Intuition — what the notation actually says. */
+export interface LectureIntuition {
+    summary: string;
+    questions: { question: string; answer: string }[];
+    /** The roadmap's "what happens under extreme cases". */
+    edgeCases?: { scenario: string; behaviour: string }[];
+}
+
+/**
+ * §5 Visual Understanding.
+ *
+ * Prose only for now. `FigureSpec` and its renderer are Phase 3, gated on the
+ * open question about how figures are specified — so a lecture can describe
+ * what to picture, and cannot yet draw it.
+ */
+export interface LectureVisual {
+    summary: string;
+    /** What to look at in the figure, and what it means. */
+    readingGuide: string[];
+}
+
+/** §6 Mathematical Derivations — optional depth, never the main line. */
+export interface LectureDerivation {
+    summary: string;
+    steps: { formula: string; justification: string }[];
+    identities?: { name: string; formula: string }[];
+}
+
+/** §9 Summary, at lecture scale. */
+export interface LectureKeyIdeas {
+    takeaways: string[];
+    equations?: { formula: string; meaning: string }[];
+}
+
+/** §10 Exercises — understanding over calculation, per the design principles. */
+export interface LectureExercise {
+    id: string;
+    kind: "conceptual" | "derivation" | "visual" | "parameter" | "thought";
+    prompt: string;
+    hint?: string;
+    /** Behind a disclosure, never in the open. */
+    answer?: string;
 }
 
 /** A lecture as the registry serves it — `withLectureRoutes` adds the rest. */

@@ -1,4 +1,4 @@
-import type { MathUnit } from "./types";
+import type { MathLecture, MathUnit } from "./types";
 
 /**
  * The 9 sections every unit hub renders, in order. The unit page and its
@@ -83,4 +83,63 @@ export function authoredSections(unit: MathUnit): Set<string> {
 /** Section id → its position, so the cards and the anchors agree. */
 export const UNIT_SECTION_ORDER: Record<string, number> = Object.fromEntries(
     UNIT_SECTIONS.map((section, index) => [section.id, index]),
+);
+
+/**
+ * The 6 sections a lecture renders, in order — the teaching half of the 13.
+ *
+ * Same contract as `UNIT_SECTIONS`: all six always render, and the ones with
+ * no content say so rather than disappearing, because a reader should be able
+ * to see that a lecture has no worked derivation yet rather than wonder
+ * whether it needs one.
+ */
+export const LECTURE_SECTIONS = [
+    {
+        id: "foundations",
+        label: "Mathematical Foundations",
+        authored: (lecture: MathLecture) => Boolean(lecture.foundations),
+    }, // §3
+    {
+        id: "intuition",
+        label: "Mathematical Intuition",
+        authored: (lecture: MathLecture) => Boolean(lecture.intuition),
+    }, // §4
+    {
+        id: "visual",
+        label: "Visual Understanding",
+        authored: (lecture: MathLecture) => Boolean(lecture.visual),
+    }, // §5
+    {
+        id: "derivation",
+        label: "Derivation",
+        authored: (lecture: MathLecture) => Boolean(lecture.derivation),
+    }, // §6 — optional by design; a lecture may legitimately never author it
+    {
+        id: "key-ideas",
+        label: "Key Ideas",
+        authored: (lecture: MathLecture) => Boolean(lecture.keyIdeas),
+    }, // §9
+    {
+        id: "exercises",
+        label: "Exercises",
+        authored: (lecture: MathLecture) => Boolean(lecture.exercises?.length),
+    }, // §10
+] as const satisfies readonly {
+    id: string;
+    label: string;
+    authored: (lecture: MathLecture) => boolean;
+}[];
+
+export type LectureSectionId = (typeof LECTURE_SECTIONS)[number]["id"];
+
+export function authoredLectureSections(lecture: MathLecture): Set<string> {
+    return new Set(
+        LECTURE_SECTIONS.filter((section) => section.authored(lecture)).map(
+            (section) => section.id,
+        ),
+    );
+}
+
+export const LECTURE_SECTION_ORDER: Record<string, number> = Object.fromEntries(
+    LECTURE_SECTIONS.map((section, index) => [section.id, index]),
 );

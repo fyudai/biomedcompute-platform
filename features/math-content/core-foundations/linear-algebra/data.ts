@@ -1,11 +1,13 @@
 import type { ChapterDefinition, UnitHub } from "../../types"
 
+import { vectorsAsDataPoints } from "./vectors-as-data-points/data"
+
 export const linearAlgebraData: ChapterDefinition[] = [
     {
         id: "vectors-and-spaces",
         title: "Vectors and Vector Spaces",
         lectures: [
-            { id: "vectors-as-data-points", title: "Vectors as data points" },
+            vectorsAsDataPoints,
             { id: "linear-combinations-and-span", title: "Linear combinations and span" },
             { id: "norms-distance-and-similarity", title: "Norms, distance, and similarity" },
             { id: "inner-products-and-orthogonality", title: "Inner products and orthogonality" },

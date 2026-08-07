@@ -1,4 +1,8 @@
-import { categoryParams, unitParams } from "@/features/math-content/registry";
+import {
+    categoryParams,
+    lectureParams,
+    unitParams,
+} from "@/features/math-content/registry";
 import { domainParams, labParams } from "@/features/coding-content/registry";
 import { CTA_ROUTES } from "./route";
 
@@ -23,6 +27,7 @@ export type RouteKind =
     | "pillar"
     | "category"
     | "unit"
+    | "lecture"
     | "domain"
     | "lab";
 
@@ -50,12 +55,9 @@ export const mathCategoryPath = (category: string) => `/math-class/${category}`;
 export const mathUnitPath = (category: string, unit: string) =>
     `/math-class/${category}/${unit}`;
 /**
- * No page serves this yet — the lecture route is Phase 2 of
- * `docs/roadmap/mathClassDevelopment.md`, and until then every lecture is
- * `status: "planned"` and appears in the curriculum without a link. The shape
- * lives here now because `withLectureRoutes` derives lecture hrefs by
- * extending the unit's, and `tests/content.test.ts` needs an independent
- * statement of the URL to check that derivation against.
+ * `withLectureRoutes` derives lecture hrefs by extending the unit's rather
+ * than from this shape, so that it does not have to import this module (which
+ * reads both registries). `tests/content.test.ts` asserts the two agree.
  */
 export const mathLecturePath = (
     category: string,
@@ -76,6 +78,10 @@ export function allRoutes(): SiteRoute[] {
         ...unitParams().map(({ category, unit }) => ({
             path: mathUnitPath(category, unit),
             kind: "unit" as const,
+        })),
+        ...lectureParams().map(({ category, unit, lecture }) => ({
+            path: mathLecturePath(category, unit, lecture),
+            kind: "lecture" as const,
         })),
         ...domainParams().map(({ domain }) => ({
             path: codingDomainPath(domain),

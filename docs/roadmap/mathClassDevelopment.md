@@ -24,13 +24,14 @@
 | Unit routes (`/math-class/[category]/[unit]`) | ✅ All 17 prerendered |
 | Content registry (`features/math-content/`) | ✅ Types, registry, 3 categories, 17 units |
 | Curriculum sidebar (`components/math/Sidebar.tsx`) | ✅ Every unit reachable from every page |
-| Unit page body | ⚠️ Objective + chapter outline + resources + generic next paths |
-| **Teaching content** | ❌ **Does not exist at any level** |
-| Lecture routes | ❌ No route below `[unit]` |
+| Unit page body | ✅ 9 sections; 2 of 17 units fully authored |
+| Lecture routes (`…/[unit]/[lecture]`) | ✅ Live; 1 of 218 authored, 217 planned |
+| Notation (`components/ui/Formula.tsx`) | ✅ KaTeX, server-rendered at build time |
+| Figures | ❌ Phase 3 — §5 describes the picture, does not draw it |
 
-**Where we are:** the navigation is complete and the content is not. All three
-categories and all 17 units are live, and every one of them bottoms out in a
-table of contents.
+**The problem this document was written to solve.** All three categories and
+all 17 units were live, and every one of them bottomed out in a table of
+contents:
 
 ```
 3 categories → 17 units → 68 chapters → 218 lectures
@@ -39,16 +40,15 @@ table of contents.
                             └─ { id, title, lectures[] }    ← titles only
 ```
 
-`MathLecture` is `{ id: string; title: string }` (`features/math-content/types.ts`).
-Nothing renders below the unit page, so those 218 lecture titles are list items
-in `ChapterCard` that look like a curriculum and lead nowhere. A learner who
-opens *Linear Algebra* gets a syllabus, not a class.
+`MathLecture` was `{ id: string; title: string }`. Nothing rendered below the
+unit page, so those 218 lecture titles were list items that looked like a
+curriculum and led nowhere — a learner who opened *Linear Algebra* got a
+syllabus, not a class.
 
-By comparison, the Coding Lab already solved the equivalent problem one level
-down: 25 labs declared, 1 authored, 24 marked `planned` — visible in the
-navigation, never resolving to an empty page. The Math Class has no such
-convention because it has never needed one: every unit is routable and every
-unit is equally empty.
+The Coding Lab had already solved the equivalent problem one level down: 25
+labs declared, 1 authored, 24 marked `planned` — visible in the navigation,
+never resolving to an empty page. Phases 0–2 gave the Math Class the same
+convention, one level deeper.
 
 ---
 
@@ -335,10 +335,10 @@ already has.
 
 Route surface, once the first lecture is authored:
 
-| | now | after Phase 2 | fully authored |
+| | before Phase 2 | after Phase 2 | every lecture authored |
 | --- | --- | --- | --- |
-| Routes | 27 | 28 | 245 |
-| Sitemap entries | 27 | 28 | 245 |
+| Routes | 33 | 34 | 251 |
+| Sitemap entries | 33 | 34 | 251 |
 
 `features/navigation/routes.ts` gains `mathLecturePath()`, a `"lecture"`
 `RouteKind`, and the `lectureParams()` spread in `allRoutes()`. `app/sitemap.ts`
@@ -428,35 +428,46 @@ The route-inventory test needs no change and that is the point:
 
 Each phase is independently mergeable and leaves `/math-class` working.
 
-### Phase 0 — Id migration and the shared lift
-- [ ] Slug all 218 lecture ids; add `status: "planned"` to every one.
-- [ ] Add `withLectureRoutes()`; derive `lecture` and `href`.
-- [ ] Add the uniqueness + derivation checks to `tests/content.test.ts`.
-- [ ] Lift `LabSection` → `ContentSection`, `SectionNav`, `primitives`,
+### Phase 0 — Id migration and the shared lift ✅
+- [x] Slug all 218 lecture ids. `status` was made optional defaulting to
+      "planned" rather than written out 218 times — the same derive-don't-repeat
+      rule the `href` and numbering already follow.
+- [x] Add `withLectureRoutes()`; derive `status`, `lecture` and `href`.
+- [x] Add the uniqueness + derivation checks to `tests/content.test.ts`.
+- [x] Lift `LabSection` → `ContentSection`, `SectionNav`, `primitives`,
       `ResourceLink` into `components/ui/`; update coding-lab imports.
 - **Exit:** no visible change, `npm test` green, every lecture has a stable
   identity and a URL it does not yet serve.
 
-### Phase 1 — The unit hub ◀ highest value per hour
-- [ ] `sections.ts` with `UNIT_SECTIONS` + `authoredSections()`.
-- [ ] Rebuild `[unit]/page.tsx` against `UNIT_SECTIONS`; fold `AboutCard`,
+### Phase 1 — The unit hub ✅
+- [x] `sections.ts` with `UNIT_SECTIONS` + `authoredSections()`. Entries carry
+      an `authored` predicate rather than `LAB_SECTIONS`'s `key`: Syllabus is
+      derived from `chapters`, Reading and Notes are two halves of `resources`,
+      and Next Learning Paths always renders — no `keyof MathUnit` covers that.
+- [x] Rebuild `[unit]/page.tsx` against `UNIT_SECTIONS`; fold `AboutCard`,
       `SupportCard`, `NextLearningCard` into it; replace the `ChapterCard` grid
       with `SyllabusCard`.
-- [ ] Unit-level `SectionNav` in the sidebar slot.
-- [ ] Author the 9 framing sections for **2 reference units** (Linear Algebra
+- [x] ~~Unit-level `SectionNav` in the sidebar slot.~~ **Reversed.** The unit
+      keeps the curriculum navigator. The rule that replaced this: hub pages
+      (category, domain, unit) carry the curriculum; leaf pages (lab, lecture)
+      carry `SectionNav`. A reader on a hub is choosing where to go next, so
+      cross-curriculum reach beats intra-page jumping — and swapping it would
+      have removed the any-unit-from-any-unit reach the sidebar exists for.
+- [x] Author the 9 framing sections for **2 reference units** (Linear Algebra
       and Information Theory — the two with existing Coding Lab counterparts).
 - **Exit:** a unit page is a page about the topic, not a table of contents.
   The other 15 units render all 9 sections, empty-but-labeled.
 
-### Phase 2 — The lecture route
-- [ ] `LECTURE_SECTIONS`; the six section types in `types.ts`.
-- [ ] `getLecture` / `availableLectures` / `lectureParams` / `adjacentLectures`.
-- [ ] `[lecture]/page.tsx` + `generateStaticParams` + `generateMetadata`.
-- [ ] The six lecture cards + `LectureNav`.
-- [ ] `SyllabusCard` links available lectures, leaves planned ones as text.
-- [ ] Sidebar progressive disclosure (§6); breadcrumb fourth crumb.
-- [ ] `routes.ts` + `sitemap.ts` + checker additions (§8).
-- [ ] Author **one reference lecture** end to end — proposed:
+### Phase 2 — The lecture route ✅
+- [x] `LECTURE_SECTIONS`; the six section types in `types.ts`.
+- [x] `getLecture` / `allLectures` / `availableLectures` / `lectureParams` /
+      `adjacentLectures`.
+- [x] `[lecture]/page.tsx` + `generateStaticParams` + `generateMetadata`.
+- [x] The six lecture cards + `LectureNav` + `components/ui/Formula.tsx`.
+- [x] `SyllabusCard` links available lectures, leaves planned ones as text.
+- [x] Sidebar progressive disclosure (§6); breadcrumb fourth crumb.
+- [x] `routes.ts` + `sitemap.ts` + checker additions (§8).
+- [x] Author **one reference lecture** end to end:
       *Linear Algebra → Vectors and Vector Spaces → "Vectors as data points"*.
 - **Exit:** one lecture renders all six sections; 217 planned lectures are
   visible, unlinked, and route to nothing.
@@ -540,11 +551,22 @@ Each phase is independently mergeable and leaves `/math-class` working.
    the answer in the static HTML (findable by a determined learner, which may be
    fine for conceptual questions). Proposed: `hint` always visible, `answer`
    behind a disclosure, no grading, no persistence.
-4. **Math notation rendering** — `formula` fields are strings today and there is
-   no math renderer in the project. Options: Unicode-only notation (free, limits
-   what can be expressed), KaTeX (a real dependency, ~270 KB, but this is a
-   mathematics curriculum), or server-rendered MathML. **Unresolved, and it
-   gates §4.3** — every section type above has a `formula` field.
+4. **Math notation rendering** — ✅ **resolved: KaTeX, rendered to static HTML
+   on the server.** `components/ui/Formula.tsx` calls `renderToString` at build
+   time, so a lecture ships no JavaScript for its mathematics — only the
+   stylesheet and font subsets, and the CSS import is colocated in that
+   component so pages with no notation request neither. Verified: the
+   prerendered lecture contains all 17 rendered formulas and no KaTeX appears
+   in any client chunk.
+
+   `throwOnError` is on, so malformed LaTeX fails the build rather than
+   rendering red error text mid-lecture — and the `notation` block in
+   `tests/content.test.ts` renders every formula in the registry, so it fails
+   `npm test` first, with a message naming the offending source.
+
+   The dependency was weighed against the same standard that rejected Shiki:
+   the deciding difference is that this is a mathematics curriculum, and the
+   payload is CSS and fonts rather than a wasm runtime and a grammar.
 5. **Do planned lectures get a stub route?** Currently no, matching planned labs
    (open question 6 in `codingLabDevelopment.md`). At 217 planned lectures the
    pressure is higher than at 24 planned labs. Proposed: no — the syllabus card
@@ -560,10 +582,10 @@ Each phase is independently mergeable and leaves `/math-class` working.
 ## 12. Critical path
 
 ```
-Phase 0 (ids + shared lift)          ← blocks everything, no visible change
-   ├─▶ Phase 1 (unit hub)            ← highest value per hour; ships alone
-   └─▶ Phase 2 (lecture route)       ← needs Phase 0 ids, not Phase 1
-          ├─▶ Phase 3 (figures)      ← gated on Q2 + Q4
+Phase 0 (ids + shared lift)          ✅ done
+   ├─▶ Phase 1 (unit hub)            ✅ done — 2 of 17 units authored
+   └─▶ Phase 2 (lecture route)       ✅ done — 1 of 218 lectures authored
+          ├─▶ Phase 3 (figures)      ◀ current; gated on Q2 (Q4 is resolved)
           └─▶ Phase 4 (author)       ← the long tail
 ```
 

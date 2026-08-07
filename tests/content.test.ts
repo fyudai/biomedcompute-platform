@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { describe, it } from "node:test";
 
+import katex from "katex";
+
 import {
     allRoutes,
     codingDomainPath,
@@ -12,9 +14,15 @@ import {
 } from "@/features/navigation/routes";
 import { mathClassData } from "@/features/math-content/data";
 import {
+    authoredLectureSections,
     authoredSections as authoredUnitSections,
+    LECTURE_SECTIONS,
     UNIT_SECTIONS,
 } from "@/features/math-content/sections";
+import {
+    allLectures,
+    availableLectures,
+} from "@/features/math-content/registry";
 import { nextLearningPaths } from "@/features/math-content/links";
 import { codingLabsData } from "@/features/coding-content/data";
 import { defaultNextPaths } from "@/features/coding-content/links";
@@ -278,6 +286,46 @@ describe("math registry", () => {
         }
     });
 
+    it("has unique lecture section ids", () => {
+        assert.deepEqual(
+            duplicates(LECTURE_SECTIONS.map((section) => section.id)),
+            [],
+            "duplicate lecture section id — these are anchor targets",
+        );
+    });
+
+    it("gives every available lecture some content", () => {
+        for (const category of mathClassData) {
+            for (const unit of category.units) {
+                for (const lecture of availableLectures(unit)) {
+                    assert.ok(
+                        authoredLectureSections(lecture).size > 0,
+                        `${lecture.href} is available but has no authored section — it would render six empty cards`,
+                    );
+                }
+            }
+        }
+    });
+
+    it("gives every exercise a unique id within its lecture", () => {
+        for (const category of mathClassData) {
+            for (const unit of category.units) {
+                for (const lecture of allLectures(unit)) {
+                    assert.deepEqual(
+                        duplicates(
+                            (lecture.exercises ?? []).map(
+                                (exercise) => exercise.id,
+                            ),
+                        ),
+                        [],
+                        // They are anchor targets on the lecture page.
+                        `duplicate exercise id in ${lecture.href}`,
+                    );
+                }
+            }
+        }
+    });
+
     it("gives every lecture a status", () => {
         for (const category of mathClassData) {
             for (const unit of category.units) {
@@ -525,6 +573,50 @@ const CONTENT_SOURCES: Record<string, unknown> = {
     "about paths": aboutPaths,
     "pillar approaches": pillarApproaches,
 };
+
+/* ---- Notation ------------------------------------------------------------ */
+
+/** Every `formula` string anywhere in `value`, at any depth. */
+function* formulasIn(value: unknown): Generator<string> {
+    if (Array.isArray(value)) {
+        for (const item of value) yield* formulasIn(item);
+        return;
+    }
+    if (value === null || typeof value !== "object") return;
+
+    for (const [key, child] of Object.entries(value)) {
+        if (
+            (key === "formula" || key === "symbol") &&
+            typeof child === "string"
+        ) {
+            yield child;
+        } else {
+            yield* formulasIn(child);
+        }
+    }
+}
+
+describe("notation", () => {
+    // `components/ui/Formula.tsx` renders with `throwOnError`, so malformed
+    // LaTeX fails the build rather than printing red error text mid-lecture.
+    // This is the same check, run earlier and with a message that names the
+    // offending source — a failing `npm test` is cheaper than a failing build.
+    it("renders every formula in the registry", () => {
+        const formulas = [...formulasIn(mathClassData)];
+
+        assert.ok(
+            formulas.length > 0,
+            "found no formulas at all — the walker is not reaching the content",
+        );
+
+        for (const tex of formulas) {
+            assert.doesNotThrow(
+                () => katex.renderToString(tex, { throwOnError: true }),
+                `KaTeX cannot parse: ${tex}`,
+            );
+        }
+    });
+});
 
 describe("links", () => {
     for (const [name, source] of Object.entries(CONTENT_SOURCES)) {
