@@ -27,7 +27,7 @@
 | Unit page body | ✅ 9 sections; 2 of 17 units fully authored |
 | Lecture routes (`…/[unit]/[lecture]`) | ✅ Live; 1 of 218 authored, 217 planned |
 | Notation (`components/ui/Formula.tsx`) | ✅ KaTeX, server-rendered at build time |
-| Figures | ❌ Phase 3 — §5 describes the picture, does not draw it |
+| Figures (`components/ui/figure/`) | ✅ Plot + scatter, server-rendered SVG; 1 lecture has both |
 
 **The problem this document was written to solve.** All three categories and
 all 17 units were live, and every one of them bottomed out in a table of
@@ -472,10 +472,59 @@ Each phase is independently mergeable and leaves `/math-class` working.
 - **Exit:** one lecture renders all six sections; 217 planned lectures are
   visible, unlinked, and route to nothing.
 
-### Phase 3 — Visualization
-- [ ] Resolve `FigureSpec` (Q2) and build the renderer.
-- [ ] Backfill §5 for the reference lecture.
-- **Exit:** "Visual Understanding" is a figure, not a description of one.
+### Phase 3 — Visualization ✅
+
+Narrowed against the curriculum rather than designed in the abstract — see
+§13 for the survey of what all 218 lectures actually need. **Two figure kinds,
+plus the chrome they share. Everything else is deferred and added one kind at a
+time, when a lecture being authored demands it.**
+
+- [x] `lib/figure/scale.ts` — linear scale (domain → range) and nice-tick
+      selection. ~40 lines, no dependency; it is the one thing every kind needs
+      and nothing else provides.
+- [x] `lib/figure/samples.ts` — `samples(fn, { from, to, n })`, evaluated at
+      module load. **This is what makes a curve authorable without an
+      expression parser or a registry of named generators**: the content model
+      is TypeScript (resolved decision #3 in the Coding Lab roadmap), so an
+      author writes `samples(p => -Math.log2(p), { from: 0.01, to: 1, n: 120 })`
+      and gets type-checked literal numbers. No parser, no `eval`, no DSL.
+- [x] `components/ui/figure/Figure.tsx` — `<figure>`/`<figcaption>`, responsive
+      `viewBox`, and the text alternative (below).
+- [x] `components/ui/figure/Axes.tsx` — recessive grid and ticks on `--hairline`
+      and `--faint`; axis labels on text tokens, never on a series colour.
+- [x] `PlotFigure` (curves) and `ScatterFigure` (point clouds).
+- [x] `--figure-1/2/3` in `globals.css`, one set per mode (Q2 below).
+- [x] `FigureSpec` as a discriminated union on `kind`; `visual.figures?:
+      FigureSpec[]` added to `LectureVisual`. The dispatcher's `never` binding
+      makes a kind without a renderer a type error.
+- [x] Checker: finite data, a renderer per kind, at most three series, a
+      non-empty text alternative, and enough points to draw.
+- [x] Backfill §5 for the reference lecture — a labelled scatter with a
+      distance segment, plus a plot of the distance/correlation identity the
+      derivation establishes. One figure of each kind, both earned by the
+      lecture's own content.
+- **Exit:** "Visual Understanding" is a figure on at least one lecture, and
+  adding the third kind is additive rather than a redesign.
+
+**Why two kinds and not one.** One kind cannot tell you whether the chrome is
+shared or fused to its only caller. Two can, and these two are the largest
+families in the survey (86 of 218 lectures between them) and the ones the two
+authored units need first.
+
+**Deviation from the `dataviz` guidance, stated deliberately.** That skill
+requires a hover/tooltip layer on any HTML/SVG chart. These are textbook
+figures inside prose, server-rendered with no client JavaScript, and the
+platform's interactive layer is the Coding Lab's Phase 4d. Direct labels
+replace tooltips here; identity is never carried by colour alone regardless.
+
+**Two layout rules came from looking at the first figure, not from the spec.**
+The procedure's last step is "render it and look at it", and it earned its
+place: the first scatter drawn with this code put a point label straight
+through its neighbour, and the fix for that put it through a segment. Hence
+`labelSide()` (labels turn inward in the last quarter of the plot) and
+`LABEL_HALO` (`paint-order: stroke` in the surface colour, the text equivalent
+of the ring on overlapping dots). Both are in `Figure.tsx` and apply to every
+kind, including the ones not built yet.
 
 ### Phase 4 — Scale out
 - [ ] Author lectures against the §10 loop, prioritizing units that back an
@@ -533,20 +582,40 @@ Each phase is independently mergeable and leaves `/math-class` working.
 
 1. **Altitude** — ✅ **resolved: lecture is the leaf; the 13 sections split
    9 / 6 between hub and leaf.** See §2.
-2. **`FigureSpec`** — ❌ **open, and the biggest unknown in this document.**
-   Visualization is a stated design principle, and the options differ by an
-   order of magnitude in cost:
+2. **`FigureSpec`** — ✅ **resolved: a small closed set of declarative kinds,
+   server-rendered to themed SVG, grown one kind at a time.** Rejected: a
+   general figure language (over-built for a set this size), hand-authored SVG
+   (does not track the palette), and a charting dependency (fails the standard
+   that rejected Shiki — and unlike KaTeX, there is no "it is a mathematics
+   curriculum" argument, because we need a dozen figure kinds and no library
+   supplies phase portraits or information diagrams anyway).
 
-   | Option | Cost | Notes |
+   **Figure colours — validated, not eyeballed.** Three categorical slots, one
+   set per mode, following the `--syntax-*` precedent exactly: figures sit on
+   `--card`, which is near-white in all three light themes and near-black in
+   all three dark ones, so one pair of sets covers all six combinations.
+
+   | Slot | Light (on `#ffffff`) | Dark (on `--card`) |
    | --- | --- | --- |
-   | Declarative spec → server-rendered SVG | Medium | Matches the Coding Lab's "themed SVG from arrays, not matplotlib rasters" decision (Q1 there). Themeable, no JS, in the static HTML. Needs a spec language per figure family (vector diagram, distribution, spectrum, landscape). |
-   | Authored SVG files | Low per figure, high per author | No renderer to build, but every figure is hand-drawn and none of them track the palette. |
-   | A charting dependency | Low | Contradicts the no-dependency posture that rejected Shiki and `@monaco-editor/react`. |
-   | Interactive figures (sliders) | High | The Coding Lab's Phase 4d is already building a JS interactive-plot layer. Reusing it here is attractive but couples two roadmaps. |
+   | `--figure-1` | `#0550ae` blue | `#3d8fd4` |
+   | `--figure-2` | `#b45309` orange | `#c8842f` |
+   | `--figure-3` | `#b0177a` magenta | `#d15c92` |
 
-   Recommendation: start with a **small closed set of declarative figure kinds**
-   covering the units authored first, and grow it per lecture rather than
-   designing a general figure language up front.
+   Both sets pass all six checks of `dataviz/scripts/validate_palette.js` on
+   **all pairs**, not just adjacent ones. Two findings from running it:
+
+   - **The `--syntax-*` colours cannot be reused for figures.** The light set
+     fails on green↔orange (protan ΔE 5.5), and the dark set fails harder —
+     blue↔purple at ΔE 12.1 under *normal* vision, below the 15 floor. They are
+     correct for code, where position and token context disambiguate; two lines
+     on a chart have neither.
+   - **Green is out and magenta is in.** Green↔orange is the classic
+     protanopia collision, and blue↔purple fails deutan. Blue / orange /
+     magenta is the triad that survives.
+
+   A fourth series is not a generated hue: it folds into a facet or a second
+   figure. `--brand` stays available for *emphasis* — the one highlighted
+   element — the same role it plays for declared names in code listings.
 3. **Exercise answers** — how much is revealed, and when? A `<details>` keeps
    the answer in the static HTML (findable by a determined learner, which may be
    fine for conceptual questions). Proposed: `hint` always visible, `answer`
@@ -585,8 +654,8 @@ Each phase is independently mergeable and leaves `/math-class` working.
 Phase 0 (ids + shared lift)          ✅ done
    ├─▶ Phase 1 (unit hub)            ✅ done — 2 of 17 units authored
    └─▶ Phase 2 (lecture route)       ✅ done — 1 of 218 lectures authored
-          ├─▶ Phase 3 (figures)      ◀ current; gated on Q2 (Q4 is resolved)
-          └─▶ Phase 4 (author)       ← the long tail
+          ├─▶ Phase 3 (figures)      ✅ done — plot + scatter; 6 kinds deferred
+          └─▶ Phase 4 (author)       ◀ current; the long tail
 ```
 
 Phase 1 and Phase 2 are independent after Phase 0 and could land in either
@@ -599,3 +668,40 @@ structural work. Phase 4 is months. The structure is not the expensive part and
 never was — which is the argument for building it in a way that lets content
 arrive one lecture at a time, and against any design that requires a unit to be
 finished before it can be shipped.
+
+---
+
+## 13. Figure survey — what 218 lectures actually need
+
+Phase 3 was narrowed against this rather than designed in the abstract. Every
+lecture title in the registry was read and assigned the kind of picture it
+would want. Counts are a judgement call and approximate; the *ordering* is the
+part that matters, and it is not close.
+
+| Figure kind | ≈ lectures | Where it concentrates |
+| --- | ---: | --- |
+| **Function plot** — curves on axes, optional shaded region | **64** | Calculus, Numerical Methods, Statistics, Optimization, Fourier, Information Theory |
+| **Network** — nodes and edges; trees and block diagrams too | 28 | Graph Theory (all 12), Control Theory (block diagrams), Markov chains, Huffman trees |
+| **Geometric diagram** — arrows, spans, projections, regions | 24 | Linear Algebra, Optimization, Information Geometry, Variational Methods |
+| **Scatter** — point cloud, optional fit line or principal axes | **22** | Manifold Learning (11 of 12), Linear Algebra, regression in Statistics |
+| **Vector field / phase portrait** — arrow grid plus trajectories | 16 | Dynamical Systems (10 of 12), Differential Equations |
+| **Matrix heatmap** — grid of cells, optional highlighted row/block | 14 | Linear Algebra, LU, adjacency matrices, spectrograms |
+| **Distribution bars** — discrete pmf over outcomes | 10 | Information Theory, Probability |
+| **Area / Venn** — information diagrams, probability events | 8 | Information Theory (joint/conditional entropy, MI), Probability |
+
+≈186 of 218 lectures want a figure; the remainder are `Application:` lectures
+and a few that are genuinely prose.
+
+**What this settles.** Function plot is three times the next-largest family and
+was never in doubt. Scatter is the fourth-largest but jumps the queue because
+it is what the one authored lecture needs — *Vectors as data points* asks for a
+labelled point cloud with a distance segment, and Manifold Learning is almost
+entirely scatter.
+
+**What it defers, and why that is safe.** Network is the second-largest family
+but concentrates in Graph Theory and Control Theory, neither of which is near
+the front of the authoring queue. Geometric diagram is third and is what most
+of Linear Algebra wants — it is the most likely third kind, and it is also the
+least standardisable, since each diagram is closer to bespoke than the others.
+Better to build it once there are three or four real cases to generalise from
+than to guess at the abstraction now.

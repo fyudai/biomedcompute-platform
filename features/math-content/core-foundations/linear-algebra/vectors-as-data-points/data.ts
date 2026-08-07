@@ -1,4 +1,8 @@
 import type { LectureDefinition } from "../../../types"
+import { samples } from "@/lib/figure/samples"
+
+// n in the derived identity below — the number of standardised features.
+const FEATURES = 10
 
 // Unit 1, Lecture 1 of the Math Class — the reference lecture for the section
 // contract in docs/roadmap/mathClassDevelopment.md.
@@ -93,7 +97,57 @@ export const vectorsAsDataPoints: LectureDefinition = {
 
     visual: {
         summary:
-            "The picture to hold is three or four points scattered in a plane, each labelled with a sample name, and axes labelled with measurements rather than with x and y.",
+            "The picture to hold is a handful of points scattered in a plane, each labelled with a sample name, and axes labelled with measurements rather than with x and y.",
+        figures: [
+            {
+                kind: "scatter",
+                caption:
+                    "Six patients in a two-gene feature space. Each point is a whole sample; each axis is one measurement.",
+                description:
+                    "A scatter plot with expression of gene A on the horizontal axis and gene B on the vertical axis. Six points are scattered across the plane. Two of them, labelled Patient A at roughly (2.1, 3.4) and Patient B at roughly (5.2, 1.8), are joined by a straight line labelled with their distance of 3.5 units.",
+                xLabel: "Gene A expression",
+                yLabel: "Gene B expression",
+                groups: [
+                    {
+                        label: "Patients",
+                        points: [
+                            { x: 2.1, y: 3.4, label: "Patient A" },
+                            { x: 5.2, y: 1.8, label: "Patient B" },
+                            { x: 2.6, y: 3.9 },
+                            { x: 5.9, y: 2.1 },
+                            { x: 3.8, y: 5.6 },
+                            { x: 1.4, y: 2.2 },
+                        ],
+                    },
+                ],
+                segments: [
+                    {
+                        from: { x: 2.1, y: 3.4 },
+                        to: { x: 5.2, y: 1.8 },
+                        label: "d = 3.5",
+                        dashed: true,
+                    },
+                ],
+            },
+            {
+                kind: "plot",
+                caption:
+                    "After standardising, distance is a strictly decreasing function of correlation — the identity derived below, for ten features.",
+                description:
+                    "A curve showing the distance between two standardised samples against their Pearson correlation, for ten features. It starts at about 6.3 when the correlation is minus one, falls through about 4.5 at zero correlation, and reaches zero when the correlation is one. The curve is steepest near a correlation of one.",
+                xLabel: "Correlation r between two standardised samples",
+                yLabel: "Distance between them",
+                series: [
+                    {
+                        label: "√(2n(1 − r))",
+                        points: samples(
+                            (r) => Math.sqrt(2 * FEATURES * (1 - r)),
+                            { from: -1, to: 1, n: 120 },
+                        ),
+                    },
+                ],
+            },
+        ],
         readingGuide: [
             "Each point is a whole sample, not a measurement. The number of points is the number of patients or cells; the number of axes is the number of things measured about each one.",
             "The straight line between two points is their distance, and its length is the only thing about the pair that most methods will use.",

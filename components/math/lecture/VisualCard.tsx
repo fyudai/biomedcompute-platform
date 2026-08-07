@@ -1,16 +1,15 @@
 import ContentSection from "@/components/ui/ContentSection";
-import { NumberedList } from "@/components/ui/primitives";
+import FigureView from "@/components/ui/figure";
+import { MinorHeader, NumberedList } from "@/components/ui/primitives";
 import type { LectureVisual } from "@/features/math-content/types";
 
 /**
- * §5 — visualization is one of the roadmap's design principles, and this is
- * the section that is honest about not being there yet.
+ * §5 — visualization, one of the roadmap's design principles.
  *
- * It describes what to picture and what to look for. The figure itself is
- * Phase 3, gated on how figures get specified — so rather than pretend, the
- * section says plainly that the drawing is still to come. Same instinct as the
- * Coding Lab's Experiment section, which renders its `InteractiveSpec` as a
- * preview until the widget exists.
+ * `readingGuide` is not made redundant by the figures and is not a caption for
+ * them: it is what to look *for*, and it is what carries the section on a
+ * lecture whose figure has not been drawn yet. So both render, guide last —
+ * you look at the picture, then are told what you are looking at.
  */
 export default function VisualCard({
     index,
@@ -19,23 +18,39 @@ export default function VisualCard({
     index: number;
     visual?: LectureVisual;
 }) {
+    const figures = visual?.figures ?? [];
+
     return (
         <ContentSection
             id="visual"
             index={index}
             label="Visual Understanding"
-            meta={visual ? "Figure in development" : undefined}
+            meta={
+                visual && figures.length === 0 ? "Figure in development" : undefined
+            }
             lead={visual?.summary}
             authored={Boolean(visual)}
         >
             {visual && (
                 <>
-                    <p className="mt-6 rounded-xl border border-dashed border-hairline px-5 py-4 text-sm leading-relaxed text-muted">
-                        The figure this section describes is not drawn yet. What
-                        follows is what it will show, and what to look for in it.
-                    </p>
+                    {figures.length === 0 ? (
+                        <p className="mt-6 rounded-xl border border-dashed border-hairline px-5 py-4 text-sm leading-relaxed text-muted">
+                            The figure this section describes is not drawn yet.
+                            What follows is what it will show, and what to look
+                            for in it.
+                        </p>
+                    ) : (
+                        figures.map((figure, figureIndex) => (
+                            <FigureView
+                                key={figure.caption}
+                                id={`figure-${index}-${figureIndex}`}
+                                spec={figure}
+                            />
+                        ))
+                    )}
 
                     <div className="mt-8">
+                        <MinorHeader label="What to look for" />
                         <NumberedList items={visual.readingGuide} />
                     </div>
                 </>

@@ -61,17 +61,79 @@ export interface LectureIntuition {
     edgeCases?: { scenario: string; behaviour: string }[];
 }
 
+/* ---- Figures ----------------------------------------------------------------
+   A small closed set of declarative kinds, rendered to themed SVG on the
+   server. Two of them so far — see §13 of `mathClassDevelopment.md` for the
+   survey of all 218 lectures that chose which two, and the argument for
+   growing the set one kind at a time rather than designing a figure language.
+
+   Point data is literal numbers. Curves are produced by `lib/figure/samples.ts`
+   at module load, so an author writes a function and never a parser. */
+
+export interface FigurePoint {
+    x: number;
+    y: number;
+    /** Drawn beside the point. Identity is never carried by colour alone. */
+    label?: string;
+}
+
+/** One line on a plot, or one group of points on a scatter. */
+export interface FigureSeries {
+    label: string;
+    points: FigurePoint[];
+    /** A reference line, an asymptote, a bound — anything not measured. */
+    dashed?: boolean;
+}
+
+interface FigureBase {
+    /** Shown under the figure. */
+    caption: string;
+    /**
+     * The text alternative, read by screen readers in place of the drawing.
+     * Required, not optional: a figure nobody can read is worse than the
+     * prose it replaced.
+     */
+    description: string;
+    xLabel: string;
+    yLabel: string;
+}
+
+/** Curves over a continuous domain. The largest family in the survey. */
+export interface PlotFigure extends FigureBase {
+    kind: "plot";
+    series: FigureSeries[];
+}
+
+/** Point clouds — samples in a feature space, embeddings, residuals. */
+export interface ScatterFigure extends FigureBase {
+    kind: "scatter";
+    groups: FigureSeries[];
+    /** Straight lines drawn over the points: a distance, an axis, a fit. */
+    segments?: {
+        from: FigurePoint;
+        to: FigurePoint;
+        label?: string;
+        dashed?: boolean;
+    }[];
+}
+
+export type FigureSpec = PlotFigure | ScatterFigure;
+
+/** Every kind a renderer exists for — the checker asserts nothing else. */
+export const FIGURE_KINDS = ["plot", "scatter"] as const;
+
 /**
  * §5 Visual Understanding.
  *
- * Prose only for now. `FigureSpec` and its renderer are Phase 3, gated on the
- * open question about how figures are specified — so a lecture can describe
- * what to picture, and cannot yet draw it.
+ * `readingGuide` is not redundant with the figures: it is what to look *for*,
+ * and it stays useful when the figure is unavailable — which is why it also
+ * carries the section when `figures` is empty.
  */
 export interface LectureVisual {
     summary: string;
     /** What to look at in the figure, and what it means. */
     readingGuide: string[];
+    figures?: FigureSpec[];
 }
 
 /** §6 Mathematical Derivations — optional depth, never the main line. */

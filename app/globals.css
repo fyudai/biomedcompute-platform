@@ -149,8 +149,40 @@
     --syntax-builtin: #79c0ff;
 }
 
+/* ---- Figure series ----
+   One set per mode, for the same reason the syntax colors are: figures sit on
+   --card, near-white in every light theme and near-black in every dark one.
+
+   Three slots and no more. A fourth series folds into a second figure or a
+   facet rather than becoming a generated hue.
+
+   These are NOT the syntax colors, though reusing them was the first thing
+   tried. Both syntax sets fail colorblind separation when two of them have to
+   be told apart by color alone: green vs. orange at ΔE 5.5 (protan) in light,
+   and blue vs. purple at ΔE 12.1 under *normal* vision in dark. That is fine
+   in a code listing, where position and token context disambiguate, and not
+   fine for two lines on a chart. Green is out for the classic protan reason;
+   blue / orange / magenta is the triad that survives.
+
+   Validated with the dataviz skill's validate_palette.js — all six checks, on
+   all pairs rather than only adjacent ones, against #ffffff and the dark
+   --card. Re-run it before changing any value here. */
+:root {
+    --figure-1: #0550ae;
+    --figure-2: #b45309;
+    --figure-3: #b0177a;
+}
+[data-mode="dark"] {
+    --figure-1: #3d8fd4;
+    --figure-2: #c8842f;
+    --figure-3: #d15c92;
+}
+
 @theme inline {
     --color-danger: var(--danger);
+    --color-figure-1: var(--figure-1);
+    --color-figure-2: var(--figure-2);
+    --color-figure-3: var(--figure-3);
     --color-syntax-keyword: var(--syntax-keyword);
     --color-syntax-string: var(--syntax-string);
     --color-syntax-number: var(--syntax-number);

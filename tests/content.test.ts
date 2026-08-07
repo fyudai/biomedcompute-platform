@@ -42,6 +42,11 @@ import { aboutPaths } from "@/features/about/data";
 import { pillarApproaches } from "@/features/approach/data";
 
 import type { CodingLab, CodeSample } from "@/features/coding-content/types";
+import {
+    FIGURE_KINDS,
+    type FigurePoint,
+    type FigureSpec,
+} from "@/features/math-content/types";
 
 /* ---------------------------------------------------------------------------
    The content model is plain TypeScript data, and the compiler already proves
@@ -614,6 +619,102 @@ describe("notation", () => {
                 () => katex.renderToString(tex, { throwOnError: true }),
                 `KaTeX cannot parse: ${tex}`,
             );
+        }
+    });
+});
+
+/* ---- Figures ------------------------------------------------------------- */
+
+/** Every `FigureSpec` in the registry, with the lecture it belongs to. */
+function figures(): { lecture: string; figure: FigureSpec }[] {
+    const found: { lecture: string; figure: FigureSpec }[] = [];
+    for (const category of mathClassData) {
+        for (const unit of category.units) {
+            for (const lecture of allLectures(unit)) {
+                for (const figure of lecture.visual?.figures ?? []) {
+                    found.push({ lecture: lecture.href, figure });
+                }
+            }
+        }
+    }
+    return found;
+}
+
+/** The point lists a figure holds, whatever its kind. */
+function pointsOf(figure: FigureSpec): FigurePoint[] {
+    const series = figure.kind === "plot" ? figure.series : figure.groups;
+    const fromSegments =
+        figure.kind === "scatter"
+            ? (figure.segments ?? []).flatMap((s) => [s.from, s.to])
+            : [];
+    return [...series.flatMap((s) => s.points), ...fromSegments];
+}
+
+describe("figures", () => {
+    it("only uses kinds a renderer exists for", () => {
+        for (const { lecture, figure } of figures()) {
+            assert.ok(
+                (FIGURE_KINDS as readonly string[]).includes(figure.kind),
+                `${lecture}: figure kind "${figure.kind}" has no renderer`,
+            );
+        }
+    });
+
+    it("plots only finite numbers", () => {
+        // `samples()` already throws on a non-finite result, but a figure can
+        // also be authored point by point, and NaN would silently produce a
+        // path with "NaN" in its `d` attribute — an invisible curve rather
+        // than an error.
+        for (const { lecture, figure } of figures()) {
+            for (const point of pointsOf(figure)) {
+                assert.ok(
+                    Number.isFinite(point.x) && Number.isFinite(point.y),
+                    `${lecture}: non-finite point (${point.x}, ${point.y}) in "${figure.caption}"`,
+                );
+            }
+        }
+    });
+
+    it("stays within the three series slots", () => {
+        // There are three `--figure-*` vars. A fourth series would index past
+        // the end of SERIES_COLOR and render with no stroke at all.
+        for (const { lecture, figure } of figures()) {
+            const count =
+                figure.kind === "plot"
+                    ? figure.series.length
+                    : figure.groups.length;
+            assert.ok(
+                count >= 1 && count <= 3,
+                `${lecture}: "${figure.caption}" has ${count} series; the palette has 3 slots — facet it or split the figure`,
+            );
+        }
+    });
+
+    it("gives every figure a text alternative and a caption", () => {
+        for (const { lecture, figure } of figures()) {
+            assert.ok(
+                figure.caption.trim().length > 0,
+                `${lecture}: a figure has an empty caption`,
+            );
+            // This is what a screen reader gets instead of the drawing, so an
+            // empty one is a figure that is simply missing for some readers.
+            assert.ok(
+                figure.description.trim().length > 20,
+                `${lecture}: "${figure.caption}" has no usable description`,
+            );
+        }
+    });
+
+    it("has enough points to draw", () => {
+        for (const { lecture, figure } of figures()) {
+            const series =
+                figure.kind === "plot" ? figure.series : figure.groups;
+            for (const entry of series) {
+                assert.ok(
+                    entry.points.length >= (figure.kind === "plot" ? 2 : 1),
+                    `${lecture}: series "${entry.label}" in "${figure.caption}" has ${entry.points.length} points`,
+                );
+            }
         }
     });
 });
