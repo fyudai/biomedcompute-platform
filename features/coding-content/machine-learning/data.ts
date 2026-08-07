@@ -1,5 +1,7 @@
 import type { CodingLab, LabDefinition } from "../types";
 
+import { principalComponentAnalysisLab } from "./principal-component-analysis/data";
+
 const DOMAIN = "machine-learning";
 
 const labs: LabDefinition[] = [
@@ -21,15 +23,7 @@ const labs: LabDefinition[] = [
         summary:
             "Build a classifier from the log-likelihood up, and connect its loss back to cross-entropy.",
     },
-    {
-        id: "principal-component-analysis",
-        title: "Principal Component Analysis",
-        status: "planned",
-        level: "Intermediate",
-        language: "Python",
-        summary:
-            "Implement PCA through the covariance eigendecomposition and the SVD, and reduce high-dimensional expression data.",
-    },
+    principalComponentAnalysisLab,
     {
         id: "clustering",
         title: "Clustering — k-Means and Hierarchical",

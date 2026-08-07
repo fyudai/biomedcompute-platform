@@ -17,8 +17,9 @@
 | Topic list (`features/content/data/codingData.ts`) | ✅ Derived from the coding-content registry |
 | Lab content model / registry (`features/coding-content/`) | ✅ Types, registry, 6 domains, 25 labs |
 | Domain routes (`/coding-labs/[domain]`) | ✅ All 6 prerendered |
-| Lab routes (`/coding-labs/[domain]/[lab]`) | ✅ Shell live; reference lab authored |
+| Lab routes (`/coding-labs/[domain]/[lab]`) | ✅ Shell live; 2 of 25 authored |
 | Reference lab (Information Theory / entropy) | ✅ All 13 sections |
+| Machine Learning / principal-component-analysis | ✅ All 13 sections — the first lab outside the reference domain |
 | Syntax highlighting, read-only listings | ✅ Phase 3 — own Python tokenizer, server-rendered |
 | **Code editor** for runnable listings (Monaco) | 🔄 Phase 4a — textarea overlay ships today, Monaco replaces it |
 | **Python runtime** (Pyodide, in a worker) | ✅ Phase 4b — Implementation listings run |
@@ -26,12 +27,24 @@
 | Interactive experiment widget | ❌ Phase 4d — `InteractiveSpec` renders as a preview |
 | Biomedical dataset loading | ❌ Phase 5 — section 8 describes the data, does not load it |
 
-**Where we are:** Phases 0–2 are done. The pillar's six cards now reach live
-domain pages, and one fully authored lab —
-`/coding-labs/information-theory/entropy` — renders all 13 sections end to end.
-The remaining 24 labs are declared with `status: "planned"`: they appear in the
-navigation and on their domain page, but are deliberately not routable, so
-there are no empty pages and no dead links anywhere in the pillar.
+**Where we are:** Phases 0–2 are done, and Phase 6 has started. The pillar's six
+cards reach live domain pages, and two fully authored labs —
+`/coding-labs/information-theory/entropy` and
+`/coding-labs/machine-learning/principal-component-analysis` — render all 13
+sections end to end. The remaining 23 labs are declared with
+`status: "planned"`: they appear in the navigation and on their domain page,
+but are deliberately not routable, so there are no empty pages and no dead
+links anywhere in the pillar.
+
+**What the second lab settled.** The reference lab is pure `math`-module
+arithmetic, which left open whether "no scientific libraries" was a real
+standard or an artefact of entropy being a one-line sum. PCA needs an
+eigensolver, so the lab writes one — cyclic Jacobi, about forty lines — and the
+constraint held without straining. This matters because
+`scripts/sync-pyodide.mjs` ships `python_stdlib.zip` and no third-party wheels,
+and `public/pyodide.worker.js` never calls `loadPackage`: a lab that wanted
+numpy would be an infrastructure change, not an authoring decision. Two labs in,
+nothing has needed one.
 
 ### Reference architecture (Math Class, already built)
 
@@ -316,10 +329,22 @@ listing 3 first gets 1 and 2 executed for them instead of a `NameError`;
       (start with a small bundled EEG/genomics sample).
 - **Exit:** ref lab demonstrates the method on real biomedical data.
 
-### Phase 6 — Scale out content
+### Phase 6 — Scale out content ◀ started
+- [x] **Machine Learning / principal-component-analysis**, authored against the
+      §4 loop with its Math Class counterpart
+      (`linear-algebra/pca-from-first-principles`) in the same change, so the
+      cross-link is live in both directions rather than pointing at a planned
+      page. This is the first edge in the knowledge graph.
 - [ ] Repeat the per-lab workflow (§4) across remaining domains, prioritizing
       labs that back existing Math Class units and Research Applications.
 - **Exit:** interconnected "knowledge graph" links live between pillars.
+
+**The pairing rule this established.** A lab's §3 and §11 want to link the
+*lecture* that derives the method, not just its unit hub — but
+`tests/content.test.ts` only allows links to routable pages, so linking a
+planned lecture fails `npm test`. Authoring the lab and its lecture together is
+what makes the specific link legal. Authoring a lab alone is still fine; it
+links the unit hub and upgrades later.
 
 ---
 

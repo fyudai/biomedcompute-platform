@@ -1,5 +1,6 @@
 import type { ChapterDefinition, UnitHub } from "../../types"
 
+import { pcaFromFirstPrinciples } from "./pca-from-first-principles/data"
 import { vectorsAsDataPoints } from "./vectors-as-data-points/data"
 
 export const linearAlgebraData: ChapterDefinition[] = [
@@ -37,7 +38,7 @@ export const linearAlgebraData: ChapterDefinition[] = [
         title: "SVD and Principal Component Analysis",
         lectures: [
             { id: "singular-value-decomposition", title: "Singular value decomposition" },
-            { id: "pca-from-first-principles", title: "PCA from first principles" },
+            pcaFromFirstPrinciples,
             { id: "low-rank-approximation", title: "Low-rank approximation" },
             { id: "application-gene-expression-dimensionality-reduction", title: "Application: gene-expression dimensionality reduction" },
         ],
@@ -90,8 +91,8 @@ export const linearAlgebraHub: UnitHub = {
                 description:
                     "The SVD of a centred data matrix, read as a change of basis. The singular values say how much variance each direction carries, which is what makes 'the first two components' a defensible summary instead of an arbitrary one.",
                 lab: {
-                    label: "Machine Learning labs",
-                    href: "/coding-labs/machine-learning",
+                    label: "Principal Component Analysis",
+                    href: "/coding-labs/machine-learning/principal-component-analysis",
                 },
             },
             {
@@ -181,10 +182,10 @@ export const linearAlgebraHub: UnitHub = {
     nextPaths: {
         codingLabs: [
             {
-                label: "Machine Learning labs",
-                href: "/coding-labs/machine-learning",
+                label: "Principal Component Analysis",
+                href: "/coding-labs/machine-learning/principal-component-analysis",
                 description:
-                    "Implement PCA and least squares from scratch, on matrices you build yourself.",
+                    "Implement everything this unit derives — including the eigensolver — in plain Python.",
             },
             {
                 label: "Image Analysis labs",

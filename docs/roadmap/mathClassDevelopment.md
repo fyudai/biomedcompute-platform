@@ -25,9 +25,9 @@
 | Content registry (`features/math-content/`) | ✅ Types, registry, 3 categories, 17 units |
 | Curriculum sidebar (`components/math/Sidebar.tsx`) | ✅ Every unit reachable from every page |
 | Unit page body | ✅ 9 sections; 2 of 17 units fully authored |
-| Lecture routes (`…/[unit]/[lecture]`) | ✅ Live; 1 of 218 authored, 217 planned |
+| Lecture routes (`…/[unit]/[lecture]`) | ✅ Live; 2 of 218 authored, 216 planned |
 | Notation (`components/ui/Formula.tsx`) | ✅ KaTeX, server-rendered at build time |
-| Figures (`components/ui/figure/`) | ✅ Plot + scatter, server-rendered SVG; 1 lecture has both |
+| Figures (`components/ui/figure/`) | ✅ Plot + scatter, server-rendered SVG; 2 lectures have both |
 
 **The problem this document was written to solve.** All three categories and
 all 17 units were live, and every one of them bottomed out in a table of
@@ -517,19 +517,39 @@ figures inside prose, server-rendered with no client JavaScript, and the
 platform's interactive layer is the Coding Lab's Phase 4d. Direct labels
 replace tooltips here; identity is never carried by colour alone regardless.
 
-**Two layout rules came from looking at the first figure, not from the spec.**
-The procedure's last step is "render it and look at it", and it earned its
-place: the first scatter drawn with this code put a point label straight
-through its neighbour, and the fix for that put it through a segment. Hence
+**Three layout rules came from looking at figures, not from the spec.** The
+procedure's last step is "render it and look at it", and it keeps earning its
+place. The first scatter drawn with this code put a point label straight
+through its neighbour, and the fix for that put it through a segment — hence
 `labelSide()` (labels turn inward in the last quarter of the plot) and
 `LABEL_HALO` (`paint-order: stroke` in the surface colour, the text equivalent
-of the ring on overlapping dots). Both are in `Figure.tsx` and apply to every
-kind, including the ones not built yet.
+of the ring on overlapping dots), both in `Figure.tsx` and applying to every
+kind including the ones not built yet.
 
-### Phase 4 — Scale out
+The third came from the PCA lecture: two principal axes drawn through the same
+centre have the *same midpoint*, and the segment label sat at the midpoint, so
+both labels rendered at identical coordinates — one exactly on top of the
+other, invisible in the data and obvious in the output. `labelAnchors()` in
+`ScatterFigure.tsx` now slides a label along its own segment when the midpoint
+is already taken. It is a no-op for a single labelled segment, so the reference
+lecture's distance label did not move.
+
+### Phase 4 — Scale out ◀ current
+- [x] **`linear-algebra/pca-from-first-principles`**, authored together with the
+      Coding Lab it backs (`machine-learning/principal-component-analysis`) in
+      one change. The unit hub's §7 and §11 now point at that specific lab
+      rather than at the domain page, and the lab points back here — the first
+      edge in the knowledge graph, live in both directions.
 - [ ] Author lectures against the §10 loop, prioritizing units that back an
       authored Coding Lab, so the cross-links in both directions are live.
 - **Exit:** the knowledge graph in `mathClass.md`'s long-term vision has edges.
+
+**A lecture cannot carry a link, and that is by design.** `LectureDefinition`
+has no `href` field anywhere in it — §11 Next Learning Paths is a *unit*-level
+section in the §2 altitude table, so the math → coding edge lives on the unit
+hub. Pairing a lecture with its lab therefore means authoring the lecture and
+upgrading the hub's `connections.methods[].lab`, not adding a link to the
+lecture. Worth knowing before reaching for a field that is not there.
 
 ---
 
@@ -653,7 +673,7 @@ kind, including the ones not built yet.
 ```
 Phase 0 (ids + shared lift)          ✅ done
    ├─▶ Phase 1 (unit hub)            ✅ done — 2 of 17 units authored
-   └─▶ Phase 2 (lecture route)       ✅ done — 1 of 218 lectures authored
+   └─▶ Phase 2 (lecture route)       ✅ done — 2 of 218 lectures authored
           ├─▶ Phase 3 (figures)      ✅ done — plot + scatter; 6 kinds deferred
           └─▶ Phase 4 (author)       ◀ current; the long tail
 ```
