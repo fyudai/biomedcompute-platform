@@ -11,6 +11,10 @@ import {
     mathUnitPath,
 } from "@/features/navigation/routes";
 import { mathClassData } from "@/features/math-content/data";
+import {
+    authoredSections as authoredUnitSections,
+    UNIT_SECTIONS,
+} from "@/features/math-content/sections";
 import { nextLearningPaths } from "@/features/math-content/links";
 import { codingLabsData } from "@/features/coding-content/data";
 import { defaultNextPaths } from "@/features/coding-content/links";
@@ -217,6 +221,59 @@ describe("math registry", () => {
                     numbers.map((_, index) => index + 1),
                     `lecture numbering in ${unit.href}`,
                 );
+            }
+        }
+    });
+
+    it("has unique section ids", () => {
+        assert.deepEqual(
+            duplicates(UNIT_SECTIONS.map((section) => section.id)),
+            [],
+            "duplicate unit section id — these are anchor targets",
+        );
+    });
+
+    it("never authors an empty hub section", () => {
+        // A section that exists but carries an empty list renders as a labeled
+        // heading with nothing under it — strictly worse than omitting the
+        // field, which renders the honest "Not yet authored." stand-in. This
+        // catches the half-authored state where a field was added before its
+        // content was written.
+        for (const category of mathClassData) {
+            for (const unit of category.units) {
+                const lists: [string, unknown[] | undefined][] = [
+                    ["overview.objectives", unit.overview?.objectives],
+                    ["rationale.questions", unit.rationale?.questions],
+                    ["connections.methods", unit.connections?.methods],
+                    ["biomedical.applications", unit.biomedical?.applications],
+                    ["summary.keyIdeas", unit.summary?.keyIdeas],
+                ];
+
+                for (const [name, list] of lists) {
+                    if (list === undefined) continue;
+                    assert.ok(
+                        list.length > 0,
+                        `${unit.href}: ${name} is authored but empty`,
+                    );
+                }
+            }
+        }
+    });
+
+    it("agrees with authoredSections about what is authored", () => {
+        for (const category of mathClassData) {
+            for (const unit of category.units) {
+                const authored = authoredUnitSections(unit);
+
+                assert.equal(
+                    authored.has("overview"),
+                    Boolean(unit.overview),
+                    `${unit.href}: overview`,
+                );
+                // Always true for a unit with chapters, and every unit has
+                // some — a syllabus is the one section that cannot be missing.
+                assert.ok(authored.has("syllabus"), `${unit.href}: syllabus`);
+                assert.ok(authored.has("next-paths"), `${unit.href}: next-paths`);
             }
         }
     });

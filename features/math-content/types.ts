@@ -56,6 +56,71 @@ export interface MathResources {
     notes?: MathResource[];
 }
 
+export interface MathLink {
+    label: string;
+    href: string;
+    description?: string;
+}
+
+/* ---- The unit hub's sections ------------------------------------------------
+   `docs/roadmap/mathClass.md` defines 13 sections for a mathematical unit, but
+   they are not all at the same altitude: six of them teach one idea and belong
+   to a lecture, and the rest frame a whole topic and belong here. The split is
+   the table in §2 of `mathClassDevelopment.md`; `UNIT_SECTIONS` in
+   `./sections.ts` is the half of it that renders on this page.
+
+   Every field is optional so a unit can be authored a section at a time — an
+   empty-but-labeled section is a valid state, exactly as it is for a lab.
+
+   Deliberately no `formula` fields yet. The notation question (KaTeX vs.
+   Unicode vs. MathML — Q4 in the roadmap) is unresolved, and a hub page can
+   say what a unit is about without setting an equation. Lectures cannot, which
+   is why that decision gates Phase 2 and not this one. */
+
+/** §1 Overview — what this unit is, and what you should be able to do after. */
+export interface UnitOverview {
+    motivation: string;
+    objectives: string[];
+    prerequisites?: MathLink[];
+}
+
+/** §2 Why This Mathematics — the scientific question that produced the topic. */
+export interface UnitRationale {
+    summary: string;
+    questions: { question: string; answer: string }[];
+}
+
+/** §7 Connections to Computational Methods — "how does this become code?" */
+export interface UnitConnections {
+    summary: string;
+    methods: { name: string; description: string; lab?: MathLink }[];
+}
+
+/** §8 Biomedical Motivation — where the mathematics earns its place. */
+export interface UnitBiomedical {
+    summary: string;
+    applications: { area: string; description: string }[];
+}
+
+/** §9 Summary — the conceptual picture a learner should leave with. */
+export interface UnitSummary {
+    keyIdeas: string[];
+    misconceptions?: { claim: string; correction: string }[];
+}
+
+/**
+ * §11 Next Learning Paths.
+ *
+ * The two pillar-level links (`features/math-content/links.ts`) render on every
+ * unit regardless; these are the unit-specific destinations that go beside
+ * them, and they are what turns 17 identical cards into real onward routes.
+ */
+export interface UnitNextPaths {
+    codingLabs?: MathLink[];
+    relatedUnits?: MathLink[];
+    applications?: MathLink[];
+}
+
 export interface MathUnit {
     id: string;
     unit: number;
@@ -63,8 +128,34 @@ export interface MathUnit {
     href: string;
     objective: string;
     chapters: MathChapter[];
+    /** §12 Further Reading and §13 Supplementary Notes. */
     resources?: MathResources;
+
+    overview?: UnitOverview;
+    rationale?: UnitRationale;
+    connections?: UnitConnections;
+    biomedical?: UnitBiomedical;
+    summary?: UnitSummary;
+    nextPaths?: UnitNextPaths;
 }
+
+/**
+ * The authored half of a unit hub — everything except the unit's identity, its
+ * chapters, and its resources.
+ *
+ * It is authored in the unit's own directory next to its chapters, and spread
+ * into the unit by the category's data file, so a long body of prose does not
+ * sit inside the list that defines the category's shape.
+ */
+export type UnitHub = Pick<
+    MathUnit,
+    | "overview"
+    | "rationale"
+    | "connections"
+    | "biomedical"
+    | "summary"
+    | "nextPaths"
+>;
 
 export interface MathCategory {
     id: string;

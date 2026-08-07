@@ -1,7 +1,7 @@
 import type { MathUnit } from "../types"
 import { withLectureRoutes } from "../lectures"
 
-import { linearAlgebraData } from "./linear-algebra/data"
+import { linearAlgebraData, linearAlgebraHub } from "./linear-algebra/data"
 import { probabilityTheoryData } from "./probability-theory/data"
 import { statisticsData } from "./statistics/data"
 import { calculusData } from "./calculus/data"
@@ -16,6 +16,8 @@ const units = [
         title: "Linear Algebra",
         objective: "Represent biomedical data as vectors and matrices, and understand the transformations that power dimensionality reduction and modeling.",
         chapters: linearAlgebraData,
+        // The 6 authored hub sections; see the unit's own data file.
+        ...linearAlgebraHub,
         resources: {
             reading: [
                 { label: "MIT 18.06 Linear Algebra (OCW)", href: "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" },

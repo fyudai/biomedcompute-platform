@@ -1,7 +1,7 @@
 import type { MathUnit } from "../types"
 import { withLectureRoutes } from "../lectures"
 
-import { informationTheoryData } from "./information-theory/data"
+import { informationTheoryData, informationTheoryHub } from "./information-theory/data"
 import { fourierAnalysisData } from "./fourier-analysis/data"
 import { differentialEquationsData } from "./differential-equations/data"
 import { dynamicalSystemsData } from "./dynamical-systems/data"
@@ -16,6 +16,8 @@ const units = [
         title: "Information Theory",
         objective: "Learn how to quantify information and uncertainty.",
         chapters: informationTheoryData,
+        // The 6 authored hub sections; see the unit's own data file.
+        ...informationTheoryHub,
         resources: {
             reading: [
                 { label: "colah — Visual Information Theory", href: "https://colah.github.io/posts/2015-09-Visual-Information/" },

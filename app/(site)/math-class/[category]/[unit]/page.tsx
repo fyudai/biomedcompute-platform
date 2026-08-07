@@ -5,12 +5,18 @@ import PageSection from "@/components/ui/PageSection";
 import SidebarLayout from "@/components/ui/SidebarLayout";
 import { CTA_LABELS, CTA_ROUTES } from "@/features/navigation/route";
 import Sidebar from "@/components/math/Sidebar";
-import AboutCard from "@/components/math/unit/AboutCard";
-import ChapterCard from "@/components/math/unit/ChapterCard";
-import SupportingMaterialCard from "@/components/math/unit/SupportCard";
-import NextLearningCard from "@/components/math/unit/NextLearningCard";
+import OverviewCard from "@/components/math/unit/OverviewCard";
+import RationaleCard from "@/components/math/unit/RationaleCard";
+import SyllabusCard from "@/components/math/unit/SyllabusCard";
+import ConnectionsCard from "@/components/math/unit/ConnectionsCard";
+import BiomedicalCard from "@/components/math/unit/BiomedicalCard";
+import SummaryCard from "@/components/math/unit/SummaryCard";
+import NextPathsCard from "@/components/math/unit/NextPathsCard";
+import ReadingCard from "@/components/math/unit/ReadingCard";
+import NotesCard from "@/components/math/unit/NotesCard";
 
 import { getUnit, unitParams } from "@/features/math-content/registry";
+import { UNIT_SECTION_ORDER as ORDER } from "@/features/math-content/sections";
 
 export function generateStaticParams() {
     return unitParams();
@@ -27,9 +33,23 @@ export async function generateMetadata({
         title: found
             ? `${found.unit.title} — BioMedCompute Lab`
             : "Not Found — BioMedCompute Lab",
+        description: found?.unit.objective,
     };
 }
 
+/**
+ * The unit hub.
+ *
+ * It carries the 9 framing sections of `mathClass.md`'s 13 — the ones that are
+ * about a whole topic rather than a single idea. The other 6 belong to a
+ * lecture; see §2 of `docs/roadmap/mathClassDevelopment.md` for the split.
+ *
+ * The sidebar stays the curriculum navigator rather than becoming an in-page
+ * section nav. Hub pages (category, domain, unit) carry the curriculum; leaf
+ * pages (lab, and from Phase 2 lecture) carry `SectionNav`. A reader on a hub
+ * is choosing where to go next, so cross-curriculum reach matters more there
+ * than jumping between sections of the page they are already on.
+ */
 export default async function UnitPage({
     params,
 }: {
@@ -56,20 +76,33 @@ export default async function UnitPage({
                         Unit {u.unit}: {u.title}
                     </h1>
                 </div>
-                <AboutCard
+
+                {/* The 9 sections, in the order defined by UNIT_SECTIONS */}
+                <OverviewCard
+                    index={ORDER.overview}
                     objective={u.objective}
-                    chapters={u.chapters}
-                    resources={u.resources}
+                    overview={u.overview}
                 />
-
-                {/* As on the category page: the id belongs to the card, and
-                    duplicating it on a wrapper made the anchor ambiguous. */}
-                {u.chapters.map((chapter, index) => (
-                    <ChapterCard key={chapter.id} index={index} chapter={chapter} />
-                ))}
-
-                <SupportingMaterialCard resources={u.resources} />
-                <NextLearningCard />
+                <RationaleCard index={ORDER.rationale} rationale={u.rationale} />
+                <SyllabusCard index={ORDER.syllabus} chapters={u.chapters} />
+                <ConnectionsCard
+                    index={ORDER.connections}
+                    connections={u.connections}
+                />
+                <BiomedicalCard
+                    index={ORDER.biomedical}
+                    biomedical={u.biomedical}
+                />
+                <SummaryCard index={ORDER.summary} summary={u.summary} />
+                <NextPathsCard
+                    index={ORDER["next-paths"]}
+                    nextPaths={u.nextPaths}
+                />
+                <ReadingCard
+                    index={ORDER.reading}
+                    reading={u.resources?.reading}
+                />
+                <NotesCard index={ORDER.notes} notes={u.resources?.notes} />
             </SidebarLayout>
         </PageSection>
     );
