@@ -47,11 +47,15 @@ export default function SidebarLayout({
             </div>
 
             <div data-sidebar-content className="min-w-0 lg:col-span-9">
-                {/* The way back, shown only while collapsed. It sits outside
-                    the spacing wrapper below so that hiding it leaves no gap
-                    behind: `space-y-*` counts a `display: none` child, and
-                    would reserve a slot for a button nobody can see. Its own
-                    margin travels with the rule that reveals it. */}
+                {/* The way back, shown only while collapsed, and sticky so it
+                    is reachable at any scroll depth — the sidebar's own toggle
+                    is, and this is the only route back to the curriculum once
+                    the sidebar is gone. It sits outside the spacing wrapper
+                    below so that hiding it leaves no gap behind (`space-y-*`
+                    counts a `display: none` child, and would reserve a slot
+                    for a button nobody can see) and so that its sticky range
+                    is the whole column rather than part of it. Its position
+                    and its margin travel with the rule that reveals it. */}
                 <SidebarToggleButton variant="show" />
 
                 <div className="space-y-8">{children}</div>

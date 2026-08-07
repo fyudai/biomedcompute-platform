@@ -225,8 +225,27 @@
         display: inline-flex;
         margin-bottom: 1rem;
     }
+    /* The way back has to be reachable from anywhere on the page, not just
+       from the top of it. "Hide" rides along in the sticky sidebar, so a
+       reader can collapse the curriculum at any scroll depth; if "show" sat
+       still in the flow, restoring it would mean scrolling back to the top
+       first — and on a closed sidebar this button is the only route to the
+       rest of the curriculum. So it sticks too, at the same 6rem the sidebar
+       uses (`lg:top-24` in SidebarPanel), which puts it roughly where the
+       sidebar's own toggle stood a moment ago.
+
+       `flex` + `fit-content` rather than `inline-flex`: sticky on an
+       inline-level box is not reliably honoured, and this keeps the pill the
+       same size while giving it a block box to stick with.
+
+       The stacking order only has to beat the page content — the navbar it
+       tucks under is `z-50` and stays above. */
     [data-sidebar="closed"] [data-sidebar-toggle="show"] {
-        display: inline-flex;
+        display: flex;
+        width: fit-content;
+        position: sticky;
+        top: 6rem;
+        z-index: 10;
         margin-bottom: 1.5rem;
     }
 }
