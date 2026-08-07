@@ -1,42 +1,42 @@
-import type { MathChapter } from "../../types"
+import type { ChapterDefinition } from "../../types"
 
-export const calculusData: MathChapter[] = [
+export const calculusData: ChapterDefinition[] = [
     {
         id: "single-variable",
         title: "Single-Variable Calculus",
         lectures: [
-            { id: "l1", title: "Limits and continuity" },
-            { id: "l2", title: "Derivatives and rates of change" },
-            { id: "l3", title: "Integration and accumulation" },
-            { id: "l4", title: "Taylor series" },
+            { id: "limits-and-continuity", title: "Limits and continuity" },
+            { id: "derivatives-and-rates-of-change", title: "Derivatives and rates of change" },
+            { id: "integration-and-accumulation", title: "Integration and accumulation" },
+            { id: "taylor-series", title: "Taylor series" },
         ],
     },
     {
         id: "multivariable",
         title: "Multivariable Calculus",
         lectures: [
-            { id: "l1", title: "Partial derivatives" },
-            { id: "l2", title: "Gradients and directional derivatives" },
-            { id: "l3", title: "The multivariable chain rule" },
-            { id: "l4", title: "Multiple integrals" },
+            { id: "partial-derivatives", title: "Partial derivatives" },
+            { id: "gradients-and-directional-derivatives", title: "Gradients and directional derivatives" },
+            { id: "the-multivariable-chain-rule", title: "The multivariable chain rule" },
+            { id: "multiple-integrals", title: "Multiple integrals" },
         ],
     },
     {
         id: "vector-calculus",
         title: "Vector Calculus",
         lectures: [
-            { id: "l1", title: "Jacobians and Hessians" },
-            { id: "l2", title: "Divergence and curl" },
-            { id: "l3", title: "Line and surface integrals" },
+            { id: "jacobians-and-hessians", title: "Jacobians and Hessians" },
+            { id: "divergence-and-curl", title: "Divergence and curl" },
+            { id: "line-and-surface-integrals", title: "Line and surface integrals" },
         ],
     },
     {
         id: "differentiation-for-learning",
         title: "Differentiation for Learning",
         lectures: [
-            { id: "l1", title: "Gradients of loss functions" },
-            { id: "l2", title: "Backpropagation intuition" },
-            { id: "l3", title: "Automatic differentiation" },
+            { id: "gradients-of-loss-functions", title: "Gradients of loss functions" },
+            { id: "backpropagation-intuition", title: "Backpropagation intuition" },
+            { id: "automatic-differentiation", title: "Automatic differentiation" },
         ],
     },
 ]

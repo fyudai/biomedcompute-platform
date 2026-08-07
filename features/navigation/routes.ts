@@ -49,6 +49,19 @@ const STATIC_ROUTES: SiteRoute[] = [
 export const mathCategoryPath = (category: string) => `/math-class/${category}`;
 export const mathUnitPath = (category: string, unit: string) =>
     `/math-class/${category}/${unit}`;
+/**
+ * No page serves this yet — the lecture route is Phase 2 of
+ * `docs/roadmap/mathClassDevelopment.md`, and until then every lecture is
+ * `status: "planned"` and appears in the curriculum without a link. The shape
+ * lives here now because `withLectureRoutes` derives lecture hrefs by
+ * extending the unit's, and `tests/content.test.ts` needs an independent
+ * statement of the URL to check that derivation against.
+ */
+export const mathLecturePath = (
+    category: string,
+    unit: string,
+    lecture: string,
+) => `/math-class/${category}/${unit}/${lecture}`;
 export const codingDomainPath = (domain: string) => `/coding-labs/${domain}`;
 export const codingLabPath = (domain: string, lab: string) =>
     `/coding-labs/${domain}/${lab}`;

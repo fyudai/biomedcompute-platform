@@ -1,40 +1,40 @@
-import type { MathChapter } from "../../types"
+import type { ChapterDefinition } from "../../types"
 
-export const informationGeometoryData: MathChapter[] = [
+export const informationGeometoryData: ChapterDefinition[] = [
     {
         id: "statistical-manifolds",
         title: "Statistical Manifolds",
         lectures: [
-            { id: "l1", title: "Distributions as manifolds" },
-            { id: "l2", title: "Coordinates and parameterization" },
-            { id: "l3", title: "Tangent spaces" },
+            { id: "distributions-as-manifolds", title: "Distributions as manifolds" },
+            { id: "coordinates-and-parameterization", title: "Coordinates and parameterization" },
+            { id: "tangent-spaces", title: "Tangent spaces" },
         ],
     },
     {
         id: "fisher-information-metric",
         title: "The Fisher Information Metric",
         lectures: [
-            { id: "l1", title: "Fisher information" },
-            { id: "l2", title: "The Riemannian metric" },
-            { id: "l3", title: "The Cramér–Rao bound" },
+            { id: "fisher-information", title: "Fisher information" },
+            { id: "the-riemannian-metric", title: "The Riemannian metric" },
+            { id: "the-cramer-rao-bound", title: "The Cramér–Rao bound" },
         ],
     },
     {
         id: "divergences-and-geodesics",
         title: "Divergences and Geodesics",
         lectures: [
-            { id: "l1", title: "Bregman divergences" },
-            { id: "l2", title: "Dual connections" },
-            { id: "l3", title: "Geodesics" },
+            { id: "bregman-divergences", title: "Bregman divergences" },
+            { id: "dual-connections", title: "Dual connections" },
+            { id: "geodesics", title: "Geodesics" },
         ],
     },
     {
         id: "natural-gradient",
         title: "The Natural Gradient",
         lectures: [
-            { id: "l1", title: "Natural gradient descent" },
-            { id: "l2", title: "Efficiency and invariance" },
-            { id: "l3", title: "Application: robust model training" },
+            { id: "natural-gradient-descent", title: "Natural gradient descent" },
+            { id: "efficiency-and-invariance", title: "Efficiency and invariance" },
+            { id: "application-robust-model-training", title: "Application: robust model training" },
         ],
     },
 ]

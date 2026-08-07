@@ -1,40 +1,40 @@
-import type { MathChapter } from "../../types"
+import type { ChapterDefinition } from "../../types"
 
-export const stochasticProcessesData: MathChapter[] = [
+export const stochasticProcessesData: ChapterDefinition[] = [
     {
         id: "markov-chains",
         title: "Markov Chains",
         lectures: [
-            { id: "l1", title: "States and transitions" },
-            { id: "l2", title: "Stationary distributions" },
-            { id: "l3", title: "Hidden Markov models" },
+            { id: "states-and-transitions", title: "States and transitions" },
+            { id: "stationary-distributions", title: "Stationary distributions" },
+            { id: "hidden-markov-models", title: "Hidden Markov models" },
         ],
     },
     {
         id: "poisson-and-point-processes",
         title: "Poisson and Point Processes",
         lectures: [
-            { id: "l1", title: "The Poisson process" },
-            { id: "l2", title: "Waiting times" },
-            { id: "l3", title: "Application: spike-train modeling" },
+            { id: "the-poisson-process", title: "The Poisson process" },
+            { id: "waiting-times", title: "Waiting times" },
+            { id: "application-spike-train-modeling", title: "Application: spike-train modeling" },
         ],
     },
     {
         id: "brownian-motion-and-sdes",
         title: "Brownian Motion and SDEs",
         lectures: [
-            { id: "l1", title: "Random walks" },
-            { id: "l2", title: "Brownian motion" },
-            { id: "l3", title: "Stochastic differential equations" },
+            { id: "random-walks", title: "Random walks" },
+            { id: "brownian-motion", title: "Brownian motion" },
+            { id: "stochastic-differential-equations", title: "Stochastic differential equations" },
         ],
     },
     {
         id: "applications",
         title: "Applications",
         lectures: [
-            { id: "l1", title: "The Gillespie algorithm" },
-            { id: "l2", title: "Diffusion in biology" },
-            { id: "l3", title: "Queueing intuition" },
+            { id: "the-gillespie-algorithm", title: "The Gillespie algorithm" },
+            { id: "diffusion-in-biology", title: "Diffusion in biology" },
+            { id: "queueing-intuition", title: "Queueing intuition" },
         ],
     },
 ]

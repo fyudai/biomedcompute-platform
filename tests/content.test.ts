@@ -7,6 +7,7 @@ import {
     codingDomainPath,
     codingLabPath,
     mathCategoryPath,
+    mathLecturePath,
     mathUnitPath,
 } from "@/features/navigation/routes";
 import { mathClassData } from "@/features/math-content/data";
@@ -145,15 +146,21 @@ describe("math registry", () => {
                     `duplicate chapter id in ${unit.href}`,
                 );
 
-                for (const chapter of unit.chapters) {
-                    assert.deepEqual(
-                        duplicates(
+                // Unit-wide, not per chapter: a lecture id is the last
+                // segment of its URL and chapters are not in the path, so two
+                // chapters of the same unit cannot both hold an "overview".
+                // This is what the Phase 0 id migration exists to satisfy —
+                // before it, every chapter numbered its lectures l1..l4 and
+                // the unit held four of each.
+                assert.deepEqual(
+                    duplicates(
+                        unit.chapters.flatMap((chapter) =>
                             chapter.lectures.map((lecture) => lecture.id),
                         ),
-                        [],
-                        `duplicate lecture id in ${unit.href}#${chapter.id}`,
-                    );
-                }
+                    ),
+                    [],
+                    `duplicate lecture id in ${unit.href}`,
+                );
             }
         }
     });
@@ -167,6 +174,20 @@ describe("math registry", () => {
                     mathUnitPath(category.id, unit.id),
                     `unit ${unit.id} in ${category.id}`,
                 );
+
+                // `withLectureRoutes` builds these by extending `unit.href`
+                // rather than from the path shape, precisely so it does not
+                // import this module. This is the check that keeps the two
+                // honest.
+                for (const chapter of unit.chapters) {
+                    for (const lecture of chapter.lectures) {
+                        assert.equal(
+                            lecture.href,
+                            mathLecturePath(category.id, unit.id, lecture.id),
+                            `lecture ${lecture.id} in ${unit.href}`,
+                        );
+                    }
+                }
             }
         }
     });
@@ -178,6 +199,45 @@ describe("math registry", () => {
                 category.units.map((_, index) => index + 1),
                 `unit numbering in ${category.id}`,
             );
+        }
+    });
+
+    it("numbers lectures sequentially across the whole unit", () => {
+        for (const category of mathClassData) {
+            for (const unit of category.units) {
+                // Across chapters, not within them: the number is what
+                // "Lecture 7 of 15" counts and what prev/next will walk, so a
+                // chapter break must not restart it.
+                const numbers = unit.chapters.flatMap((chapter) =>
+                    chapter.lectures.map((lecture) => lecture.lecture),
+                );
+
+                assert.deepEqual(
+                    numbers,
+                    numbers.map((_, index) => index + 1),
+                    `lecture numbering in ${unit.href}`,
+                );
+            }
+        }
+    });
+
+    it("gives every lecture a status", () => {
+        for (const category of mathClassData) {
+            for (const unit of category.units) {
+                for (const chapter of unit.chapters) {
+                    for (const lecture of chapter.lectures) {
+                        // The authored shape leaves `status` optional and
+                        // `withLectureRoutes` fills it in. A lecture that
+                        // reached the registry without one means the helper
+                        // was skipped for that unit.
+                        assert.ok(
+                            lecture.status === "available" ||
+                                lecture.status === "planned",
+                            `lecture ${lecture.id} in ${unit.href} has status ${lecture.status}`,
+                        );
+                    }
+                }
+            }
         }
     });
 });

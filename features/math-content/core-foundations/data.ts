@@ -1,4 +1,5 @@
 import type { MathUnit } from "../types"
+import { withLectureRoutes } from "../lectures"
 
 import { linearAlgebraData } from "./linear-algebra/data"
 import { probabilityTheoryData } from "./probability-theory/data"
@@ -57,9 +58,16 @@ const units = [
     },
 ]
 
-// Derive `unit` numbering and `href` from ids so routes and links never drift.
-export const coreFoundationData: MathUnit[] = units.map((unit, index) => ({
-    ...unit,
-    unit: index + 1,
-    href: `/math-class/${CATEGORY}/${unit.id}`,
-}))
+// Derive `unit` numbering and `href` from ids so routes and links never drift,
+// and hand each unit's href down so its lectures extend it rather than rebuild
+// the path shape a second time.
+export const coreFoundationData: MathUnit[] = units.map((unit, index) => {
+    const href = `/math-class/${CATEGORY}/${unit.id}`
+
+    return {
+        ...unit,
+        unit: index + 1,
+        href,
+        chapters: withLectureRoutes(href, unit.chapters),
+    }
+})

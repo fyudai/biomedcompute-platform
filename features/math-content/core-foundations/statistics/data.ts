@@ -1,43 +1,43 @@
-import type { MathChapter } from "../../types"
+import type { ChapterDefinition } from "../../types"
 
-export const statisticsData: MathChapter[] = [
+export const statisticsData: ChapterDefinition[] = [
     {
         id: "estimation",
         title: "Estimation",
         lectures: [
-            { id: "l1", title: "Point estimation" },
-            { id: "l2", title: "Maximum likelihood estimation" },
-            { id: "l3", title: "Bias, variance, and mean squared error" },
-            { id: "l4", title: "Confidence intervals" },
+            { id: "point-estimation", title: "Point estimation" },
+            { id: "maximum-likelihood-estimation", title: "Maximum likelihood estimation" },
+            { id: "bias-variance-and-mean-squared-error", title: "Bias, variance, and mean squared error" },
+            { id: "confidence-intervals", title: "Confidence intervals" },
         ],
     },
     {
         id: "hypothesis-testing",
         title: "Hypothesis Testing",
         lectures: [
-            { id: "l1", title: "Null and alternative hypotheses" },
-            { id: "l2", title: "p-values and significance" },
-            { id: "l3", title: "t-tests and ANOVA" },
-            { id: "l4", title: "Multiple testing correction" },
+            { id: "null-and-alternative-hypotheses", title: "Null and alternative hypotheses" },
+            { id: "p-values-and-significance", title: "p-values and significance" },
+            { id: "t-tests-and-anova", title: "t-tests and ANOVA" },
+            { id: "multiple-testing-correction", title: "Multiple testing correction" },
         ],
     },
     {
         id: "regression",
         title: "Regression",
         lectures: [
-            { id: "l1", title: "Simple linear regression" },
-            { id: "l2", title: "Multiple regression" },
-            { id: "l3", title: "Generalized linear models" },
-            { id: "l4", title: "Model diagnostics" },
+            { id: "simple-linear-regression", title: "Simple linear regression" },
+            { id: "multiple-regression", title: "Multiple regression" },
+            { id: "generalized-linear-models", title: "Generalized linear models" },
+            { id: "model-diagnostics", title: "Model diagnostics" },
         ],
     },
     {
         id: "resampling",
         title: "Resampling and Nonparametrics",
         lectures: [
-            { id: "l1", title: "The bootstrap" },
-            { id: "l2", title: "Cross-validation" },
-            { id: "l3", title: "Permutation tests" },
+            { id: "the-bootstrap", title: "The bootstrap" },
+            { id: "cross-validation", title: "Cross-validation" },
+            { id: "permutation-tests", title: "Permutation tests" },
         ],
     },
 ]

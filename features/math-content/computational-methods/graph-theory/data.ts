@@ -1,40 +1,40 @@
-import type { MathChapter } from "../../types"
+import type { ChapterDefinition } from "../../types"
 
-export const graphTheoryData: MathChapter[] = [
+export const graphTheoryData: ChapterDefinition[] = [
     {
         id: "graph-fundamentals",
         title: "Graph Fundamentals",
         lectures: [
-            { id: "l1", title: "Graphs and representations" },
-            { id: "l2", title: "Degree and adjacency" },
-            { id: "l3", title: "Paths and connectivity" },
+            { id: "graphs-and-representations", title: "Graphs and representations" },
+            { id: "degree-and-adjacency", title: "Degree and adjacency" },
+            { id: "paths-and-connectivity", title: "Paths and connectivity" },
         ],
     },
     {
         id: "graph-matrices",
         title: "Graph Matrices",
         lectures: [
-            { id: "l1", title: "Adjacency and Laplacian matrices" },
-            { id: "l2", title: "Spectral graph theory" },
-            { id: "l3", title: "Random walks on graphs" },
+            { id: "adjacency-and-laplacian-matrices", title: "Adjacency and Laplacian matrices" },
+            { id: "spectral-graph-theory", title: "Spectral graph theory" },
+            { id: "random-walks-on-graphs", title: "Random walks on graphs" },
         ],
     },
     {
         id: "graph-algorithms",
         title: "Graph Algorithms",
         lectures: [
-            { id: "l1", title: "Traversal: BFS and DFS" },
-            { id: "l2", title: "Shortest paths" },
-            { id: "l3", title: "Centrality measures" },
+            { id: "traversal-bfs-and-dfs", title: "Traversal: BFS and DFS" },
+            { id: "shortest-paths", title: "Shortest paths" },
+            { id: "centrality-measures", title: "Centrality measures" },
         ],
     },
     {
         id: "biological-networks",
         title: "Biological Networks",
         lectures: [
-            { id: "l1", title: "Community detection" },
-            { id: "l2", title: "Protein–protein interaction networks" },
-            { id: "l3", title: "Graph neural network intuition" },
+            { id: "community-detection", title: "Community detection" },
+            { id: "protein-protein-interaction-networks", title: "Protein–protein interaction networks" },
+            { id: "graph-neural-network-intuition", title: "Graph neural network intuition" },
         ],
     },
 ]

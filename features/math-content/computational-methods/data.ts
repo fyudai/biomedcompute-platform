@@ -1,4 +1,5 @@
 import type { MathUnit } from "../types"
+import { withLectureRoutes } from "../lectures"
 
 import { informationTheoryData } from "./information-theory/data"
 import { fourierAnalysisData } from "./fourier-analysis/data"
@@ -57,8 +58,13 @@ const units = [
     },
 ]
 
-export const computationalMethodsData: MathUnit[] = units.map((unit, index) => ({
-    ...unit,
-    unit: index + 1,
-    href: `/math-class/${CATEGORY}/${unit.id}`,
-}))
+export const computationalMethodsData: MathUnit[] = units.map((unit, index) => {
+    const href = `/math-class/${CATEGORY}/${unit.id}`
+
+    return {
+        ...unit,
+        unit: index + 1,
+        href,
+        chapters: withLectureRoutes(href, unit.chapters),
+    }
+})

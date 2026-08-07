@@ -1,41 +1,41 @@
-import type { MathChapter } from "../../types"
+import type { ChapterDefinition } from "../../types"
 
-export const optimizationData: MathChapter[] = [
+export const optimizationData: ChapterDefinition[] = [
     {
         id: "unconstrained-optimization",
         title: "Unconstrained Optimization",
         lectures: [
-            { id: "l1", title: "Optimality conditions" },
-            { id: "l2", title: "Gradient descent" },
-            { id: "l3", title: "Newton and quasi-Newton methods" },
-            { id: "l4", title: "Convergence and step sizes" },
+            { id: "optimality-conditions", title: "Optimality conditions" },
+            { id: "gradient-descent", title: "Gradient descent" },
+            { id: "newton-and-quasi-newton-methods", title: "Newton and quasi-Newton methods" },
+            { id: "convergence-and-step-sizes", title: "Convergence and step sizes" },
         ],
     },
     {
         id: "convex-optimization",
         title: "Convex Optimization",
         lectures: [
-            { id: "l1", title: "Convex sets and functions" },
-            { id: "l2", title: "Duality" },
-            { id: "l3", title: "KKT conditions" },
+            { id: "convex-sets-and-functions", title: "Convex sets and functions" },
+            { id: "duality", title: "Duality" },
+            { id: "kkt-conditions", title: "KKT conditions" },
         ],
     },
     {
         id: "constrained-optimization",
         title: "Constrained Optimization",
         lectures: [
-            { id: "l1", title: "Lagrange multipliers" },
-            { id: "l2", title: "Linear and quadratic programming" },
-            { id: "l3", title: "Projected gradient methods" },
+            { id: "lagrange-multipliers", title: "Lagrange multipliers" },
+            { id: "linear-and-quadratic-programming", title: "Linear and quadratic programming" },
+            { id: "projected-gradient-methods", title: "Projected gradient methods" },
         ],
     },
     {
         id: "stochastic-optimization",
         title: "Stochastic and Large-Scale Optimization",
         lectures: [
-            { id: "l1", title: "Stochastic gradient descent" },
-            { id: "l2", title: "Momentum and Adam" },
-            { id: "l3", title: "Regularization" },
+            { id: "stochastic-gradient-descent", title: "Stochastic gradient descent" },
+            { id: "momentum-and-adam", title: "Momentum and Adam" },
+            { id: "regularization", title: "Regularization" },
         ],
     },
 ]

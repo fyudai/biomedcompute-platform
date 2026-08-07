@@ -1,40 +1,40 @@
-import type { MathChapter } from "../../types"
+import type { ChapterDefinition } from "../../types"
 
-export const fourierAnalysisData: MathChapter[] = [
+export const fourierAnalysisData: ChapterDefinition[] = [
     {
         id: "fourier-series",
         title: "Fourier Series",
         lectures: [
-            { id: "l1", title: "Periodic signals" },
-            { id: "l2", title: "The Fourier series" },
-            { id: "l3", title: "Convergence" },
+            { id: "periodic-signals", title: "Periodic signals" },
+            { id: "the-fourier-series", title: "The Fourier series" },
+            { id: "convergence", title: "Convergence" },
         ],
     },
     {
         id: "fourier-transform",
         title: "The Fourier Transform",
         lectures: [
-            { id: "l1", title: "The continuous Fourier transform" },
-            { id: "l2", title: "Properties and symmetries" },
-            { id: "l3", title: "The convolution theorem" },
+            { id: "the-continuous-fourier-transform", title: "The continuous Fourier transform" },
+            { id: "properties-and-symmetries", title: "Properties and symmetries" },
+            { id: "the-convolution-theorem", title: "The convolution theorem" },
         ],
     },
     {
         id: "dft-and-fft",
         title: "The DFT and the FFT",
         lectures: [
-            { id: "l1", title: "The discrete Fourier transform" },
-            { id: "l2", title: "The fast Fourier transform" },
-            { id: "l3", title: "Spectral leakage and windowing" },
+            { id: "the-discrete-fourier-transform", title: "The discrete Fourier transform" },
+            { id: "the-fast-fourier-transform", title: "The fast Fourier transform" },
+            { id: "spectral-leakage-and-windowing", title: "Spectral leakage and windowing" },
         ],
     },
     {
         id: "signal-applications",
         title: "Signal Applications",
         lectures: [
-            { id: "l1", title: "Frequency-domain filtering" },
-            { id: "l2", title: "Spectrograms" },
-            { id: "l3", title: "Application: EEG and ECG spectral analysis" },
+            { id: "frequency-domain-filtering", title: "Frequency-domain filtering" },
+            { id: "spectrograms", title: "Spectrograms" },
+            { id: "application-eeg-and-ecg-spectral-analysis", title: "Application: EEG and ECG spectral analysis" },
         ],
     },
 ]

@@ -1,40 +1,40 @@
-import type { MathChapter } from "../../types"
+import type { ChapterDefinition } from "../../types"
 
-export const variationalMethodsData: MathChapter[] = [
+export const variationalMethodsData: ChapterDefinition[] = [
     {
         id: "calculus-of-variations",
         title: "Calculus of Variations",
         lectures: [
-            { id: "l1", title: "Functionals" },
-            { id: "l2", title: "The Euler–Lagrange equation" },
-            { id: "l3", title: "Constraints" },
+            { id: "functionals", title: "Functionals" },
+            { id: "the-euler-lagrange-equation", title: "The Euler–Lagrange equation" },
+            { id: "constraints", title: "Constraints" },
         ],
     },
     {
         id: "variational-inference",
         title: "Variational Inference",
         lectures: [
-            { id: "l1", title: "The evidence lower bound (ELBO)" },
-            { id: "l2", title: "Mean-field approximation" },
-            { id: "l3", title: "KL minimization" },
+            { id: "the-evidence-lower-bound-elbo", title: "The evidence lower bound (ELBO)" },
+            { id: "mean-field-approximation", title: "Mean-field approximation" },
+            { id: "kl-minimization", title: "KL minimization" },
         ],
     },
     {
         id: "variational-autoencoders",
         title: "Variational Autoencoders",
         lectures: [
-            { id: "l1", title: "Latent-variable models" },
-            { id: "l2", title: "The reparameterization trick" },
-            { id: "l3", title: "Generative modeling" },
+            { id: "latent-variable-models", title: "Latent-variable models" },
+            { id: "the-reparameterization-trick", title: "The reparameterization trick" },
+            { id: "generative-modeling", title: "Generative modeling" },
         ],
     },
     {
         id: "applications",
         title: "Applications",
         lectures: [
-            { id: "l1", title: "Scalable inference" },
-            { id: "l2", title: "Amortized inference" },
-            { id: "l3", title: "Application: single-cell latent representations" },
+            { id: "scalable-inference", title: "Scalable inference" },
+            { id: "amortized-inference", title: "Amortized inference" },
+            { id: "application-single-cell-latent-representations", title: "Application: single-cell latent representations" },
         ],
     },
 ]

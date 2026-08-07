@@ -1,4 +1,5 @@
 import type { MathUnit } from "../types"
+import { withLectureRoutes } from "../lectures"
 
 import { bayesianInferenceData } from "./bayesian-inference/data"
 import { variationalMethodsData } from "./variational-methods/data"
@@ -41,8 +42,13 @@ const units = [
     },
 ]
 
-export const advancedModelingData: MathUnit[] = units.map((unit, index) => ({
-    ...unit,
-    unit: index + 1,
-    href: `/math-class/${CATEGORY}/${unit.id}`,
-}))
+export const advancedModelingData: MathUnit[] = units.map((unit, index) => {
+    const href = `/math-class/${CATEGORY}/${unit.id}`
+
+    return {
+        ...unit,
+        unit: index + 1,
+        href,
+        chapters: withLectureRoutes(href, unit.chapters),
+    }
+})

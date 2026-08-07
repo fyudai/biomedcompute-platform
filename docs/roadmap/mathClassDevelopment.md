@@ -1,0 +1,579 @@
+# Math Class — Development Workflow
+
+> Companion to [`mathClass.md`](./mathClass.md). That document defines *what* a
+> mathematical unit contains (the 13-section content contract) and why. This
+> document defines *how* we build the teaching layer in the app — the altitude
+> decision, the data/route architecture, and the repeatable workflow for
+> shipping each lecture.
+>
+> It is the Math Class counterpart to
+> [`codingLabDevelopment.md`](./codingLabDevelopment.md), and it deliberately
+> reuses that document's conventions: `status: "available" | "planned"`, a
+> section list as data, all sections always rendered, and a registry as the
+> single source of truth for routes.
+
+---
+
+## 1. Where we are today
+
+| Layer | Status |
+| --- | --- |
+| Landing entry (`components/landing/FrameworkSection.tsx`) | ✅ Live |
+| Pillar page `/math-class` (`MathClassHero` + `MathCurriculumSection`) | ✅ Live |
+| Category routes (`/math-class/[category]`) | ✅ All 3 prerendered |
+| Unit routes (`/math-class/[category]/[unit]`) | ✅ All 17 prerendered |
+| Content registry (`features/math-content/`) | ✅ Types, registry, 3 categories, 17 units |
+| Curriculum sidebar (`components/math/Sidebar.tsx`) | ✅ Every unit reachable from every page |
+| Unit page body | ⚠️ Objective + chapter outline + resources + generic next paths |
+| **Teaching content** | ❌ **Does not exist at any level** |
+| Lecture routes | ❌ No route below `[unit]` |
+
+**Where we are:** the navigation is complete and the content is not. All three
+categories and all 17 units are live, and every one of them bottoms out in a
+table of contents.
+
+```
+3 categories → 17 units → 68 chapters → 218 lectures
+                            ▲             ▲
+                            │             └─ { id, title }  ← titles only
+                            └─ { id, title, lectures[] }    ← titles only
+```
+
+`MathLecture` is `{ id: string; title: string }` (`features/math-content/types.ts`).
+Nothing renders below the unit page, so those 218 lecture titles are list items
+in `ChapterCard` that look like a curriculum and lead nowhere. A learner who
+opens *Linear Algebra* gets a syllabus, not a class.
+
+By comparison, the Coding Lab already solved the equivalent problem one level
+down: 25 labs declared, 1 authored, 24 marked `planned` — visible in the
+navigation, never resolving to an empty page. The Math Class has no such
+convention because it has never needed one: every unit is routable and every
+unit is equally empty.
+
+---
+
+## 2. The altitude decision
+
+**This is the first thing to settle, and it changes everything downstream.**
+
+`mathClass.md` §"Standard Structure of Every Mathematical Unit" defines a
+13-section contract and attaches it to the **unit**. Its learning objectives
+open with *"After completing a mathematical unit, learners should be able
+to…"*. Read literally, the unit is the pedagogical atom and there should be no
+lecture page at all — the unit page grows from 3 sections to 13, and chapters
+and lectures stay an outline inside it.
+
+But the 13 sections are not all at the same altitude. Six of them describe
+*teaching a specific idea*; the other seven *frame a topic*. "Mathematical
+Foundations", "Mathematical Intuition", and "Visual Understanding" are things
+you do to **one concept at a time** — and "Vectors as data points" is exactly
+one concept. Meanwhile "Overview", "Biomedical Motivation", and "Next Learning
+Paths" are things you say **once per topic**; repeating them on 13 lectures
+would be noise.
+
+**Decision: split the 13 sections by altitude.** The unit page becomes the hub
+that frames the topic; the lecture page becomes the leaf that teaches one idea.
+Neither invents a contract — both are drawn from the 13 sections `mathClass.md`
+already specifies.
+
+| `mathClass.md` §  | Section | Altitude |
+| --- | --- | --- |
+| 1 | Overview | **Unit** |
+| 2 | Why This Mathematics? | **Unit** |
+| 3 | Mathematical Foundations | **Lecture** |
+| 4 | Mathematical Intuition | **Lecture** |
+| 5 | Visual Understanding | **Lecture** |
+| 6 | Mathematical Derivations | **Lecture** |
+| 7 | Connections to Computational Methods | **Unit** |
+| 8 | Biomedical Motivation | **Unit** |
+| 9 | Summary | **Both** — unit-wide recap; lecture "key ideas" |
+| 10 | Exercises | **Lecture** |
+| 11 | Next Learning Paths | **Unit** |
+| 12 | Further Reading | **Unit** (optional per lecture) |
+| 13 | Supplementary Notes | **Unit** (optional per lecture) |
+
+Which yields two section lists, both expressed as data the way `LAB_SECTIONS`
+is:
+
+```
+UNIT_SECTIONS (9)                     LECTURE_SECTIONS (6)
+  1 Overview                            1 Mathematical Foundations
+  2 Why This Mathematics                2 Mathematical Intuition
+  3 Syllabus         ← the outline      3 Visual Understanding
+  4 Connections to Computation          4 Derivation           (optional)
+  5 Biomedical Motivation               5 Key Ideas
+  6 Summary                             6 Exercises
+  7 Next Learning Paths
+  8 Further Reading
+  9 Supplementary Notes
+```
+
+"Syllabus" is the one section with no §number: it is the hub's navigation —
+the 4 chapters and their lectures, each a link once authored — and it replaces
+today's `ChapterCard` grid.
+
+### Why not the alternatives
+
+| Option | Why not |
+| --- | --- |
+| **Unit as the only lesson** (13 sections, no new route) | Roadmap-faithful and the cheapest structure, but it puts a whole topic — 4 chapters, ~13 lectures — on one page. Linear Algebra would be one document covering vector spaces through PCA. The chapter/lecture outline that already exists is a statement that the author does not think of a unit as one lesson. |
+| **Chapter as the leaf** (68 pages) | Chapters have no identity in `mathClass.md` — they are a grouping, not a pedagogical contract. A chapter page would be a lecture page with a fuzzier scope and 68 of them to author instead of 218. Splits the difference in the wrong direction: same structural work, less pedagogical clarity. |
+| **Lecture as the leaf** (218 pages) ◀ chosen | The most authoring work by far, but the only altitude where "Visual Understanding" and "Exercises" mean something concrete. And the `status` convention means the 218 are declared, not owed — exactly as the 24 planned labs are. |
+
+The 218 number is the honest cost and it should be stated plainly: **this
+structure is authored over months, not weeks.** What Phase 1 buys is that the
+structure stops lying — a planned lecture reads as planned instead of as a
+broken link — and that the 17 unit hubs become real pages in their own right.
+
+---
+
+## 3. Target architecture
+
+```
+Pillar page   /math-class
+      │  (3 categories)
+      ▼
+Category page /math-class/[category]
+      │  (units within the category)
+      ▼
+Unit hub      /math-class/[category]/[unit]          ← 9 framing sections
+      │  (chapters → lectures)
+      ▼
+Lecture page  /math-class/[category]/[unit]/[lecture] ← 6 teaching sections  ◇ NEW
+```
+
+Four levels, one deeper than the Coding Lab's three. That is the asymmetry the
+altitude split creates and it is intentional: a lab *is* one method, a math unit
+is a topic containing many ideas.
+
+Target file layout (◇ = new):
+
+```
+features/math-content/
+  types.ts                      ← + MathLecture content fields, ContentStatus
+  sections.ts                 ◇ ← UNIT_SECTIONS, LECTURE_SECTIONS, authoredSections()
+  registry.ts                   ← + getLecture / lectureParams / adjacentLectures
+  links.ts                      ← unchanged
+  data.ts                       ← unchanged
+  <category>/data.ts            ← unchanged
+  <category>/<unit>/data.ts     ← chapters gain slugged, status-carrying lectures
+  <category>/<unit>/<lecture>/data.ts  ◇ ← per-lecture content
+app/(site)/math-class/
+  [category]/[unit]/page.tsx    ← rebuilt against UNIT_SECTIONS
+  [category]/[unit]/[lecture]/page.tsx  ◇ ← generateStaticParams from lectureParams()
+components/math/
+  Sidebar.tsx                   ← progressive disclosure (see §6)
+  unit/SyllabusCard.tsx       ◇ ← replaces ChapterCard; links available lectures
+  unit/*.tsx                    ← existing cards folded into UNIT_SECTIONS
+  lecture/FoundationsCard.tsx ◇
+  lecture/IntuitionCard.tsx   ◇
+  lecture/VisualCard.tsx      ◇
+  lecture/DerivationCard.tsx  ◇
+  lecture/KeyIdeasCard.tsx    ◇
+  lecture/ExercisesCard.tsx   ◇
+  lecture/LectureNav.tsx      ◇ ← prev / next / back to unit
+components/ui/
+  ContentSection.tsx          ◇ ← lifted from components/coding/lab/LabSection.tsx
+  SectionNav.tsx              ◇ ← lifted from components/coding/lab/SectionNav.tsx
+  primitives.tsx              ◇ ← lifted from components/coding/lab/primitives.tsx
+  ResourceLink.tsx            ◇ ← unifies the math/ and coding/ copies
+```
+
+---
+
+## 4. Content model
+
+### 4.1 The id migration (do this first)
+
+Lecture ids today are `"l1"`–`"l4"`, **restarting in every chapter**. That is
+68 collisions of `"l1"` across the registry, and it is fine only because no
+lecture has ever needed a URL.
+
+A lecture route needs an id unique within its unit. Chapter is not part of the
+path — five levels is too deep, and a lecture that moves between chapters
+should not change its URL — so:
+
+```ts
+// before                          after
+{ id: "l1", title: "Vectors as data points" }
+{ id: "vectors-as-data-points", title: "Vectors as data points", status: "planned" }
+```
+
+218 ids across 17 files. Mechanical, but it is a prerequisite for everything
+else and it should land as its own commit with the uniqueness test (§8) added
+in the same change — the test is what proves the migration is complete.
+
+### 4.2 Types
+
+```ts
+export type ContentStatus = "available" | "planned";
+
+/** Authored per lecture; every field optional so a lecture ships in pieces. */
+export interface LectureDefinition {
+    id: string;
+    title: string;
+    status: ContentStatus;
+    /** One line, shown in the syllabus outline and as the page lead. */
+    summary?: string;
+
+    foundations?: LectureFoundations;   // §3 — definitions, notation, assumptions
+    intuition?: LectureIntuition;       // §4 — what the equation means
+    visual?: LectureVisual;             // §5 — figure spec + reading guide
+    derivation?: LectureDerivation;     // §6 — optional, steps + identities
+    keyIdeas?: LectureKeyIdeas;         // §9 — takeaways + misconceptions
+    exercises?: LectureExercise[];      // §10
+    reading?: MathResource[];           // §12, optional per lecture
+}
+
+/** What the registry returns — derived fields added, never hand-written. */
+export interface MathLecture extends LectureDefinition {
+    /** Sequential within the *unit*, across chapters: "Lecture 7 of 15". */
+    lecture: number;
+    href: string;
+}
+```
+
+`lecture` numbers across the whole unit rather than per chapter, because that
+is what prev/next traverses and what a learner counts. The chapter stays a
+grouping label shown on the page, not a numbering namespace.
+
+Derivation happens in the unit's `data.ts`, exactly as
+`informationTheoryLabs` does it — the same `.map()` that guarantees href and
+number can never drift from the id:
+
+```ts
+export const linearAlgebraData: MathChapter[] = withLectureRoutes(
+    "core-foundations", "linear-algebra", chapters,
+);
+```
+
+A `withLectureRoutes()` helper is worth having here where the Coding Lab has an
+inline `.map()`: numbering runs across chapters, so it cannot be done chapter by
+chapter, and 17 copies of that logic would be 17 chances to get it wrong.
+
+### 4.3 Section content shapes
+
+Each follows the `coding-content/types.ts` house style — narrow, named fields
+rather than free prose, so the renderer stays dumb and the checker can verify.
+
+```ts
+interface LectureFoundations {
+    summary: string;
+    definitions: { term: string; formula?: string; description: string }[];
+    notation?: { symbol: string; meaning: string }[];
+    assumptions?: string[];
+}
+
+interface LectureIntuition {
+    summary: string;
+    /** "What does this actually represent?" — one Q&A per idea. */
+    questions: { question: string; answer: string }[];
+    /** Behaviour at the boundaries — the roadmap's "extreme cases". */
+    edgeCases?: { scenario: string; behaviour: string }[];
+}
+
+interface LectureVisual {
+    summary: string;
+    /** Declarative figure spec, rendered as themed SVG — never a raster. */
+    figures: FigureSpec[];
+    readingGuide?: string[];   // "what to look at, and what it means"
+}
+
+interface LectureDerivation {
+    summary: string;
+    steps: { statement: string; justification: string }[];
+    identities?: { name: string; formula: string }[];
+}
+
+interface LectureKeyIdeas {
+    takeaways: string[];
+    equations?: { formula: string; meaning: string }[];
+    misconceptions?: { claim: string; correction: string }[];
+}
+
+interface LectureExercise {
+    id: string;
+    kind: "conceptual" | "derivation" | "visual" | "parameter" | "thought";
+    prompt: string;
+    hint?: string;
+    /** Kept out of the DOM until asked for — see Q4. */
+    answer?: string;
+}
+```
+
+**`FigureSpec` is the open problem.** `mathClass.md` calls visualization a
+design principle ("learners should *see* the mathematics"), and it is the one
+section with no precedent in the codebase. See Q2.
+
+---
+
+## 5. Routing and registry
+
+```ts
+// features/math-content/registry.ts — additions
+
+export function getLecture(categoryId, unitId, lectureId):
+    | { category: MathCategory; unit: MathUnit; chapter: MathChapter; lecture: MathLecture }
+    | undefined;
+
+export function availableLectures(unit: MathUnit): MathLecture[];
+
+export function lectureParams(): { category: string; unit: string; lecture: string }[];
+
+/** Prev/next within the unit, available lectures only, chapters ignored. */
+export function adjacentLectures(unit: MathUnit, lectureId: string):
+    { prev?: MathLecture; next?: MathLecture };
+```
+
+`getLecture` returns the chapter alongside the lecture because the page needs
+it for context ("Chapter 2 · Matrices and Linear Transformations") even though
+it is not in the URL.
+
+`lectureParams()` filters on `status === "available"`, so a planned lecture is
+listed everywhere and prerendered nowhere — the same contract `labParams()`
+already has.
+
+Route surface, once the first lecture is authored:
+
+| | now | after Phase 2 | fully authored |
+| --- | --- | --- | --- |
+| Routes | 27 | 28 | 245 |
+| Sitemap entries | 27 | 28 | 245 |
+
+`features/navigation/routes.ts` gains `mathLecturePath()`, a `"lecture"`
+`RouteKind`, and the `lectureParams()` spread in `allRoutes()`. `app/sitemap.ts`
+gains `lecture: 0.6` — and because `PRIORITY` is a `Record<RouteKind, number>`,
+forgetting it is a type error rather than a missing priority.
+
+---
+
+## 6. Navigation
+
+Four levels breaks two things that work fine at three.
+
+**The curriculum sidebar has to become progressive.** `components/math/Sidebar.tsx`
+renders every unit of every category, always — its header comment states the
+intent: *"every module and every unit is always visible, so any unit in any
+module is one click away from anywhere in the math class."* That is 17 links
+today. Adding lectures the same way makes it 235.
+
+The change: keep every unit always visible, and expand **lectures only under
+the active unit**. A learner deep in a lecture still sees the whole curriculum
+and their position in it, and the sidebar stays roughly its current length.
+This is a real revision of the component's stated design principle, so it
+belongs in the comment, not just the code.
+
+**The breadcrumb gains a fourth crumb.** `Breadcrumb` already wraps
+(`flex-wrap`), so nothing breaks — but `Math Class / Core Foundations / Unit 1 /
+Lecture 03` is long and the last two crumbs are the least informative. Prefer
+titles over numbers at the leaf: `… / Linear Algebra / Vectors as data points`.
+
+**The lecture page carries the in-page section nav**, reusing the lifted
+`SectionNav` with its scroll-spy — six sections instead of thirteen.
+
+**`LectureNav`** closes the loop at the bottom of each lecture: prev, next, and
+back to the unit hub. This is also the fix for the generic `NextLearningCard`
+problem — that card stays on the *unit* hub where a pillar-level pointer is
+appropriate, and the lecture gets real sequential navigation instead.
+
+---
+
+## 7. The shared-component lift
+
+Three components under `components/coding/lab/` are already generic and would
+otherwise be copied:
+
+| Today | Becomes | Why |
+| --- | --- | --- |
+| `lab/LabSection.tsx` | `ui/ContentSection.tsx` | Numbered section card + the empty-but-labeled state. Nothing in it is lab-specific. |
+| `lab/SectionNav.tsx` | `ui/SectionNav.tsx` | Scroll-spy over anchors. Props generalize: `parent: { title, href }`, `title`, `sections`. |
+| `lab/primitives.tsx` | `ui/primitives.tsx` | `MinorHeader`, `NumberedList`, `BulletList`, `NotAuthored` — house style, not lab chrome. |
+
+And one already-duplicated file gets unified: `ResourceLink` exists in both
+`components/math/unit/` and `components/coding/lab/`.
+
+Do the lift **before** writing lecture components, not after. It is a pure move
+with zero behaviour change while there is one consumer; it becomes a merge with
+two divergent copies once the lecture cards exist.
+
+---
+
+## 8. Checker additions (`tests/content.test.ts`)
+
+The existing suite is the model — extend it, do not start a new one. New
+invariants, all mirroring assertions the coding registry already has:
+
+- [ ] **Lecture ids are unique within their unit.** The one that fails today,
+      and the one that proves §4.1 landed.
+- [ ] **Lecture ids are unique within their chapter** — redundant given the
+      above, but it names the smaller scope in the failure message.
+- [ ] **Derived `href` matches `mathLecturePath(category, unit, lecture)`.**
+- [ ] **`lecture` numbers run 1..N across the unit** with no gaps or repeats.
+- [ ] **Every available lecture has at least one authored section** — the
+      `authoredSections(lecture).size > 0` check `getLab` equivalents have.
+- [ ] **Every unit has at least one available lecture, or none** — catch a unit
+      that claims content it cannot serve.
+- [ ] **Exercise ids are unique within a lecture** (they are anchor targets).
+- [ ] **Authored links in lecture content resolve to real routes** — the
+      existing `links` describe block, extended to the new content fields.
+
+The route-inventory test needs no change and that is the point:
+`routePatterns()` walks `app/` off the filesystem, so adding
+`[lecture]/page.tsx` without teaching `allRoutes()` about it fails
+*"covers every page.tsx in the app"* automatically.
+
+---
+
+## 9. Phases
+
+Each phase is independently mergeable and leaves `/math-class` working.
+
+### Phase 0 — Id migration and the shared lift
+- [ ] Slug all 218 lecture ids; add `status: "planned"` to every one.
+- [ ] Add `withLectureRoutes()`; derive `lecture` and `href`.
+- [ ] Add the uniqueness + derivation checks to `tests/content.test.ts`.
+- [ ] Lift `LabSection` → `ContentSection`, `SectionNav`, `primitives`,
+      `ResourceLink` into `components/ui/`; update coding-lab imports.
+- **Exit:** no visible change, `npm test` green, every lecture has a stable
+  identity and a URL it does not yet serve.
+
+### Phase 1 — The unit hub ◀ highest value per hour
+- [ ] `sections.ts` with `UNIT_SECTIONS` + `authoredSections()`.
+- [ ] Rebuild `[unit]/page.tsx` against `UNIT_SECTIONS`; fold `AboutCard`,
+      `SupportCard`, `NextLearningCard` into it; replace the `ChapterCard` grid
+      with `SyllabusCard`.
+- [ ] Unit-level `SectionNav` in the sidebar slot.
+- [ ] Author the 9 framing sections for **2 reference units** (Linear Algebra
+      and Information Theory — the two with existing Coding Lab counterparts).
+- **Exit:** a unit page is a page about the topic, not a table of contents.
+  The other 15 units render all 9 sections, empty-but-labeled.
+
+### Phase 2 — The lecture route
+- [ ] `LECTURE_SECTIONS`; the six section types in `types.ts`.
+- [ ] `getLecture` / `availableLectures` / `lectureParams` / `adjacentLectures`.
+- [ ] `[lecture]/page.tsx` + `generateStaticParams` + `generateMetadata`.
+- [ ] The six lecture cards + `LectureNav`.
+- [ ] `SyllabusCard` links available lectures, leaves planned ones as text.
+- [ ] Sidebar progressive disclosure (§6); breadcrumb fourth crumb.
+- [ ] `routes.ts` + `sitemap.ts` + checker additions (§8).
+- [ ] Author **one reference lecture** end to end — proposed:
+      *Linear Algebra → Vectors and Vector Spaces → "Vectors as data points"*.
+- **Exit:** one lecture renders all six sections; 217 planned lectures are
+  visible, unlinked, and route to nothing.
+
+### Phase 3 — Visualization
+- [ ] Resolve `FigureSpec` (Q2) and build the renderer.
+- [ ] Backfill §5 for the reference lecture.
+- **Exit:** "Visual Understanding" is a figure, not a description of one.
+
+### Phase 4 — Scale out
+- [ ] Author lectures against the §10 loop, prioritizing units that back an
+      authored Coding Lab, so the cross-links in both directions are live.
+- **Exit:** the knowledge graph in `mathClass.md`'s long-term vision has edges.
+
+---
+
+## 10. Per-lecture authoring workflow (repeatable)
+
+```
+  ┌─ UNDERSTAND ────────────────────────────┐
+  │ 1. Foundations   2. Intuition            │
+  └────────────────┬────────────────────────┘
+                   ▼
+  ┌─ SEE ───────────────────────────────────┐
+  │ 3. Visual Understanding                  │
+  └────────────────┬────────────────────────┘
+                   ▼
+  ┌─ DEEPEN ────────────────────────────────┐
+  │ 4. Derivation (optional)  5. Key Ideas   │
+  └────────────────┬────────────────────────┘
+                   ▼
+  ┌─ PRACTISE ──────────────────────────────┐
+  │ 6. Exercises                             │
+  └─────────────────────────────────────────┘
+```
+
+1. Author `features/math-content/<category>/<unit>/<lecture>/data.ts` as a
+   `LectureDefinition`; swap it in for the planned stub in the unit's chapter
+   list. Never hand-write `lecture` or `href`.
+2. Sections 1–2 (Understand) — intuition before formalism, per the design
+   principles.
+3. Section 3 (See) — a `FigureSpec`, not a paragraph about a figure.
+4. Sections 4–5 (Deepen) — derivation optional; key ideas never.
+5. Section 6 (Practise) — at least two exercises, at least one conceptual.
+6. Set `status: "available"` — that alone prerenders the route and turns the
+   lecture into a link in the syllabus and the sidebar.
+7. `npm test`.
+8. QA against the `mathClass.md` design principles.
+
+**Definition of done, per lecture** — from `mathClass.md`:
+
+- **Intuition Before Formalism** — §2 can be read before §1 and still make sense.
+- **Motivation Before Equations** — the lead answers "why care" before notation.
+- **Visualization Whenever Possible** — §3 authored, or an explicit note on why
+  this idea has no useful picture.
+- **Computation-Oriented** — links the Coding Lab listing that implements it.
+- **Biomedical Context** — inherited from the unit hub; a lecture need not
+  repeat it, but must not contradict it.
+
+---
+
+## 11. Open questions / decisions needed
+
+1. **Altitude** — ✅ **resolved: lecture is the leaf; the 13 sections split
+   9 / 6 between hub and leaf.** See §2.
+2. **`FigureSpec`** — ❌ **open, and the biggest unknown in this document.**
+   Visualization is a stated design principle, and the options differ by an
+   order of magnitude in cost:
+
+   | Option | Cost | Notes |
+   | --- | --- | --- |
+   | Declarative spec → server-rendered SVG | Medium | Matches the Coding Lab's "themed SVG from arrays, not matplotlib rasters" decision (Q1 there). Themeable, no JS, in the static HTML. Needs a spec language per figure family (vector diagram, distribution, spectrum, landscape). |
+   | Authored SVG files | Low per figure, high per author | No renderer to build, but every figure is hand-drawn and none of them track the palette. |
+   | A charting dependency | Low | Contradicts the no-dependency posture that rejected Shiki and `@monaco-editor/react`. |
+   | Interactive figures (sliders) | High | The Coding Lab's Phase 4d is already building a JS interactive-plot layer. Reusing it here is attractive but couples two roadmaps. |
+
+   Recommendation: start with a **small closed set of declarative figure kinds**
+   covering the units authored first, and grow it per lecture rather than
+   designing a general figure language up front.
+3. **Exercise answers** — how much is revealed, and when? A `<details>` keeps
+   the answer in the static HTML (findable by a determined learner, which may be
+   fine for conceptual questions). Proposed: `hint` always visible, `answer`
+   behind a disclosure, no grading, no persistence.
+4. **Math notation rendering** — `formula` fields are strings today and there is
+   no math renderer in the project. Options: Unicode-only notation (free, limits
+   what can be expressed), KaTeX (a real dependency, ~270 KB, but this is a
+   mathematics curriculum), or server-rendered MathML. **Unresolved, and it
+   gates §4.3** — every section type above has a `formula` field.
+5. **Do planned lectures get a stub route?** Currently no, matching planned labs
+   (open question 6 in `codingLabDevelopment.md`). At 217 planned lectures the
+   pressure is higher than at 24 planned labs. Proposed: no — the syllabus card
+   already shows the title and status, and a stub page adds 217 routes that say
+   nothing.
+6. **Does the unit hub need `status` too?** All 17 units are routable today and
+   would stay so. Once `UNIT_SECTIONS` exists, `authoredSections(unit)` gives
+   the same "3 / 9 sections" progress signal `LabCard` shows, without a status
+   field. Proposed: no status on units; derive the signal.
+
+---
+
+## 12. Critical path
+
+```
+Phase 0 (ids + shared lift)          ← blocks everything, no visible change
+   ├─▶ Phase 1 (unit hub)            ← highest value per hour; ships alone
+   └─▶ Phase 2 (lecture route)       ← needs Phase 0 ids, not Phase 1
+          ├─▶ Phase 3 (figures)      ← gated on Q2 + Q4
+          └─▶ Phase 4 (author)       ← the long tail
+```
+
+Phase 1 and Phase 2 are independent after Phase 0 and could land in either
+order. Phase 1 first is the recommendation: it makes all 17 existing pages
+better immediately, and it is the half of the split that does not depend on
+resolving the figure and notation questions.
+
+**Where the time actually goes.** Phases 0–2 are a few focused sessions of
+structural work. Phase 4 is months. The structure is not the expensive part and
+never was — which is the argument for building it in a way that lets content
+arrive one lecture at a time, and against any design that requires a unit to be
+finished before it can be shipped.
