@@ -24,6 +24,19 @@ import {
     LECTURE_SECTION_ORDER as ORDER,
 } from "@/features/math-content/sections";
 
+/**
+ * The valid params are fully known at build time — the registry enumerates
+ * them — so a param that is not in `generateStaticParams` is not a page to
+ * render on demand, it is a 404.
+ *
+ * This is also what makes that 404 a real page. A `notFound()` thrown from
+ * inside a route renders `app/not-found.tsx` into an empty SSR shell and fills
+ * it in on the client; a routing-level 404 server-renders it in full. With 217
+ * planned lectures and 24 planned labs advertised in the navigation, this is
+ * the site's most-visited error path, and it should not depend on JavaScript.
+ */
+export const dynamicParams = false
+
 export function generateStaticParams() {
     return lectureParams();
 }

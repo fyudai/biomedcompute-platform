@@ -1,0 +1,53 @@
+# The checks that were already worth running locally, run on every push.
+#
+# `tests/content.test.ts` is the reason this file exists. It encodes the
+# invariants the content model depends on — derived hrefs matching their
+# routes, unique ids, every authored link resolving, every `requires` naming
+# its transitive set, every formula parsing — and a checker only protects
+# authoring if something runs it without being asked.
+#
+# The steps are separate rather than folded into `npm run build` (which would
+# cover tsc and the tests via `prebuild`) so a failure names itself: "tests
+# failed" and "the build failed" are different problems with different fixes.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A new push supersedes the run in flight for the same ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Next 16 needs >= 20; 22 is the current LTS. Bump deliberately
+          # rather than tracking `latest`, so a Node release cannot break the
+          # build on a day nobody touched the repo.
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Content checker
+        run: npm test
+
+      # Also prerenders every route, which is where a bad `generateStaticParams`
+      # or malformed LaTeX would surface. `prebuild` re-runs the checker; that
+      # costs under a second and keeps `npm run build` honest on its own.
+      - name: Build
+        run: npm run build
