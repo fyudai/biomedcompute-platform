@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "sync-pyodide": "node scripts/sync-pyodide.mjs",
+    "sync-monaco": "node scripts/sync-monaco.mjs",
+    "sync": "npm run sync-pyodide && npm run sync-monaco",
     "test": "node --import ./scripts/register-ts.mjs --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.ts\"",
-    "predev": "npm run sync-pyodide",
-    "prebuild": "npm run sync-pyodide && npm test",
+    "predev": "npm run sync",
+    "prebuild": "npm run sync && npm test",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -14,6 +16,7 @@
   },
   "dependencies": {
     "katex": "^0.18.1",
+    "monaco-editor": "^0.56.0",
     "next": "16.2.9",
     "pyodide": "^314.0.3",
     "react": "19.2.4",

@@ -23,6 +23,9 @@
 # pyodide runtime — ~12MB, synced from node_modules by scripts/sync-pyodide.mjs
 /public/pyodide
 
+# monaco editor — ~3MB, synced from node_modules by scripts/sync-monaco.mjs
+/public/monaco
+
 # misc
 .DS_Store
 *.pem

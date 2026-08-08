@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import CodeBlock from "./CodeBlock";
-import CodeEditor from "./CodeEditor";
+import EditableSource from "./EditableSource";
 import { usePythonRuntime } from "./PythonRuntime";
 import type { CodeSample } from "@/features/coding-content/types";
 
@@ -30,23 +30,28 @@ export default function RunnableCode({ sample }: { sample: CodeSample }) {
     const result = results[sample.id];
     const isActive = activeId === sample.id;
     const isDirty = edited(sample.id);
-    // Reading stays the default; a listing only becomes a textarea once the
-    // learner asks for it, or once they have already changed it.
+    // Reading stays the default; the editor mounts read-only and unlocks once
+    // the learner asks for it, or once they have already changed it.
     const isEditable = editing || isDirty;
+    const canRun = ready && status === "idle";
 
     return (
         <CodeBlock
             {...sample}
             code={source}
             body={
-                isEditable ? (
-                    <CodeEditor
-                        value={source}
-                        language={sample.language}
-                        label={sample.caption}
-                        onChange={(next) => setSource(sample.id, next)}
-                    />
-                ) : undefined
+                <EditableSource
+                    code={source}
+                    language={sample.language}
+                    label={sample.caption}
+                    editable={isEditable}
+                    onChange={(next) => setSource(sample.id, next)}
+                    // ⌘↵ from inside the editor is the Run button, and is
+                    // ignored in exactly the cases where the button is disabled.
+                    onRun={() => {
+                        if (canRun) run(sample.id);
+                    }}
+                />
             }
             actions={
                 <span className="flex items-center gap-1.5">
@@ -85,7 +90,7 @@ export default function RunnableCode({ sample }: { sample: CodeSample }) {
                         <button
                             type="button"
                             onClick={() => run(sample.id)}
-                            disabled={!ready || status !== "idle"}
+                            disabled={!canRun}
                             className={`${BUTTON} bg-brand text-white hover:bg-brand-strong`}
                         >
                             Run

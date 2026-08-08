@@ -1,12 +1,16 @@
 /**
  * A small Python tokenizer for the Coding Lab's code listings.
  *
- * Why not a real highlighter (Shiki, Prism)? Runnable listings are *editable*,
- * so highlighting has to re-run on every keystroke in the browser — not only at
- * build time. Shiki's client-side cost is a TextMate grammar plus an Oniguruma
- * wasm build, which is more bytes than the Python interpreter this page already
- * lazy-loads. Running one highlighter at build time for reading and a second
- * one for editing would mean the same listing changes color when you click Edit.
+ * Why not a real highlighter (Shiki, Prism)? This one runs on the server, so
+ * every listing is highlighted in the static HTML — readable before hydration
+ * and with JavaScript off. Shiki would put a TextMate grammar plus an Oniguruma
+ * wasm build on the client to reach the same place.
+ *
+ * The editing half is Monaco's (`lib/monaco/python.ts`), and the two share the
+ * KEYWORDS and BUILTINS below rather than each carrying their own — which is
+ * what stops a listing from changing color the moment the editor mounts over
+ * it. This file is not extended to cover editing; it stays a server-side
+ * renderer.
  *
  * Every listing in every lab is Python (`features/coding-content/**`), so a
  * single-grammar tokenizer covers the whole corpus. It is deliberately
@@ -31,7 +35,15 @@ export interface Token {
     text: string;
 }
 
-const KEYWORDS = new Set([
+/**
+ * The word lists, exported because `lib/monaco/python.ts` builds its Monarch
+ * grammar from exactly these two Sets.
+ *
+ * One list, two consumers — the read-only renderer below and the editor — so a
+ * listing cannot be highlighted one way in the static HTML and another way once
+ * Monaco takes over it.
+ */
+export const KEYWORDS = new Set([
     "and", "as", "assert", "async", "await", "break", "class", "continue",
     "def", "del", "elif", "else", "except", "finally", "for", "from", "global",
     "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass",
@@ -41,7 +53,7 @@ const KEYWORDS = new Set([
     "False", "None", "True",
 ]);
 
-const BUILTINS = new Set([
+export const BUILTINS = new Set([
     "abs", "all", "any", "bool", "dict", "divmod", "enumerate", "filter",
     "float", "format", "frozenset", "getattr", "hasattr", "hash", "int",
     "isinstance", "issubclass", "iter", "len", "list", "map", "max", "min",

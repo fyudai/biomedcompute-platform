@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import CodeSource, { CODE_BOX } from "./CodeSource";
+import { SourceBox } from "./CodeSource";
 import type { CodeSample } from "@/features/coding-content/types";
 
 // The chrome around a code listing. The source itself is highlighted by
@@ -12,7 +12,7 @@ import type { CodeSample } from "@/features/coding-content/types";
 interface Props extends CodeSample {
     /** Rendered at the right of the caption bar. */
     actions?: ReactNode;
-    /** Replaces the read-only source — see `CodeEditor`. */
+    /** Replaces the read-only source — see `EditableSource`. */
     body?: ReactNode;
     /** Rendered between the source and the explanation. */
     footer?: ReactNode;
@@ -43,15 +43,7 @@ export default function CodeBlock({
             </figcaption>
 
             {/* Source */}
-            {body ?? (
-                <div className="overflow-x-auto">
-                    <pre className={`${CODE_BOX} min-w-full text-body`}>
-                        <code>
-                            <CodeSource code={code} language={language} />
-                        </code>
-                    </pre>
-                </div>
-            )}
+            {body ?? <SourceBox code={code} language={language} />}
 
             {footer}
 

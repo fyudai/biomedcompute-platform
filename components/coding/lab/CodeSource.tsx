@@ -3,12 +3,26 @@ import { tokenizePython, type TokenKind } from "@/lib/syntax/python";
 /**
  * Typography and box metrics for a block of source.
  *
- * `CodeEditor` lays a transparent textarea over a highlighted `<pre>`, and the
- * caret only lands on the right glyph if the two boxes are metrically
- * identical — so both must use exactly this, and nothing may be added to one
- * that changes the other's line box.
+ * Shared by the read-only `<pre>` below and by Monaco, which takes the same
+ * numbers as options rather than as CSS. They are not an alignment contract any
+ * more — Monaco replaces the `<pre>` rather than sitting on top of it — but
+ * they are still what makes the replacement invisible: a listing must not
+ * change height or reflow at the moment the editor mounts over it.
+ *
+ * Hence `leading-[21px]` and not `leading-relaxed`: relaxed is 1.625, which at
+ * 13px is 21.125px, and Monaco rounds line heights to whole pixels. An eighth
+ * of a pixel per line is a two-pixel jump over a twenty-line listing.
  */
-export const CODE_BOX = "m-0 p-5 font-mono text-[13px] leading-relaxed";
+export const CODE_FONT_SIZE = 13;
+export const CODE_LINE_HEIGHT = 21;
+/** `p-5`, as a number, for the editor's `padding` option. */
+export const CODE_PADDING = 20;
+export const CODE_BOX = "m-0 p-5 font-mono text-[13px] leading-[21px]";
+
+/** The height a listing of `code` occupies, in either surface. */
+export function sourceHeight(code: string) {
+    return code.split("\n").length * CODE_LINE_HEIGHT + CODE_PADDING * 2;
+}
 
 // Plain text for anything unrecognized, so an unhighlighted token still reads
 // as code rather than disappearing.
@@ -25,9 +39,10 @@ const TOKEN_CLASS: Record<TokenKind, string> = {
 /**
  * Syntax-highlighted source, with no chrome of its own.
  *
- * Rendered on the server for static listings and re-rendered on every
- * keystroke behind the editor overlay in `CodeBlock` — the same tokens either
- * way, so a listing does not change color when you start editing it.
+ * Always rendered on the server, including for listings Monaco later takes
+ * over: that is what puts every listing in the static HTML, readable before
+ * hydration and with JavaScript off. `lib/monaco/python.ts` highlights the same
+ * words with the same colors, so the handover does not recolor anything.
  */
 export default function CodeSource({
     code,
@@ -54,5 +69,30 @@ export default function CodeSource({
                 );
             })}
         </>
+    );
+}
+
+/**
+ * The read-only listing, with its box.
+ *
+ * Extracted because two callers must render it byte for byte: `CodeBlock`, for
+ * a listing that is not runnable, and `EditableSource`, which shows exactly
+ * this until Monaco has loaded and then swaps it out.
+ */
+export function SourceBox({
+    code,
+    language,
+}: {
+    code: string;
+    language: string;
+}) {
+    return (
+        <div className="overflow-x-auto">
+            <pre className={`${CODE_BOX} min-w-full text-body`}>
+                <code>
+                    <CodeSource code={code} language={language} />
+                </code>
+            </pre>
+        </div>
     );
 }

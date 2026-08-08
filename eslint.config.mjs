@@ -12,9 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Vendored Pyodide build, synced from node_modules by
-    // scripts/sync-pyodide.mjs — minified, not ours to lint.
+    // Vendored runtimes, synced from node_modules by scripts/sync-pyodide.mjs
+    // and scripts/sync-monaco.mjs — minified, not ours to lint.
     "public/pyodide/**",
+    "public/monaco/**",
   ]),
 ]);
 

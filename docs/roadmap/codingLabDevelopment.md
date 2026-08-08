@@ -21,13 +21,16 @@
 | Reference lab (Information Theory / entropy) | ✅ All 13 sections |
 | Machine Learning / principal-component-analysis | ✅ All 13 sections — the first lab outside the reference domain |
 | Syntax highlighting, read-only listings | ✅ Phase 3 — own Python tokenizer, server-rendered |
-| **Code editor** for runnable listings (Monaco) | 🔄 Phase 4a — textarea overlay ships today, Monaco replaces it |
+| **Code editor** for runnable listings (Monaco) | ✅ Phase 4a — Monaco, self-hosted, over a server-rendered `<pre>` |
 | **Python runtime** (Pyodide, in a worker) | ✅ Phase 4b — Implementation listings run |
 | **Output** panel (stdout/stderr + traceback) | ✅ Phase 4c — per listing, under the editor |
 | Interactive experiment widget | ❌ Phase 4d — `InteractiveSpec` renders as a preview |
 | Biomedical dataset loading | ❌ Phase 5 — section 8 describes the data, does not load it |
 
-**Where we are:** Phases 0–2 are done, and Phase 6 has started. The pillar's six
+**Where we are:** Phases 0–3 are done, Phase 4 is done but for 4d, and Phase 6
+has started. A runnable listing is now a real editor — Monaco, served from
+`public/monaco/`, mounted over the server-rendered `<pre>` it replaces without a
+visible change. The pillar's six
 cards reach live domain pages, and two fully authored labs —
 `/coding-labs/information-theory/entropy` and
 `/coding-labs/machine-learning/principal-component-analysis` — render all 13
@@ -205,7 +208,7 @@ leaves `/coding-labs` in a working state.
 One phase, three independent parts, in the order the learner meets them. 4b and
 4c shipped; 4a replaces the editor that 4b was prototyped against.
 
-#### 4a — Editor: Monaco ◀ current
+#### 4a — Editor: Monaco ✅
 
 The textarea-over-`<pre>` overlay that shipped with 4b is a demo-grade editor:
 one caret, no bracket matching, no undo beyond the browser's, and a metric
@@ -214,44 +217,43 @@ anything changes a line box. Section 5 asks learners to *edit and re-run* a
 from-scratch implementation, so the editing surface is a first-class part of
 the product, not chrome around a listing. **Decision: Monaco** (see Q5).
 
-- [ ] Add `monaco-editor` — the one new dependency. No React wrapper:
+- [x] Add `monaco-editor` — the one new dependency. No React wrapper:
       `@monaco-editor/react` exists mostly to inject a script tag and defaults
       to loading Monaco from a CDN, which is the opposite of how the Pyodide
       runtime is served here.
-- [ ] `scripts/sync-monaco.mjs`, modeled on `sync-pyodide.mjs`: copy a
-      **whitelisted subset** of `monaco-editor/min/vs` into
-      `public/monaco/v<version>/vs/`, gitignore it, assert the copied version
-      against `MONACO_VERSION` in `lib/monaco/editor.ts`, and print the byte
-      total so the payload stays visible. Wire it into `predev`/`prebuild`
-      next to `sync-pyodide`, and extend the `immutable` cache header in
-      `next.config.ts` to `/monaco/:version/:file*` — same version-pinned-path
-      reasoning as Pyodide.
-      Subset: `loader.js`, `editor/editor.main.js`, `editor/editor.main.css`,
-      `editor/editor.main.nls.js`, `base/worker/workerMain.js`. Note what is
-      *not* copied: no `basic-languages/`, no TypeScript/JSON/HTML/CSS language
-      services — we register one grammar ourselves (below).
-- [ ] `lib/monaco/editor.ts` — `MONACO_VERSION`, the asset base URL, and a
+- [x] `scripts/sync-monaco.mjs`, modeled on `sync-pyodide.mjs`: copy a subset
+      of `monaco-editor/min/vs` into `public/monaco/v<version>/vs/`, gitignore
+      it, assert the copied version against `MONACO_VERSION` in
+      `lib/monaco/editor.ts`, and print the byte total so the payload stays
+      visible. Wired into `predev`/`prebuild` next to `sync-pyodide` (both now
+      run under one `sync` script), and the `immutable` cache header in
+      `next.config.ts` extended to `/monaco/:version/:file*` — same
+      version-pinned-path reasoning as Pyodide. **6 files, 3.3 MB**, out of a
+      `min/vs` that is ~40 MB.
+- [x] `lib/monaco/editor.ts` — `MONACO_VERSION`, the asset base URL, and a
       memoized `loadMonaco()` that injects `vs/loader.js` once and resolves
-      `require(["vs/editor/editor.main"])`. Same shape and the same reason as
+      `require(["vs/editor"])`. Same shape and the same reason as
       `lib/pyodide/runtime.ts`: the browser needs the version to build the URL,
       and the sync script reads it back so a bump can't half-land.
-- [ ] `lib/monaco/python.ts` — our own `register` + `setMonarchTokensProvider`
+- [x] `lib/monaco/python.ts` — our own `register` + `setMonarchTokensProvider`
       + `setLanguageConfiguration` (comments, brackets, auto-closing pairs,
       `:`-triggered indent), with the keyword and builtin word lists
-      **imported from `lib/syntax/python.ts`** (export the two `Set`s, which
-      are module-private today). One word list, two consumers — the read-only
-      renderer and the editor cannot drift, which is the property the Phase 3
-      note cared about and the reason we don't ship Monaco's stock Python.
-- [ ] `lib/monaco/theme.ts` — Monaco themes take literal hex, so resolve
-      `--syntax-*`, `--ink`, `--muted`, `--brand`, `--card` off
+      **imported from `lib/syntax/python.ts`** (the two `Set`s, module-private
+      before this). One word list, two consumers — the read-only renderer and
+      the editor cannot drift, which is the property the Phase 3 note cared
+      about and the reason we don't ship Monaco's stock Python. The grammar
+      also splits an f-string's `{…}` holes out as plain text, because the
+      server renderer does.
+- [x] `lib/monaco/theme.ts` — Monaco themes take literal hex, so resolve
+      `--syntax-*`, `--body`, `--brand`, `--card` off
       `getComputedStyle(document.documentElement)`, `defineTheme`, and
       re-define + `setTheme` when `data-theme` / `data-mode` change on `<html>`
       (a `MutationObserver`, since the theme switch is an attribute swap). The
       3 palettes × 2 modes are all generated; no hex is written twice.
-- [ ] `components/coding/lab/MonacoEditor.tsx` — client-only, loaded with
-      `next/dynamic` + `ssr: false` **from inside `RunnableCode`**, which is
-      already `"use client"`; `ssr: false` is rejected in a Server Component in
-      this Next (see `01-app/02-guides/lazy-loading.md` in
+- [x] `components/coding/lab/MonacoEditor.tsx` — client-only, loaded with
+      `next/dynamic` + `ssr: false` **from inside `EditableSource`**, which is
+      `"use client"`; `ssr: false` is rejected in a Server Component in this
+      Next (see `01-app/02-guides/lazy-loading.md` in
       `node_modules/next/dist/docs/`). Options: no minimap, no suggest widget
       or word-based suggestions (without a language server they suggest
       nonsense), `scrollBeyondLastLine: false`, `automaticLayout: true`,
@@ -259,18 +261,70 @@ the product, not chrome around a listing. **Decision: Monaco** (see Q5).
       `onDidContentSizeChange` up to a cap and scrolling past it,
       `readOnly: true` until Edit. Keybindings: ⌘/Ctrl+Enter runs, Escape
       leaves the editor so it is never a keyboard trap.
-- [ ] **Mount policy.** The server keeps rendering the `CodeSource` `<pre>`, so
-      code is still in the static HTML and readable with JS off. Monaco takes
-      over when the listing scrolls into view, or on the first Edit/Run —
-      whichever comes first. Because both render from the same word lists and
-      the same CSS vars, the swap is invisible: no color shift, and no layout
-      shift if the `<pre>` and the editor agree on line height.
-- [ ] Delete `CodeEditor.tsx`. `CODE_BOX` stops being a two-layer alignment
+- [x] **Mount policy**, in `EditableSource.tsx`. The server keeps rendering the
+      `CodeSource` `<pre>`, so code is still in the static HTML and readable
+      with JS off. Monaco takes over when the listing scrolls into view, or
+      immediately if the learner presses Edit first. Because both render from
+      the same word lists and the same CSS vars, the swap is invisible: no
+      color shift, and no layout shift because the `<pre>` and the editor agree
+      on line height. Run needs no editor at all — the runtime executes what is
+      in `PythonRuntime`'s state.
+- [x] Delete `CodeEditor.tsx`. `CODE_BOX` stops being a two-layer alignment
       contract and becomes plain type metrics shared by the read-only `<pre>`
       and Monaco's font options.
-- **Exit:** a runnable listing is a real editor — multi-cursor, bracket
+- **Exit:** ✅ a runnable listing is a real editor — multi-cursor, bracket
       matching, a proper undo stack, ⌘↵ to run — with no CDN, no color shift on
-      mount, and the read-only path unchanged.
+      mount, and the read-only path unchanged. Verified in Chrome against the
+      PCA lab: the `<pre>` and the editor both paint `from` at `#8250df` and
+      both measure `13px/21px`, the listing's height is 1250px before and after
+      the handover, ⌘↵ runs the focused listing and no other, Escape blurs, and
+      the keyword and brand colors follow `data-theme`/`data-mode` through all
+      four palette/mode swaps.
+
+**Three things the plan got wrong, found by building it.**
+
+**1. The whitelist could not be a list.** The subset above was specified as five
+named files. Monaco 0.56 ships none of them: its AMD build content-hashes chunk
+names (`editor-KLE6jdfb.js`), `base/worker/workerMain.js` no longer exists, and
+`vs/editor/editor.main` — the documented entry — pulls the TypeScript, JSON,
+HTML and CSS language services and their four workers, ~8 MB of worker alone,
+which is exactly what the whitelist existed to exclude. A hard-coded list would
+have been stale on arrival and would have failed *quietly*, by copying a file
+that is no longer the one being imported.
+
+So the script computes the subset instead: it walks the `define(id, [deps])`
+headers from `vs/editor` — the core editor, no language services — and also
+follows the `require.toUrl("./assets/…")` string the editor uses to find its own
+web worker, which no dependency header mentions. `loader.js` and
+`editor/editor.main.css` are the only two named by hand, and for reasons that
+can't be discovered by reading dependency headers: the first *is* the reader,
+and the second is appended by the `editor.main` entry we deliberately don't use
+(`lib/monaco/editor.ts` links it itself). A version bump now either resolves
+cleanly or throws naming the module that moved.
+
+**2. `addCommand` is page-global, not per-editor.** Standalone editors created
+on the same page share one keybinding service, so five listings each registering
+⌘↵ leave five identical rules in it with no `when` clause to tell them apart —
+and the resolver picks one. Pressing ⌘↵ in listing 1 ran whichever listing
+registered last. The keybindings are `instance.onKeyDown` handlers instead,
+which fire only for the editor they belong to; they `preventDefault` so Monaco's
+own ⌘↵ (`insertLineAfter`) doesn't leave a blank line behind on the way past.
+This is invisible with one editor on a page and wrong with two, which is the
+kind of bug that only shows up in the app.
+
+**3. The height cap has to be set against the corpus, not chosen.** "Up to a
+cap" was implemented at 520px, which sounded generous and clips *every* listing
+in the corpus — they run 47 to 78 lines, and the longest is 1678px. The `<pre>`
+being replaced shows all of it, so a cap in that range would have turned a
+78-line derivation into a twenty-line porthole and called it an upgrade. It is
+2400px now: past anything anyone has authored, and still a guard against a
+learner pasting something enormous and pushing Run off the screen.
+
+One smaller thing, worth knowing because it is silent: `getComputedStyle`
+returns `--card` as `#fff` even though `globals.css` writes `#ffffff`, so a
+theme reader that only accepts 6-digit hex drops it, Monaco substitutes its own
+near-white, and the listing shifts by one part in 255 when the editor mounts.
+`lib/monaco/theme.ts` accepts both lengths.
 
 #### 4b — Runtime: Pyodide ✅
 - [x] Decide execution model (see Q1) — **resolved: in-browser Pyodide in a
@@ -291,7 +345,7 @@ the product, not chrome around a listing. **Decision: Monaco** (see Q5).
       by design), an explicit "ran without error, and printed nothing", and a
       note naming the listings that `requires` pulled in first.
 
-#### 4d — Interactive experiment widget
+#### 4d — Interactive experiment widget ◀ current
 - [ ] `InteractiveWidget`: sliders/dropdowns → live plot (the "Explore" stage).
       Computes in JS — see Q1. Plots render as themed SVG from returned
       arrays, not matplotlib rasters.
@@ -302,19 +356,20 @@ the product, not chrome around a listing. **Decision: Monaco** (see Q5).
 ```
 lib/syntax/python.ts         ← Python tokenizer + KEYWORDS/BUILTINS (Phase 3)
 lib/pyodide/runtime.ts       ← PYODIDE_VERSION + index/worker URLs + protocol types
-lib/monaco/editor.ts       ◇ ← MONACO_VERSION + asset URL + memoized loadMonaco()
-lib/monaco/python.ts       ◇ ← Monarch grammar from lib/syntax's word lists
-lib/monaco/theme.ts        ◇ ← CSS vars → defineTheme, re-run on theme change
+lib/monaco/editor.ts         ← MONACO_VERSION + MONACO_ENTRY + memoized loadMonaco()
+lib/monaco/python.ts         ← Monarch grammar from lib/syntax's word lists
+lib/monaco/theme.ts          ← CSS vars → defineTheme, re-run on theme change
 public/pyodide.worker.js     ← module worker: one interpreter, one namespace
 public/pyodide/v<version>/   ← gitignored; synced from node_modules by prebuild
-public/monaco/v<version>/  ◇ ← gitignored; whitelisted subset, same treatment
+public/monaco/v<version>/    ← gitignored; reachable subset, same treatment
 scripts/sync-pyodide.mjs     ← copies assets, fails loudly on a version mismatch
-scripts/sync-monaco.mjs    ◇ ← same, plus a printed byte total
+scripts/sync-monaco.mjs      ← walks the AMD graph from MONACO_ENTRY; byte total
 components/coding/lab/
   PythonRuntime.tsx          ← context: sources, results, run/cancel, generations
   RunnableCode.tsx           ← Run/Stop/Edit/Revert + output panel
-  MonacoEditor.tsx         ◇ ← client-only editor; replaces CodeEditor.tsx
-  CodeSource.tsx             ← tokens → spans (read-only + pre-hydration render)
+  EditableSource.tsx         ← mount policy: <pre> until Monaco has painted
+  MonacoEditor.tsx           ← client-only editor; replaced CodeEditor.tsx
+  CodeSource.tsx             ← tokens → spans + SourceBox + the shared metrics
   CodeBlock.tsx              ← `actions` / `body` / `footer` slots
   CodeEditor.tsx           ✗ ← textarea overlay; deleted by 4a
 ```
@@ -479,10 +534,10 @@ Phase 0 (types + registry)              ✅ done
           └─▶ Phase 2 (lab shell + ref lab)  ✅ done
                  ├─▶ Phase 3 (read-only code presentation)  ✅ done
                  └─▶ Phase 4 (interactive listing)
-                        ├─ 4a editor — Monaco     ◀── current
+                        ├─ 4a editor — Monaco     ✅ done
                         ├─ 4b runtime — Pyodide   ✅ done
                         ├─ 4c output              ✅ done
-                        └─ 4d experiment widget   (independent of 4a/4b)
+                        └─ 4d experiment widget   ◀── current
                                └─▶ Phase 5 (datasets)
                                       └─▶ Phase 6 (scale content, §4 loop)
 ```
