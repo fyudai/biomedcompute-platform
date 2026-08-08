@@ -24,13 +24,14 @@
 | **Code editor** for runnable listings (Monaco) | ✅ Phase 4a — Monaco, self-hosted, over a server-rendered `<pre>` |
 | **Python runtime** (Pyodide, in a worker) | ✅ Phase 4b — Implementation listings run |
 | **Output** panel (stdout/stderr + traceback) | ✅ Phase 4c — per listing, under the editor |
-| Interactive experiment widget | ❌ Phase 4d — `InteractiveSpec` renders as a preview |
+| Interactive experiment widget | ✅ Phase 4d — live on both authored labs; a preview on the other 23 |
 | Biomedical dataset loading | ❌ Phase 5 — section 8 describes the data, does not load it |
 
-**Where we are:** Phases 0–3 are done, Phase 4 is done but for 4d, and Phase 6
-has started. A runnable listing is now a real editor — Monaco, served from
-`public/monaco/`, mounted over the server-rendered `<pre>` it replaces without a
-visible change. The pillar's six
+**Where we are:** Phases 0–4 are done and Phase 6 has started. Both authored
+labs now run the full Understand → Build → Explore arc end to end: a runnable
+listing is a real editor (Monaco, served from `public/monaco/`, over the
+server-rendered `<pre>` it replaces), it executes in Pyodide, and section 7's
+controls drive live figures. The pillar's six
 cards reach live domain pages, and two fully authored labs —
 `/coding-labs/information-theory/entropy` and
 `/coding-labs/machine-learning/principal-component-analysis` — render all 13
@@ -345,11 +346,11 @@ near-white, and the listing shifts by one part in 255 when the editor mounts.
       by design), an explicit "ran without error, and printed nothing", and a
       note naming the listings that `requires` pulled in first.
 
-#### 4d — Interactive experiment widget ◀ current
+#### 4d — Interactive experiment widget ✅
 - [x] **Q7 settled — §7.** TypeScript per lab on a shared numeric core; the
       Python in section 5 stays the reference implementation and section 7 is a
       second one, deliberately. Checked against closed-form expectations.
-- [ ] `lib/experiment/` — seeded PRNG, gaussian sampling, matrix helpers,
+- [x] `lib/experiment/` — seeded PRNG, gaussian sampling, matrix helpers,
       symmetric eigensolver. The shared numeric core, so a lab authors only
       `generate(params)` and `analyze(data, params)`.
 - [x] Two new figure kinds the authored specs need: **bar** (entropy's
@@ -360,11 +361,44 @@ near-white, and the listing shifts by one part in 255 when the editor mounts.
       optional categorical x on `Axes`, and a `scale` slot on `Figure` for a
       continuous ramp, since a legend of swatches cannot say what a value
       *between* two of them means.
-- [ ] `InteractiveWidget`: sliders/dropdowns → live plot (the "Explore" stage).
+- [x] `InteractiveWidget`: sliders/dropdowns → live plot (the "Explore" stage).
       Computes in JS — see Q1 and its Q7 amendment. Plots render as themed SVG
-      from returned arrays, not matplotlib rasters. Expensive controls run in a
-      Web Worker behind a commit button rather than on the drag path.
-- **Exit:** the ref lab's Experiment section runs and re-renders on param change.
+      from returned arrays, not matplotlib rasters. ~~Expensive controls run in
+      a Web Worker behind~~ **a commit button** rather than on the drag path —
+      see the deviation below.
+- [x] `features/coding-content/experiment.ts` — the `run(params, seed)`
+      contract and a registry of dynamic imports. The module is imported *by*
+      the widget rather than passed to it: a lab page is a Server Component and
+      functions do not cross that boundary, so a `run` on the content object
+      would be unserializable.
+- [x] Per-lab `experiment.ts` for **entropy** and **PCA**, both flipped to
+      `status: "live"`. `InteractiveControl` gained optional machine-readable
+      bounds, required by the checker only once a lab is live so that authoring
+      a planned spec stays prose.
+- **Exit:** ✅ both authored labs' Experiment sections run and re-render on
+      parameter change. Verified in Chrome: uniform over K = 64 reads exactly
+      6.000 bits against a 6.000-bit ceiling; switching estimation on produces a
+      −0.311-bit bias; unchecking *Center the data* moves PC1 from 41.3% to
+      97.8% of the variance and withholds the subspace readout; every slider,
+      dropdown, checkbox and redraw changes what is drawn; no console errors.
+
+**Deviation: a commit button, and no Web Worker.** This item specified a worker.
+The measurement in §7 argues against one for the labs that exist: PCA's worst
+case at its capped 120 features is ~85 ms — enough to drop frames on a drag,
+nowhere near enough to justify a worker, a serialization protocol, and a second
+build path for the experiment modules.
+
+Instead the widget **times its own `run()`**. Under 50 ms it recomputes as you
+drag; over it, that lab switches to commit mode and waits for *Update*. The
+threshold is therefore measured on the learner's machine rather than guessed on
+ours, and no author has to set a flag correctly. A `requestAnimationFrame` coalescer
+sits underneath, so a fast drag computes once per frame with the newest
+parameters rather than queueing one recompute per pixel. Verified: dragging the
+feature slider 24 → 120 engages commit mode, greys the stale figures, and the
+Update button applies and then disables itself.
+
+If a future lab lands genuinely far over the line, a worker becomes worth it —
+`InteractiveWidget`'s `compute` is where it goes.
 
 **Runtime layout** (planned files marked ◇):
 
@@ -394,7 +428,7 @@ Authoring a runnable listing is one field — `runnable: { requires, demo }` on 
 listing 3 first gets 1 and 2 executed for them instead of a `NameError`;
 `demo` is what a definitions-only listing prints when Run is pressed.
 
-### Phase 5 — Biomedical dataset integration
+### Phase 5 — Biomedical dataset integration ◀ current
 - [ ] Dataset loading + the "Biomedical Dataset" section for the ref lab
       (start with a small bundled EEG/genomics sample).
 - **Exit:** ref lab demonstrates the method on real biomedical data.
@@ -665,12 +699,12 @@ Phase 0 (types + registry)              ✅ done
    └─▶ Phase 1 (domain routes)          ✅ done
           └─▶ Phase 2 (lab shell + ref lab)  ✅ done
                  ├─▶ Phase 3 (read-only code presentation)  ✅ done
-                 └─▶ Phase 4 (interactive listing)
+                 └─▶ Phase 4 (interactive listing)  ✅ done
                         ├─ 4a editor — Monaco     ✅ done
                         ├─ 4b runtime — Pyodide   ✅ done
                         ├─ 4c output              ✅ done
-                        └─ 4d experiment widget   ◀── current
-                               └─▶ Phase 5 (datasets)
+                        └─ 4d experiment widget   ✅ done
+                               └─▶ Phase 5 (datasets)        ◀── current
                                       └─▶ Phase 6 (scale content, §4 loop)
 ```
 

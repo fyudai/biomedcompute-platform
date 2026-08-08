@@ -95,13 +95,46 @@ export interface LabIntuition {
     probes: { question: string; expectation: string }[];
 }
 
-/** 7. Interactive Experimentation */
+/* 7. Interactive Experimentation
+   ------------------------------
+   A control is authored twice over, and deliberately.
+
+   `range` and `description` are prose: they are what the section renders while
+   `status` is "planned", which is 23 of the 25 labs. A spec is written long
+   before its widget exists, and "0 – 2 (standard deviations)" says more to a
+   reader than a pair of numbers would.
+
+   The fields below it are the machine-readable half, and they are optional
+   here so that writing a spec stays cheap. `tests/content.test.ts` requires
+   them once — and only once — `status` flips to "live", which is the point at
+   which a control has to actually move. */
 export interface InteractiveControl {
     id: string;
     label: string;
     kind: "slider" | "dropdown" | "checkbox" | "generator";
+    /** Human-readable bounds, shown in the planned preview. */
     range?: string;
     description: string;
+
+    /** Slider bounds. Required for a live slider. */
+    min?: number;
+    max?: number;
+    step?: number;
+    /**
+     * A slider whose useful range spans orders of magnitude — entropy's sample
+     * size runs 10 to 10,000, and a linear slider would spend nine tenths of
+     * its travel above N = 1000 where nothing changes.
+     */
+    logarithmic?: boolean;
+
+    /** Dropdown choices. Required for a live dropdown. */
+    options?: { value: string; label: string }[];
+
+    /**
+     * Where the control starts. Required for every live control except a
+     * generator, which has no state of its own.
+     */
+    initial?: number | string | boolean;
 }
 
 export interface InteractiveSpec {

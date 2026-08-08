@@ -8,26 +8,36 @@
 
 ## Objective
 
-*(Provisional.)* Close Phase 4 by finishing 4d, so the Coding Lab's
-Understand → Build → **Explore** framework has all three stages working on at
-least the two authored labs. Then pick up whichever of Phase 5 (biomedical
-datasets) or Phase 6 (authoring) the state of the pillar argues for.
+*(Provisional. Rewritten 8 August — the original plan for this week was to
+finish Phase 4d, and week 2 closed the whole of Phase 4 instead, so everything
+this file used to list is already done.)*
 
-Revise this at the start of the week against where week 2 actually ended.
+**Phase 5 — biomedical dataset integration.** The reference lab's section 8
+describes its data without loading any, which makes it the last section in the
+13 that is inert on an otherwise complete lab. It is also the section that
+connects a method to the platform's actual subject, so it is worth more than its
+position in the list suggests.
+
+The constraint that shapes it: the Pyodide runtime ships `python_stdlib.zip` and
+no third-party wheels, and `public/pyodide.worker.js` never calls `loadPackage`.
+A dataset therefore has to be small, plain, and parseable without numpy or
+pandas — which is a real design constraint on *which* dataset, not just on how
+it loads.
+
+Revise at the start of the week.
 
 ---
 
 ## To-do
 
-*(Provisional, from `codingLabDevelopment.md` §3 and §8.)*
+*(Provisional, from `codingLabDevelopment.md` §3.)*
 
-- [ ] `InteractiveWidget` — controls → worker → `analyze` → themed SVG
-- [ ] Per-lab `experiment.ts` for entropy and PCA
-- [ ] Flip `experiment.status` to `"live"` on both labs; `ExperimentCard` stops
-      rendering the spec as a preview
-- [ ] Closed-form tests for both labs' `analyze` — entropy of a known
-      distribution against `log₂K`, PC1 against the known generating factor
-- [ ] Decide the next phase: Phase 5 (datasets) or Phase 6 (authoring)
+- [ ] Choose a bundled sample — small EEG or genomics, stdlib-parseable
+- [ ] Decide how it is served and cached: alongside `public/pyodide/`, or as
+      authored TypeScript data like every other content type
+- [ ] `DatasetCard` loads and previews it rather than describing it
+- [ ] The reference lab demonstrates its method on real biomedical data
+- [ ] Checker rules for a live dataset, mirroring the live-experiment ones
 
 ---
 

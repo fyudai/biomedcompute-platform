@@ -131,6 +131,17 @@ export interface BarFigure extends FigureBase {
     categories: string[];
     /** One entry per measure; `values` runs parallel to `categories`. */
     series: { label: string; values: number[] }[];
+    /**
+     * A curve over the same categories and the same axis — a running total, a
+     * ceiling, a fitted trend.
+     *
+     * A line and not a fourth bar, because it answers a different kind of
+     * question. A bar's height is a magnitude *at* a category; a cumulative
+     * share is a total *through* it, and drawing the two in the same form
+     * invites reading them as comparable quantities. It shares the y axis, so
+     * this is not a dual-axis chart — those are never correct.
+     */
+    line?: { label: string; values: number[] };
 }
 
 /**

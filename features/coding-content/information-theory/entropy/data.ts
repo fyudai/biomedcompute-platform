@@ -409,7 +409,7 @@ assert conditional_entropy(pairs) <= plugin_entropy([y for _, y in pairs]) + 1e-
 
     // ---------------------------------------------------------------- 7
     experiment: {
-        status: "planned",
+        status: "live",
         summary:
             "Shape a distribution by hand and watch its entropy respond, then switch to sampling from that same distribution to see the estimator's bias appear and slowly disappear as N grows.",
         controls: [
@@ -419,6 +419,13 @@ assert conditional_entropy(pairs) <= plugin_entropy([y for _, y in pairs]) + 1e-
                 kind: "dropdown",
                 range: "uniform · peaked · two-cluster · power-law",
                 description: "The source distribution to analyze.",
+                initial: "uniform",
+                options: [
+                    { value: "uniform", label: "Uniform" },
+                    { value: "peaked", label: "Peaked" },
+                    { value: "two-cluster", label: "Two-cluster" },
+                    { value: "power-law", label: "Power-law" },
+                ],
             },
             {
                 id: "outcomes",
@@ -426,6 +433,10 @@ assert conditional_entropy(pairs) <= plugin_entropy([y for _, y in pairs]) + 1e-
                 kind: "slider",
                 range: "2 – 64",
                 description: "Sets the ceiling log₂K that entropy is measured against.",
+                min: 2,
+                max: 64,
+                step: 1,
+                initial: 8,
             },
             {
                 id: "skew",
@@ -433,6 +444,10 @@ assert conditional_entropy(pairs) <= plugin_entropy([y for _, y in pairs]) + 1e-
                 kind: "slider",
                 range: "0 (uniform) – 1 (deterministic)",
                 description: "Concentrates mass on one outcome, sweeping H from log₂K down to 0.",
+                min: 0,
+                max: 1,
+                step: 0.01,
+                initial: 0,
             },
             {
                 id: "samples",
@@ -440,6 +455,10 @@ assert conditional_entropy(pairs) <= plugin_entropy([y for _, y in pairs]) + 1e-
                 kind: "slider",
                 range: "10 – 10,000 (log scale)",
                 description: "How many draws the plug-in estimator sees.",
+                min: 10,
+                max: 10000,
+                logarithmic: true,
+                initial: 200,
             },
             {
                 id: "estimate",
@@ -447,6 +466,7 @@ assert conditional_entropy(pairs) <= plugin_entropy([y for _, y in pairs]) + 1e-
                 kind: "checkbox",
                 description:
                     "Switch between the exact entropy of p and the estimate from N draws, with and without the Miller–Madow correction.",
+                initial: false,
             },
             {
                 id: "resample",

@@ -1,7 +1,7 @@
 # Week 2 — 8–14 August 2026
 
 **Status:** in progress (written 8 August)
-**Commits so far:** 1 (`ee386e4`), plus uncommitted work in the tree
+**Commits so far:** 2 (`ee386e4`, `9f7b1b8`), plus uncommitted work in the tree
 
 ---
 
@@ -11,6 +11,9 @@ Close Coding Lab Phase 4a — make a runnable listing a real editor rather than 
 listing with a caret bolted on — and then get far enough into 4d that the
 Explore stage stops being a description of a widget and starts being one.
 
+**Met, and then some: Phase 4 is closed.** Both authored labs now run the whole
+Understand → Build → Explore arc end to end.
+
 ---
 
 ## To-do
@@ -19,9 +22,13 @@ Explore stage stops being a description of a widget and starts being one.
 - [x] Settle Q7: what computes behind the experiment widget
 - [x] `lib/experiment/` — the shared numeric core, with closed-form tests
 - [x] Two new figure kinds: `bar` and `heatmap`
-- [ ] `InteractiveWidget` — controls → worker → `analyze` → figures
-- [ ] Per-lab `experiment.ts` for entropy and PCA; flip `status` to `"live"`
-- [ ] Commit the Q7 / `lib/experiment` / figure-kind work
+- [x] Commit the Q7 / `lib/experiment` / figure-kind work — `9f7b1b8`
+- [x] The experiment contract and registry
+- [x] `InteractiveWidget` — controls → `run()` → figures
+- [x] Per-lab `experiment.ts` for entropy and PCA; flip `status` to `"live"`
+- [x] Checker rules for live experiments; closed-form tests for both modules
+- [ ] Commit the 4d work
+- [ ] Phase 5 — biomedical dataset integration
 
 ---
 
@@ -30,13 +37,23 @@ Explore stage stops being a description of a widget and starts being one.
 | Commit | What |
 | --- | --- |
 | `ee386e4` | **Phase 4a — Monaco.** `lib/monaco/{editor,python,theme}.ts`, `scripts/sync-monaco.mjs`, `MonacoEditor.tsx`, `EditableSource.tsx`; `CodeEditor.tsx` deleted. 17 files, +1191 |
+| `9f7b1b8` | Q7's spec and resolution, `lib/experiment/`, the `bar` and `heatmap` figure kinds, and the weekly log files |
 
-Uncommitted in the working tree:
+Uncommitted in the working tree — **Phase 4d**:
 
-- **Q7 spec and resolution** — `codingLabDevelopment.md` §7, a new section
-- **`lib/experiment/`** — `random.ts`, `matrix.ts`, `eigen.ts` + `tests/experiment.test.ts` (25 tests)
-- **Figure kinds `bar` and `heatmap`** — plus `bandScale()`, an optional
-  categorical x on `Axes`, and a `scale` slot on `Figure`
+- **`features/coding-content/experiment.ts`** — the `run(params, seed)` contract
+  and a registry of dynamic imports
+- **`InteractiveWidget.tsx`** — controls, param state, seed, compute, figures,
+  readouts, and the commit-mode budget
+- **Per-lab `experiment.ts`** for entropy and PCA; both flipped to
+  `status: "live"`, with machine-readable control bounds authored into `data.ts`
+- **`tests/experiments.test.ts`** — 16 closed-form tests, plus four new checker
+  rules in `content.test.ts` for live experiments
+- **A `line` overlay on `BarFigure`**, and end-label deconfliction in
+  `PlotFigure` — both forced by figures this phase produced
+
+Ends the week's work so far at **107 tests**, `tsc` / `eslint` / `next build`
+clean, and Phase 4 complete.
 
 ---
 
@@ -55,8 +72,40 @@ genuinely different requirements.
 **Correctness is checked against closed forms, not against the Python.** A
 cross-check would need `python3` in CI or Pyodide in the test process, and would
 only prove the two agree — not that either is right. A diagonal matrix has known
-eigenvalues; data built from a known factor has a known leading direction, and
-the angle to it is a readout the widget already puts on screen.
+eigenvalues; a uniform distribution has entropy `log₂K` exactly; data built from
+known directions has a known signal subspace, and the angle to it is a readout
+the widget puts on screen. *Amended later the same day: the readout was
+originally the angle to a single generating factor, which turned out to be
+ill-posed — see Worth noting.*
+
+**The Explore compute gets a commit button, not a Web Worker** — a deviation
+from what 4d specified, decided on the measurement. ~85 ms at PCA's capped 120
+features is enough to drop frames on a drag and nowhere near enough to justify a
+worker, a serialization protocol, and a second build path for the experiment
+modules. The widget **times its own `run()`** instead: under 50 ms it recomputes
+as you drag, over it that lab waits for *Update*. The threshold is measured on
+the learner's machine rather than guessed on ours, and no author has to set a
+flag correctly. A `requestAnimationFrame` coalescer underneath means a fast drag
+computes once per frame with the newest parameters rather than once per pixel.
+
+**A control is authored twice: prose, and machine-readable.** `range` and
+`description` stay as they are — 23 of 25 labs are `planned` and render as a
+description, and "0 – 2 (standard deviations)" says more to a reader than a pair
+of numbers. `min`/`max`/`step`/`options`/`initial` are optional alongside them,
+and the checker demands them **only once `status` flips to `"live"`**. Writing a
+spec stays cheap; making one move is where the cost lands.
+
+**The experiment module is imported by the widget, never passed to it.** A lab
+page is a Server Component and functions do not cross that boundary, so a `run`
+on the content object would be unserializable. A registry of literal `import()`
+calls keyed by `<domain>/<lab>` is the way across, and it keeps every lab's
+compute out of every other lab's bundle.
+
+**A cumulative total is a line, not a bar.** `BarFigure` gained an optional
+`line` overlay — same y axis, so not a dual-axis chart, which is never correct.
+A bar's height is a magnitude *at* a category; a running total is a total
+*through* it, and drawing both as bars buried the scree plot's elbow, which is
+the one thing that figure exists to show.
 
 **PCA's `features` control capped at 2–120, down from 2–200.** At `n = 80`,
 `d = 100` already crosses into `d > n` — the regime the control exists to show —
@@ -118,21 +167,70 @@ the ≥ 8 target.
 and editor both paint `from` at `#8250df` and both measure `13px/21px`; listing
 height 1250 px before and after the handover.
 
+**Phase 4d, verified the same way.** Numbers the widgets actually put on screen:
+
+| Check | Result |
+| --- | --- |
+| Uniform over K = 64 | 6.000 bits against a 6.000-bit ceiling, 100.0% efficiency |
+| Estimating on, N = 200 | bias −0.311 bits (negative, as the theory requires) |
+| PCA default | PC1 41.3%, PC1+PC2 61.9%, 6.9° off the signal subspace |
+| *Center the data* unchecked | PC1 **41.3% → 97.8%**, subspace readout withheld |
+| Feature slider 24 → 120 | commit mode engages, figures grey out, Update applies then disables |
+| Console errors, both labs | none |
+
+**The readout stability that forced a redesign.** "Angle to the true generating
+factor", measured across eight seeds at identical parameters: **1.2° to 43.9°**.
+After reframing it as the angle off the signal *subspace*: **0.6° to 1.2°**, and
+identical to the unambiguous single-factor case.
+
+**Compute budget.** 50 ms is the drag threshold. Nothing in the entropy lab
+approaches it; PCA crosses it near the top of its feature range, which is the
+only place commit mode engages.
+
 ---
 
 ## Next
 
-`InteractiveWidget` — controls → worker → `analyze` → the new figure kinds, with
-cheap controls on the drag path and expensive ones behind a commit button. Then
-the per-lab `experiment.ts` for entropy and PCA, which is what flips each
-`experiment.status` to `"live"` and closes Phase 4.
+**Phase 5 — biomedical dataset integration.** Section 8 of the reference lab
+describes its data without loading any, and it is the section that connects the
+method to the platform's actual subject. Start with a small bundled EEG or
+genomics sample.
 
-Nothing is blocking. The uncommitted work should land as a commit before the
-widget starts on top of it.
+Nothing is blocking. The 4d work should land as a commit first.
 
 ---
 
 ## Worth noting
+
+**The centring control was inert, and the test caught it.** The PCA widget's
+generator produced zero-mean data, so switching *Center the data* off changed
+almost nothing — 58.1% against 57.5% — and the lab's headline demonstration did
+nothing at all. Section 5's own Python offsets every feature by 5.0; the widget's
+generator did not. The offset is not decoration in either place: with the cloud
+on the origin there is no mean for PC1 to swing to. Fixed, and now 41.3% → 97.8%.
+
+**A readout that was measuring an ill-posed quantity.** The spec asks for "the
+angle between the recovered PC1 and the true generating factor". Measured across
+seeds at identical parameters, that number ran 1° to 44°. It is not an
+eigensolver bug — it is the near-degenerate eigenvector problem: when two factors
+have comparable variance the *plane* they span is pinned down firmly and the
+split within it is not, so PC1 rotates freely inside it and is still a perfectly
+correct answer.
+
+Shipping that as a headline readout would have taught that PCA is unreliable,
+when the truth is subtler and more useful — PCA recovers the signal *subspace*
+reliably, and the individual axes inside it only when their variances separate.
+The readout now measures the angle off the subspace: well-posed at any factor
+count, identical to the spec's question when there is one factor, and still
+degrading with noise. The within-subspace instability is not hidden — it is what
+"Draw new sample" exposes in the loading heatmap, which is where the lab's own
+spec says to look for it.
+
+**Two figure defects that only a computed figure could produce.** A cumulative
+curve's first point always equals the first bar, so it landed exactly on that
+bar's value label every time; and three estimators converging on the same value
+stacked all three end labels on one pixel. Neither was reachable from the
+authored lecture figures — they need data that a control produces.
 
 **`addCommand` is page-global, not per-editor.** Standalone Monaco editors on
 one page share a keybinding service, so five listings each registering ⌘↵ leave
@@ -173,11 +271,25 @@ deleted, and `tsc` reports them as source errors. `rm -rf .next/dev` clears it.
 ## Comments
 
 The week's pattern was that the plan was right about *what* and wrong about
-*how*, twice — the Monaco whitelist could not be a list, and the widget's
-compute could not be the learner's Python. Both were caught by doing the thing
-rather than by re-reading the plan, and both are now written into the roadmap as
-amendments rather than as quiet edits.
+*how* — three times now. The Monaco whitelist could not be a list, the widget's
+compute could not be the learner's Python, and 4d's Web Worker was solving a
+problem the measurements say does not exist at this scale. Every one was caught
+by doing the thing rather than by re-reading the plan, and every one is in the
+roadmap as a stated amendment rather than a quiet edit.
 
-The Jacobi benchmark is the piece of this week most likely to be wanted again
-and hardest to re-derive, which is the argument for the Measurements section
-existing at all.
+**The sharper pattern, though, is that running it beat reading it every single
+time.** Six defects this week — the page-global keybinding, the vacuous
+orientation test, the heatmap seams, the clipped column labels, the inert
+centring control, the ill-posed readout — and not one was visible to `tsc`,
+`eslint`, or a careful re-read. Two were found only by deliberately breaking
+something (a mutation test; a constant-value heatmap drawn purely as a seam
+detector). The build being green means very little about whether the thing
+works.
+
+The Jacobi benchmark and the readout-stability numbers are the pieces most
+likely to be wanted again and hardest to re-derive, which is the whole argument
+for the Measurements section existing.
+
+Worth flagging for next week: Phase 4 took two sessions against a roadmap that
+had budgeted 4a alone for one. The estimates are holding better than the *how*
+is.

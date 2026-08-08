@@ -744,7 +744,7 @@ for k in range(1, d):
 
     // ---------------------------------------------------------------- 7
     experiment: {
-        status: "planned",
+        status: "live",
         summary:
             "Generate a cloud with a known number of latent factors, watch the scree plot separate signal from noise, and then break it — rescale a feature, skip the centering, add noise dimensions — and see which conclusions survive.",
         controls: [
@@ -755,6 +755,10 @@ for k in range(1, d):
                 range: "1 – 6",
                 description:
                     "The true dimensionality of the generated data. The scree plot should show an elbow here, and the exercise is to find it without being told.",
+                min: 1,
+                max: 6,
+                step: 1,
+                initial: 2,
             },
             {
                 id: "noise",
@@ -763,6 +767,10 @@ for k in range(1, d):
                 range: "0 – 2 (standard deviations)",
                 description:
                     "Raises the flat tail until the elbow disappears into it.",
+                min: 0,
+                max: 2,
+                step: 0.05,
+                initial: 0.4,
             },
             {
                 id: "features",
@@ -770,7 +778,11 @@ for k in range(1, d):
                 kind: "slider",
                 range: "2 – 120",
                 description:
-                    "Adds pure-noise dimensions at fixed n, sweeping past n into the d > n regime where most eigenvalues are exactly zero.",
+                    "Adds pure-noise dimensions at fixed n = 80, sweeping past n into the d > n regime where most eigenvalues are exactly zero.",
+                min: 2,
+                max: 120,
+                step: 1,
+                initial: 24,
             },
             {
                 id: "scaling",
@@ -779,6 +791,12 @@ for k in range(1, d):
                 range: "raw · standardized · one feature ×1000",
                 description:
                     "Switches between the covariance and correlation versions, and shows what a single mis-scaled feature does to PC1.",
+                initial: "raw",
+                options: [
+                    { value: "raw", label: "Raw (covariance)" },
+                    { value: "standardized", label: "Standardized (correlation)" },
+                    { value: "mis-scaled", label: "One feature ×1000" },
+                ],
             },
             {
                 id: "centering",
@@ -786,6 +804,7 @@ for k in range(1, d):
                 kind: "checkbox",
                 description:
                     "Off, PC1 swings to the mean direction — the failure from section 6, made visible in one click.",
+                initial: true,
             },
             {
                 id: "resample",
@@ -821,7 +840,7 @@ for k in range(1, d):
             "Explained variance per component, and cumulative",
             "Components needed to reach 90% of the variance",
             "Residual variance at the current k",
-            "Angle between the recovered PC1 and the true generating factor",
+            "How far PC1 lies outside the subspace the signal was generated in",
         ],
     },
 

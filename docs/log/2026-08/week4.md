@@ -10,21 +10,23 @@
 
 ## Objective
 
-*(Provisional.)* Depends entirely on where week 3 lands, so this is a fork
-rather than a plan:
+*(Provisional. Rewritten 8 August — the fork this file used to open with is
+resolved: Phase 4 closed in week 2, not week 3, so Phase 5 moved up a week and
+this one is no longer contingent on it.)*
 
-- **If Phase 4 closed in week 3** — Phase 5, biomedical dataset integration. The
-  reference lab's §8 currently *describes* its data without loading any, and
-  section 8 is the one that connects the method to the platform's actual
-  subject. Start with a small bundled EEG or genomics sample.
-- **If Phase 4 did not close** — finish it, and let Phase 5 wait. A half-live
-  Explore stage across two labs is worse than a clearly-planned one, because
-  `status: "planned"` is honest and a broken widget is not.
+**The first sustained authoring stretch.** Ten days, and — assuming week 3 lands
+Phase 5 — the first point at which *every* structural phase in both pillars is
+done and the only thing left is content. Phase 6 for the Coding Lab, Phase 4 for
+the Math Class, both against the repeatable loops in §4 and §10.
 
-Either way this week has ten days in it, which makes it the natural place for
-the first sustained **authoring** stretch — Phase 6 for the Coding Lab, Phase 4
-for the Math Class. Both are pure content against a settled structure, and both
-are the long tail that the last month of structural work existed to enable.
+The numbers that make this the priority: **2 of 25 labs** and **2 of 218
+lectures** are authored. Every piece of machinery built since 15 June exists to
+make this stretch cheap, and it has never actually been tested at volume — the
+two authored labs were each written alongside the machinery they needed, which
+is not the same thing as authoring against machinery that already exists.
+
+Worth treating the first lab or lecture of this week as a measurement: how long
+does one actually take, now that nothing has to be built for it?
 
 Revise at the start of the week.
 
@@ -32,13 +34,15 @@ Revise at the start of the week.
 
 ## To-do
 
-*(Provisional — pick one track, not all three.)*
+*(Provisional.)*
 
-- [ ] Decide the track: Phase 5, finish Phase 4, or authoring
-- [ ] If Phase 5: dataset loading + the "Biomedical Dataset" section for the
-      reference lab
-- [ ] If authoring: at least one lab or lecture end to end, against the §4 / §10
-      repeatable loops
+- [ ] Confirm Phase 5 landed in week 3; if not, finish it before authoring
+- [ ] Author at least one lab end to end against the §4 loop, and time it
+- [ ] Author at least one lecture end to end against the §10 loop
+- [ ] Prioritize units that back an authored lab, so the knowledge-graph edges
+      are live in both directions rather than pointing at planned pages
+- [ ] Note anything the authoring loop makes awkward — that is now the feedback
+      the structure has never had
 - [ ] Month-end: read back weeks 1–4 and note whether the log is earning its
       keep, or has turned into a second changelog
 

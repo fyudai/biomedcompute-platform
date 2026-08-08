@@ -1,10 +1,13 @@
 import ContentSection from "@/components/ui/ContentSection";
 import { MinorHeader } from "@/components/ui/primitives";
+import InteractiveWidget from "./InteractiveWidget";
 import type { InteractiveSpec } from "@/features/coding-content/types";
 
 interface Props {
     index: number;
     experiment?: InteractiveSpec;
+    /** `<domain>/<lab>` — how the widget finds its experiment module. */
+    labKey: string;
 }
 
 const KIND_LABEL: Record<string, string> = {
@@ -14,9 +17,13 @@ const KIND_LABEL: Record<string, string> = {
     generator: "Generator",
 };
 
-// Section 7 — until the execution runtime ships (Phase 4 of the roadmap), the
-// InteractiveSpec renders as a preview of the widget rather than the widget.
-export default function ExperimentCard({ index, experiment }: Props) {
+// Section 7 — the Explore stage.
+//
+// A spec is authored long before its widget: 23 of the 25 labs are `planned`
+// and render as a description of the controls and plots they will have. The two
+// that are `live` render the widget instead, which is the same spec with
+// machine-readable bounds on its controls and a module behind it.
+export default function ExperimentCard({ index, experiment, labKey }: Props) {
     const planned = experiment?.status === "planned";
 
     return (
@@ -28,15 +35,17 @@ export default function ExperimentCard({ index, experiment }: Props) {
             lead={experiment?.summary}
             authored={Boolean(experiment)}
         >
-            {experiment && (
+            {experiment && !planned && (
+                <InteractiveWidget labKey={labKey} spec={experiment} />
+            )}
+
+            {experiment && planned && (
                 <>
-                    {planned && (
-                        <p className="mt-6 rounded-xl border border-dashed border-hairline px-5 py-4 text-sm leading-relaxed text-muted">
-                            The controls and plots below are specified but not yet
-                            executable. This is what the widget will do once the
-                            in-page execution runtime lands.
-                        </p>
-                    )}
+                    <p className="mt-6 rounded-xl border border-dashed border-hairline px-5 py-4 text-sm leading-relaxed text-muted">
+                        The controls and plots below are specified but not yet
+                        executable. This is what the widget will do once this
+                        lab&rsquo;s experiment module is authored.
+                    </p>
 
                     {/* Controls */}
                     <div className="mt-8">

@@ -135,7 +135,11 @@ export default async function LabPage({
                     implementation={l.implementation}
                 />
                 <IntuitionCard index={ORDER.intuition} intuition={l.intuition} />
-                <ExperimentCard index={ORDER.experiment} experiment={l.experiment} />
+                <ExperimentCard
+                    index={ORDER.experiment}
+                    experiment={l.experiment}
+                    labKey={`${domain}/${lab}`}
+                />
                 <DatasetCard index={ORDER.dataset} dataset={l.dataset} />
                 <AssessmentCard index={ORDER.assessment} assessment={l.assessment} />
                 <ExercisesCard index={ORDER.exercises} exercises={l.exercises} />

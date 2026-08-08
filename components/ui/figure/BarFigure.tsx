@@ -62,7 +62,10 @@ function barPath(
 }
 
 export default function BarFigureView({ id, spec }: { id: string; spec: Spec }) {
-    const values = spec.series.flatMap((series) => series.values);
+    const values = [
+        ...spec.series.flatMap((series) => series.values),
+        ...(spec.line?.values ?? []),
+    ];
 
     // The baseline is always in view: a bar chart whose axis starts above zero
     // shows a ratio that is not there, which is the first entry in anyone's
@@ -85,9 +88,16 @@ export default function BarFigureView({ id, spec }: { id: string; spec: Spec }) 
         .map((label, index) => ({ at: band.center(index), label }))
         .filter((_, index) => index % stride === 0);
 
-    // A value on every bar is noise; a value on every bar of an eight-bar chart
-    // is the fastest way to read it. The width decides, not a count.
-    const showValues = barWidth >= 24;
+    /* A value on every bar is noise; a value on every bar of an eight-bar chart
+       is the fastest way to read it. The width decides, not a count.
+
+       Suppressed entirely when a curve is overlaid, for two reasons. The chart
+       already carries two readings per category, and a number on each of them
+       is exactly the "label every point" the guidance warns against — but the
+       concrete one is that a cumulative curve's first point is always equal to
+       the first bar, so it lands precisely on that bar's label every single
+       time. Both values stay available in the marks' tooltips. */
+    const showValues = barWidth >= 24 && !spec.line;
     const baseline = y(0);
 
     return (
@@ -95,7 +105,10 @@ export default function BarFigureView({ id, spec }: { id: string; spec: Spec }) 
             id={id}
             caption={spec.caption}
             description={spec.description}
-            legend={spec.series.map((series) => series.label)}
+            legend={[
+                ...spec.series.map((series) => series.label),
+                ...(spec.line ? [spec.line.label] : []),
+            ]}
         >
             <Axes y={y} xTicks={ticks} xLabel={spec.xLabel} yLabel={spec.yLabel} />
 
@@ -150,6 +163,40 @@ export default function BarFigureView({ id, spec }: { id: string; spec: Spec }) 
                     })}
                 </g>
             ))}
+
+            {/* The overlaid curve, drawn through the band centres so it lines
+                up with the categories rather than with the bars of any one
+                series. Above the bars, because it is read against them. */}
+            {spec.line && (
+                <g>
+                    <path
+                        d={spec.line.values
+                            .map(
+                                (value, index) =>
+                                    `${index === 0 ? "M" : "L"} ${band.center(index).toFixed(2)} ${y(value).toFixed(2)}`,
+                            )
+                            .join(" ")}
+                        fill="none"
+                        stroke={SERIES_COLOR[spec.series.length]}
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                    {spec.line.values.map((value, index) => (
+                        <circle
+                            key={index}
+                            cx={band.center(index)}
+                            cy={y(value)}
+                            r={3}
+                            fill={SERIES_COLOR[spec.series.length]}
+                            stroke="var(--card)"
+                            strokeWidth={1.5}
+                        >
+                            <title>{`${spec.categories[index] ?? index} — ${spec.line?.label}: ${value}`}</title>
+                        </circle>
+                    ))}
+                </g>
+            )}
 
             {/* The baseline itself, over the bars, so a negative bar reads as
                 hanging from it rather than as floating. */}

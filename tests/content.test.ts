@@ -25,6 +25,7 @@ import {
 } from "@/features/math-content/registry";
 import { nextLearningPaths } from "@/features/math-content/links";
 import { codingLabsData } from "@/features/coding-content/data";
+import { EXPERIMENTS } from "@/features/coding-content/experiment";
 import { defaultNextPaths } from "@/features/coding-content/links";
 import {
     codingLabsPillar,
@@ -601,6 +602,95 @@ function* formulasIn(value: unknown): Generator<string> {
     }
 }
 
+describe("live experiments", () => {
+    /* A spec is prose until `status` flips to "live", at which point its
+       controls have to actually move. These are the fields the widget reads and
+       cannot invent: without them a slider has no bounds, a dropdown has no
+       choices, and nothing has a starting value. The checker asks for them only
+       once they are needed, so authoring a planned spec stays cheap. */
+    const live = codingLabsData.flatMap((domain) =>
+        domain.labs
+            .filter((lab) => lab.experiment?.status === "live")
+            .map((lab) => ({ href: lab.href, experiment: lab.experiment! })),
+    );
+
+    it("gives every live control a starting value", () => {
+        for (const { href, experiment } of live) {
+            for (const control of experiment.controls) {
+                // A generator has no state of its own — it bumps the seed.
+                if (control.kind === "generator") continue;
+                assert.notEqual(
+                    control.initial,
+                    undefined,
+                    `${href}: control "${control.id}" is live with no initial value`,
+                );
+            }
+        }
+    });
+
+    it("gives every live slider numeric bounds it can move between", () => {
+        for (const { href, experiment } of live) {
+            for (const control of experiment.controls) {
+                if (control.kind !== "slider") continue;
+                const { min, max, initial } = control;
+
+                assert.ok(
+                    typeof min === "number" && typeof max === "number",
+                    `${href}: slider "${control.id}" has no min/max`,
+                );
+                assert.ok(
+                    min < max,
+                    `${href}: slider "${control.id}" has min ${min} ≥ max ${max}`,
+                );
+                assert.ok(
+                    typeof initial === "number" && initial >= min && initial <= max,
+                    `${href}: slider "${control.id}" starts at ${initial}, outside [${min}, ${max}]`,
+                );
+                // A log slider maps through log10, which is undefined at zero
+                // and imaginary below it.
+                if (control.logarithmic) {
+                    assert.ok(
+                        min > 0,
+                        `${href}: logarithmic slider "${control.id}" starts at ${min}`,
+                    );
+                }
+            }
+        }
+    });
+
+    it("gives every live dropdown choices, including the one it starts on", () => {
+        for (const { href, experiment } of live) {
+            for (const control of experiment.controls) {
+                if (control.kind !== "dropdown") continue;
+                const options = control.options ?? [];
+
+                assert.ok(
+                    options.length >= 2,
+                    `${href}: dropdown "${control.id}" has ${options.length} options`,
+                );
+                assert.ok(
+                    options.some((option) => option.value === control.initial),
+                    `${href}: dropdown "${control.id}" starts on "${control.initial}", which is not one of its options`,
+                );
+            }
+        }
+    });
+
+    it("has a module registered for every live experiment", () => {
+        // The widget looks its lab up by `<domain>/<lab>`; a live spec with no
+        // entry renders an error where the figures should be.
+        for (const domain of codingLabsData) {
+            for (const lab of domain.labs) {
+                if (lab.experiment?.status !== "live") continue;
+                assert.ok(
+                    EXPERIMENTS[`${domain.id}/${lab.id}`],
+                    `${lab.href}: live, but no entry in EXPERIMENTS`,
+                );
+            }
+        }
+    });
+});
+
 describe("notation", () => {
     // `components/ui/Formula.tsx` renders with `throwOnError`, so malformed
     // LaTeX fails the build rather than printing red error text mid-lecture.
@@ -661,7 +751,10 @@ function numbersOf(figure: FigureSpec): number[] {
             return points.flatMap((point) => [point.x, point.y]);
         }
         case "bar":
-            return figure.series.flatMap((s) => s.values);
+            return [
+                ...figure.series.flatMap((s) => s.values),
+                ...(figure.line?.values ?? []),
+            ];
         case "heatmap":
             return figure.values.flat();
         default: {
@@ -685,7 +778,8 @@ function seriesCount(figure: FigureSpec): number | null {
         case "scatter":
             return figure.groups.length;
         case "bar":
-            return figure.series.length;
+            // The overlaid curve takes a colour slot like any other series.
+            return figure.series.length + (figure.line ? 1 : 0);
         case "heatmap":
             return null;
     }
@@ -735,7 +829,11 @@ describe("figures", () => {
         // or a label with no bar, and it renders without complaint.
         for (const { lecture, figure } of figures()) {
             if (figure.kind === "bar") {
-                for (const series of figure.series) {
+                const bands = [
+                    ...figure.series,
+                    ...(figure.line ? [figure.line] : []),
+                ];
+                for (const series of bands) {
                     assert.equal(
                         series.values.length,
                         figure.categories.length,

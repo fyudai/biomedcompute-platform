@@ -3,6 +3,9 @@ import Figure, { labelSide, LABEL_HALO, PLOT, SERIES_COLOR } from "./Figure";
 import { extent, linearScale, niceDomain } from "@/lib/figure/scale";
 import type { PlotFigure as Spec } from "@/features/math-content/types";
 
+/** Minimum vertical separation between two end labels, in viewBox units. */
+const LABEL_GAP = 14;
+
 /**
  * Curves over a continuous domain — the largest figure family in the
  * curriculum by a factor of three.
@@ -22,6 +25,33 @@ export default function PlotFigureView({ id, spec }: { id: string; spec: Spec })
     // every call site.
     const y = linearScale(niceDomain(extent(ys)), [PLOT.height, 0]);
 
+    /* End labels, deconflicted.
+
+       Each series is named at its last point so identity does not rest on the
+       legend alone — which works until two series *end* in the same place. The
+       entropy lab's convergence curve is three estimators all converging on the
+       same value, so all three labels landed on the same pixel and only the
+       last one drawn was readable.
+
+       Resolved by pushing labels apart along y, in drawing order, which is
+       stable and keeps each label nearest its own curve. Not a layout solver:
+       it fixes the systematic case (curves that meet) and leaves genuinely
+       crowded figures to the author. */
+    const endLabels = spec.series
+        .map((series, index) => {
+            const last = series.points[series.points.length - 1];
+            return last
+                ? { index, label: series.label, x: x(last.x) - 4, y: y(last.y) - 8 }
+                : null;
+        })
+        .filter((entry) => entry !== null);
+
+    const placed = [...endLabels].sort((a, b) => a.y - b.y);
+    for (let i = 1; i < placed.length; i += 1) {
+        const gap = placed[i].y - placed[i - 1].y;
+        if (gap < LABEL_GAP) placed[i].y = placed[i - 1].y + LABEL_GAP;
+    }
+
     return (
         <Figure
             id={id}
@@ -38,7 +68,6 @@ export default function PlotFigureView({ id, spec }: { id: string; spec: Spec })
                             `${i === 0 ? "M" : "L"} ${x(point.x).toFixed(2)} ${y(point.y).toFixed(2)}`,
                     )
                     .join(" ");
-                const last = series.points[series.points.length - 1];
 
                 return (
                     <g key={series.label}>
@@ -51,21 +80,6 @@ export default function PlotFigureView({ id, spec }: { id: string; spec: Spec })
                             strokeLinejoin="round"
                             strokeDasharray={series.dashed ? "5 4" : undefined}
                         />
-
-                        {/* Direct label at the curve's end, so identity does
-                            not rest on the legend alone. */}
-                        {last && (
-                            <text
-                                x={x(last.x) - 4}
-                                y={y(last.y) - 8}
-                                textAnchor="end"
-                                fill="var(--muted)"
-                                fontSize={11}
-                                {...LABEL_HALO}
-                            >
-                                {series.label}
-                            </text>
-                        )}
 
                         {/* Authored points of interest, marked and named. */}
                         {series.points
@@ -99,6 +113,22 @@ export default function PlotFigureView({ id, spec }: { id: string; spec: Spec })
                     </g>
                 );
             })}
+
+            {/* The end labels, in their own layer so a later curve cannot draw
+                over an earlier curve's name. */}
+            {placed.map((entry) => (
+                <text
+                    key={entry.label}
+                    x={entry.x}
+                    y={entry.y}
+                    textAnchor="end"
+                    fill="var(--muted)"
+                    fontSize={11}
+                    {...LABEL_HALO}
+                >
+                    {entry.label}
+                </text>
+            ))}
         </Figure>
     );
 }
