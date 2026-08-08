@@ -35,6 +35,33 @@ export const SERIES_COLOR = [
 ] as const;
 
 /**
+ * The two poles of a diverging ramp, and the neutral between them.
+ *
+ * Slots 1 and 2 — blue and orange — reused rather than a new pair invented.
+ * They are already validated against each other, and the dataviz rule for a
+ * diverging scale is two hues that read as opposite with a *neutral* midpoint:
+ * warm against cool is exactly that, and it is the pair that survives
+ * colourblindness best. The midpoint is `--card`, so "zero" is the surface
+ * itself — a cell carrying nothing looks like nothing, in either mode, with no
+ * third hue invented to sit in the middle.
+ *
+ * Magnitude is mixed toward the midpoint in OKLab, which keeps the two arms
+ * perceptually even; a mix in sRGB would make one arm reach its pole faster
+ * than the other and imply an asymmetry the data does not have.
+ */
+export const DIVERGING = {
+    negative: "var(--figure-1)",
+    positive: "var(--figure-2)",
+    neutral: "var(--card)",
+} as const;
+
+/** A point on the ramp: `t` in [0, 1] from the neutral toward `pole`. */
+export function rampColor(pole: string, t: number): string {
+    const percent = Math.round(Math.min(1, Math.max(0, t)) * 100);
+    return `color-mix(in oklab, ${pole} ${percent}%, ${DIVERGING.neutral})`;
+}
+
+/**
  * Which side of a mark its label sits on.
  *
  * Labels default to the right, and turn inward in the last quarter of the
@@ -79,6 +106,7 @@ export default function Figure({
     caption,
     description,
     legend,
+    scale,
     children,
 }: {
     /** Base for the `<title>`/`<desc>` ids the svg points at. */
@@ -87,6 +115,12 @@ export default function Figure({
     description: string;
     /** One entry per series, in slot order. Rendered only when there are 2+. */
     legend?: string[];
+    /**
+     * A continuous colour ramp, for kinds that encode magnitude rather than
+     * identity. Takes the legend's place: a heatmap has no series to list, and
+     * a row of swatches cannot say what a value *between* two of them means.
+     */
+    scale?: ReactNode;
     /** The marks, already positioned inside the plot area. */
     children: ReactNode;
 }) {
@@ -108,6 +142,8 @@ export default function Figure({
                     </g>
                 </svg>
             </div>
+
+            {scale}
 
             {legend && legend.length > 1 && (
                 <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">

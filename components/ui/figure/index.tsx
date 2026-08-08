@@ -1,3 +1,5 @@
+import BarFigureView from "./BarFigure";
+import HeatmapFigureView from "./HeatmapFigure";
 import PlotFigureView from "./PlotFigure";
 import ScatterFigureView from "./ScatterFigure";
 import type { FigureSpec } from "@/features/math-content/types";
@@ -22,6 +24,10 @@ export default function FigureView({
             return <PlotFigureView id={id} spec={spec} />;
         case "scatter":
             return <ScatterFigureView id={id} spec={spec} />;
+        case "bar":
+            return <BarFigureView id={id} spec={spec} />;
+        case "heatmap":
+            return <HeatmapFigureView id={id} spec={spec} />;
         default: {
             const exhaustive: never = spec;
             return exhaustive;

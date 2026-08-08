@@ -14,20 +14,37 @@ import {
  * it ever takes a series colour, because a reader should be able to tell at a
  * glance which marks are the measurement and which are the ruler.
  */
+/** Where a continuous axis puts its ticks, and what they read. */
+function linearTicks(x: Scale) {
+    const values = niceTicks(x.domain);
+    const step = tickPrecision(values);
+    return values.map((value) => ({ at: x(value), label: formatTick(value, step) }));
+}
+
 export default function Axes({
     x,
     y,
     xLabel,
     yLabel,
+    xTicks,
 }: {
-    x: Scale;
+    /** Omitted for a categorical x, which has no distance to scale. */
+    x?: Scale;
     y: Scale;
     xLabel: string;
     yLabel: string;
+    /**
+     * Explicit x ticks, already positioned in plot pixels.
+     *
+     * A bar chart's axis is a list of names, not a number line, so it brings
+     * its own ticks rather than having them derived. It also brings only the
+     * ones that fit — thinning is the caller's job because only the caller
+     * knows how wide a band is.
+     */
+    xTicks?: { at: number; label: string }[];
 }) {
-    const xTicks = niceTicks(x.domain);
+    const xMarks = xTicks ?? (x ? linearTicks(x) : []);
     const yTicks = niceTicks(y.domain);
-    const xStep = tickPrecision(xTicks);
     const yStep = tickPrecision(yTicks);
 
     return (
@@ -64,16 +81,16 @@ export default function Axes({
             />
 
             {/* Tick labels. */}
-            {xTicks.map((tick) => (
+            {xMarks.map((tick) => (
                 <text
-                    key={`tx-${tick}`}
-                    x={x(tick)}
+                    key={`tx-${tick.at}-${tick.label}`}
+                    x={tick.at}
                     y={PLOT.height + 18}
                     textAnchor="middle"
                     fill="var(--faint)"
                     fontSize={11}
                 >
-                    {formatTick(tick, xStep)}
+                    {tick.label}
                 </text>
             ))}
             {yTicks.map((tick) => (

@@ -511,6 +511,23 @@ shared or fused to its only caller. Two can, and these two are the largest
 families in the survey (86 of 218 lectures between them) and the ones the two
 authored units need first.
 
+**Two more kinds landed later, and not from here.** `bar` and `heatmap` were
+added by the Coding Lab's Phase 4d — its Explore widget needs a probability
+mass function and a loading matrix — which makes the Coding Lab the first
+caller of a kind no lecture had asked for yet. Worth noting because the rule
+above says kinds arrive "when a lecture being authored demands it", and that is
+now one of two ways in. The survey rows they satisfy (distribution bars, 10
+lectures; matrix heatmap, 14) are available to lectures at no further cost:
+authoring one is a `FigureSpec`, exactly as `plot` and `scatter` are.
+
+The chrome held, which is the answer to the question two kinds were built to
+ask. Three things had to be *added* rather than bent: `bandScale()` in
+`lib/figure/scale.ts`, because a bar occupies an interval rather than sitting at
+a point; an optional explicit tick list on `Axes`, because a categorical axis
+has no distance to derive ticks from; and a `scale` slot on `Figure`, because a
+heatmap spends colour on magnitude and a legend of swatches cannot name a value
+between two of them. None of the three changed an existing caller.
+
 **Deviation from the `dataviz` guidance, stated deliberately.** That skill
 requires a hover/tooltip layer on any HTML/SVG chart. These are textbook
 figures inside prose, server-rendered with no client JavaScript, and the

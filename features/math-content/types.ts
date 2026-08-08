@@ -117,10 +117,51 @@ export interface ScatterFigure extends FigureBase {
     }[];
 }
 
-export type FigureSpec = PlotFigure | ScatterFigure;
+/**
+ * Discrete magnitudes over named categories — a probability mass function, a
+ * scree plot, a histogram whose bins are authored rather than computed.
+ *
+ * Categories are strings, not numbers, which is the whole difference from a
+ * plot: the axis has no distance on it, so nothing may be interpolated between
+ * two bars and the order is the author's rather than the data's.
+ */
+export interface BarFigure extends FigureBase {
+    kind: "bar";
+    /** One label per category, in display order. */
+    categories: string[];
+    /** One entry per measure; `values` runs parallel to `categories`. */
+    series: { label: string; values: number[] }[];
+}
+
+/**
+ * A grid of cells — component loadings, an adjacency matrix, a confusion
+ * matrix, a spectrogram.
+ *
+ * The third-largest deferred family in the §13 survey, and the one the Coding
+ * Lab's PCA widget asked for first.
+ */
+export interface HeatmapFigure extends FigureBase {
+    kind: "heatmap";
+    rows: string[];
+    columns: string[];
+    /** `values[row][column]`, parallel to `rows` and `columns`. */
+    values: number[][];
+    /**
+     * How the colour ramp is anchored.
+     *
+     * "diverging" (the default) centres it at zero and gives the two signs
+     * opposing hues — right for loadings, correlations, residuals, anything
+     * where the sign is a fact about the data rather than an artefact of where
+     * the scale starts. "sequential" runs one hue from zero to the maximum,
+     * for magnitudes that have no negative half.
+     */
+    scale?: "diverging" | "sequential";
+}
+
+export type FigureSpec = PlotFigure | ScatterFigure | BarFigure | HeatmapFigure;
 
 /** Every kind a renderer exists for — the checker asserts nothing else. */
-export const FIGURE_KINDS = ["plot", "scatter"] as const;
+export const FIGURE_KINDS = ["plot", "scatter", "bar", "heatmap"] as const;
 
 /**
  * §5 Visual Understanding.

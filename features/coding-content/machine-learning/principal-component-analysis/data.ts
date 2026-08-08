@@ -768,9 +768,9 @@ for k in range(1, d):
                 id: "features",
                 label: "Feature count d",
                 kind: "slider",
-                range: "2 – 200",
+                range: "2 – 120",
                 description:
-                    "Adds pure-noise dimensions at fixed n, sweeping toward the d > n regime where most eigenvalues are exactly zero.",
+                    "Adds pure-noise dimensions at fixed n, sweeping past n into the d > n regime where most eigenvalues are exactly zero.",
             },
             {
                 id: "scaling",

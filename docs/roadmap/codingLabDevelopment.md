@@ -346,9 +346,24 @@ near-white, and the listing shifts by one part in 255 when the editor mounts.
       note naming the listings that `requires` pulled in first.
 
 #### 4d — Interactive experiment widget ◀ current
+- [x] **Q7 settled — §7.** TypeScript per lab on a shared numeric core; the
+      Python in section 5 stays the reference implementation and section 7 is a
+      second one, deliberately. Checked against closed-form expectations.
+- [ ] `lib/experiment/` — seeded PRNG, gaussian sampling, matrix helpers,
+      symmetric eigensolver. The shared numeric core, so a lab authors only
+      `generate(params)` and `analyze(data, params)`.
+- [x] Two new figure kinds the authored specs need: **bar** (entropy's
+      distribution) and **heatmap** (PCA's loadings), in the shared
+      `FigureSpec` union rather than a widget-only path — both are already in
+      the Math Class's §13 survey (10 and 14 lectures), so the widget pulled
+      forward two kinds the other pillar had deferred. Also `bandScale()`, an
+      optional categorical x on `Axes`, and a `scale` slot on `Figure` for a
+      continuous ramp, since a legend of swatches cannot say what a value
+      *between* two of them means.
 - [ ] `InteractiveWidget`: sliders/dropdowns → live plot (the "Explore" stage).
-      Computes in JS — see Q1. Plots render as themed SVG from returned
-      arrays, not matplotlib rasters.
+      Computes in JS — see Q1 and its Q7 amendment. Plots render as themed SVG
+      from returned arrays, not matplotlib rasters. Expensive controls run in a
+      Web Worker behind a commit button rather than on the drag path.
 - **Exit:** the ref lab's Experiment section runs and re-renders on param change.
 
 **Runtime layout** (planned files marked ◇):
@@ -494,6 +509,13 @@ And the platform performance criteria (`product-spec.md`):
 
    No backend, no server sandbox, and `InteractiveSpec` stayed untouched —
    the decision cost zero authored content, as designed.
+
+   **Amended by Q7.** The runtime split above still holds, and for the reason
+   given. What does not hold is the implied "JS ⇒ 16 ms": that was measured
+   against entropy over 64 bins, and the PCA lab's `features: 2 – 200` slider
+   costs 488 ms per frame in JS on the same eigensolver. The frame budget is a
+   property of a lab's parameter range, not of the runtime — see §7, which is
+   where the widget's compute budget is actually settled.
 2. **Domain vs. flat routing** — ✅ **resolved: domain → lab, 3 levels.** Mirrors
    Math Class, gives each domain a landing page, and scales to many labs per
    domain. The 6 pre-existing flat `href`s were already domain-shaped, so they
@@ -523,10 +545,120 @@ And the platform performance criteria (`product-spec.md`):
    entropy lab's "Related Coding Labs" links resolve to the *domain* page rather
    than the planned lab. Fine at this scale; revisit if planned-lab stubs ever
    get their own routes.
+7. **What computes behind the experiment widget** — ✅ **resolved: TypeScript
+   per lab, on a shared numeric core, checked against closed-form expectations.**
+   Section 5's Python stays the reference implementation and section 7 is a
+   second one, deliberately. See §7 for the measurements that forced it.
 
 ---
 
-## 7. Critical path
+## 7. Q7 — what computes behind the experiment widget
+
+✅ **Resolved: TypeScript per lab, on a shared numeric core, checked against
+closed-form expectations. The PCA `features` control caps at ~120.**
+
+Phase 4d says the widget "computes in JS — see Q1". Q1 settled that against the
+entropy lab and did not survive contact with the PCA one. The question 4d
+actually has to answer is narrower and harder: **section 5 already implements
+the method in Python, so what does section 7 run?**
+
+Both authored labs make this concrete. `experiment.controls` in the PCA lab
+declares a `features` slider spanning **2 – 200**, and section 5's `pca` listing
+already contains `make_data(n=80, seed=11)` — a generator with a fixed 2-factor,
+6-feature structure that the slider generalizes. So this is not only a question
+about the generator: whichever way it goes, the widget and the listing overlap.
+
+### The measurements that decide it
+
+Cyclic Jacobi is the method's one hard numerical step, and the lab writes it by
+hand in both worlds. Timings below are the lab's own `jacobi_eigen` — ported
+verbatim to JS, and run as authored in CPython — on a covariance matrix of `d`
+features, plus generation and the covariance itself. Frame budget is 16.7 ms.
+
+| n | d | JS total | CPython total |
+| ---: | ---: | ---: | ---: |
+| 80 | 6 | 0.5 ms | 1.2 ms |
+| 200 | 20 | 2.5 ms | 37.9 ms |
+| 200 | 50 | 11.1 ms | 572 ms |
+| 200 | 100 | 49.1 ms | 4 513 ms |
+| 200 | 200 | 487.5 ms | ~40 s (extrapolated, O(d³)) |
+
+Pyodide is slower than CPython, not faster, so the right-hand column is a floor.
+
+Two conclusions follow, and they are not the ones Q1 implies:
+
+**Running the learner's own Python is not viable for this lab.** Not per-frame,
+and not debounced-on-release either: 4.5 seconds at `d = 100` and roughly forty
+at the top of the authored range. That is not a tuning problem — it is pure
+Python doing an O(d³) eigendecomposition, which is exactly the thing the lab
+teaches by writing it slowly and by hand.
+
+**"JS ⇒ 60 fps" also does not hold across the range.** JS is 1000× cheaper than
+Python at `d = 6` and still blows the frame budget by 29× at `d = 200`. The
+16 ms figure in Q1 was measured against entropy over 64 bins; it is a property
+of that lab, not of the runtime.
+
+### The options
+
+| Option | What it means | Verdict |
+| --- | --- | --- |
+| **A. TypeScript per lab** | Each lab authors `generate(params)` and `analyze(data, params)` beside its `data.ts` | **Recommended.** The only one that runs at all across the authored range |
+| B. Drive the learner's Python | Widget commits parameters, runs section 5's code in the Pyodide worker, renders the returned arrays | **Rejected on the numbers above.** Also needs a protocol extension — the worker returns stdout, not values |
+| C. Hybrid — JS while dragging, Python on release | Best of both | **Rejected.** Buys two implementations *and* the boot cost, and the Python half still can't finish |
+| D. Narrow the authored ranges until B works | `features: 2 – 200` → `2 – 24`, so Python stays under a second | **Rejected**, but see below — it gives up the `d > n` regime the spec exists to show |
+
+**Why A wins is worth stating precisely, because it is not "JS is faster".** It
+is that the widget and the listing are answering different questions. Section 5
+asks *how does PCA work* and answers it by building an eigensolver a learner can
+read. Section 7 asks *how does PCA behave* — where the scree elbow goes, what a
+mis-scaled feature does to PC1 — and that question needs a hundred
+parameterizations, not one readable one. An instrument and a derivation have
+genuinely different requirements, and the drift risk is the price of admitting
+that rather than a flaw to be engineered away.
+
+### What A commits us to
+
+- **`lib/experiment/`** — the shared numeric core, authored once and tested:
+  a seeded PRNG (so "Draw new sample" is reproducible and a widget state can be
+  quoted), gaussian sampling, matrix helpers, and a symmetric eigensolver. This
+  is the `lib/figure/` split from the Math Class's Phase 3 applied again: the
+  risky, reusable numerics live in one place, and a lab authors only what is
+  specific to it.
+- **Per lab, two functions and nothing else** — `generate(params)` and
+  `analyze(data, params) → { series, readouts }`. `series` feeds the existing
+  `PlotFigure` / `ScatterFigure`, which is what makes 4d cheap: the figure
+  layer already exists and is already themed. The two new figure kinds the specs
+  need are a **bar chart** (entropy's distribution) and a **heatmap** (PCA's
+  loadings), added the same way Phase 3 added kinds — one at a time, when a lab
+  demands it.
+- **A compute budget per control.** Cheap controls stay on the drag path;
+  anything past ~50 features moves behind a commit button, and the widget runs
+  in a Web Worker rather than on the main thread so a 500 ms recompute cannot
+  freeze the page. This is a genuine design element of 4d, not an optimization
+  to add later.
+- **Saying so in the UI.** The widget names its seed and parameters, so a
+  learner can reproduce a widget state in the Python listing by hand — which
+  turns the second implementation from a thing to hide into the exercise that
+  connects the two sections.
+
+### Two follow-on decisions, also settled
+
+1. **How the TS implementation is checked** — ✅ **closed-form expectations, not
+   a cross-check against the Python.** Running both on a fixed seed and
+   asserting agreement would catch real drift, but the test runner is Node with
+   a TS loader, so checking against Python means either a `python3` dependency
+   in CI or Pyodide in the test process. Neither is free, and neither tests what
+   the widget actually claims. The closed forms do, and both specs already name
+   them: entropy of a known distribution against `log₂K`, and the angle between
+   the recovered PC1 and the known generating factor — which the PCA spec lists
+   as a readout, so the test and the UI assert the same thing.
+2. **`features: 2 – 200`** — ✅ **capped at ~120.** At `n = 80`, `d = 100`
+   already crosses into `d > n`, which is the regime the control exists to show,
+   and costs 49 ms instead of 488 ms. The round number was not the pedagogy.
+
+---
+
+## 8. Critical path
 
 ```
 Phase 0 (types + registry)              ✅ done

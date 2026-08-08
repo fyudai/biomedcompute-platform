@@ -640,14 +640,55 @@ function figures(): { lecture: string; figure: FigureSpec }[] {
     return found;
 }
 
-/** The point lists a figure holds, whatever its kind. */
-function pointsOf(figure: FigureSpec): FigurePoint[] {
-    const series = figure.kind === "plot" ? figure.series : figure.groups;
-    const fromSegments =
-        figure.kind === "scatter"
-            ? (figure.segments ?? []).flatMap((s) => [s.from, s.to])
-            : [];
-    return [...series.flatMap((s) => s.points), ...fromSegments];
+/**
+ * Every number a figure will try to put on screen, whatever its kind.
+ *
+ * The exhaustive switch is deliberate: a new kind whose data this does not know
+ * how to reach is a type error here, so it cannot quietly skip the finiteness
+ * check below by being unrecognised.
+ */
+function numbersOf(figure: FigureSpec): number[] {
+    switch (figure.kind) {
+        case "plot":
+        case "scatter": {
+            const series = figure.kind === "plot" ? figure.series : figure.groups;
+            const points: FigurePoint[] = [
+                ...series.flatMap((s) => s.points),
+                ...(figure.kind === "scatter"
+                    ? (figure.segments ?? []).flatMap((s) => [s.from, s.to])
+                    : []),
+            ];
+            return points.flatMap((point) => [point.x, point.y]);
+        }
+        case "bar":
+            return figure.series.flatMap((s) => s.values);
+        case "heatmap":
+            return figure.values.flat();
+        default: {
+            const exhaustive: never = figure;
+            return exhaustive;
+        }
+    }
+}
+
+/**
+ * How many colour slots a figure consumes.
+ *
+ * `null` for kinds that do not encode identity with colour at all — a heatmap
+ * spends colour on magnitude and has a ramp instead of a palette, so the
+ * three-slot rule simply does not apply to it.
+ */
+function seriesCount(figure: FigureSpec): number | null {
+    switch (figure.kind) {
+        case "plot":
+            return figure.series.length;
+        case "scatter":
+            return figure.groups.length;
+        case "bar":
+            return figure.series.length;
+        case "heatmap":
+            return null;
+    }
 }
 
 describe("figures", () => {
@@ -666,10 +707,10 @@ describe("figures", () => {
         // path with "NaN" in its `d` attribute — an invisible curve rather
         // than an error.
         for (const { lecture, figure } of figures()) {
-            for (const point of pointsOf(figure)) {
+            for (const value of numbersOf(figure)) {
                 assert.ok(
-                    Number.isFinite(point.x) && Number.isFinite(point.y),
-                    `${lecture}: non-finite point (${point.x}, ${point.y}) in "${figure.caption}"`,
+                    Number.isFinite(value),
+                    `${lecture}: non-finite value ${value} in "${figure.caption}"`,
                 );
             }
         }
@@ -679,14 +720,44 @@ describe("figures", () => {
         // There are three `--figure-*` vars. A fourth series would index past
         // the end of SERIES_COLOR and render with no stroke at all.
         for (const { lecture, figure } of figures()) {
-            const count =
-                figure.kind === "plot"
-                    ? figure.series.length
-                    : figure.groups.length;
+            const count = seriesCount(figure);
+            if (count === null) continue;
             assert.ok(
                 count >= 1 && count <= 3,
                 `${lecture}: "${figure.caption}" has ${count} series; the palette has 3 slots — facet it or split the figure`,
             );
+        }
+    });
+
+    it("keeps categorical data parallel to its labels", () => {
+        // Bars and cells are addressed by index against a separate list of
+        // names, so a mismatch is not a type error — it is a bar with no label
+        // or a label with no bar, and it renders without complaint.
+        for (const { lecture, figure } of figures()) {
+            if (figure.kind === "bar") {
+                for (const series of figure.series) {
+                    assert.equal(
+                        series.values.length,
+                        figure.categories.length,
+                        `${lecture}: "${figure.caption}" series "${series.label}" has ${series.values.length} values for ${figure.categories.length} categories`,
+                    );
+                }
+            }
+
+            if (figure.kind === "heatmap") {
+                assert.equal(
+                    figure.values.length,
+                    figure.rows.length,
+                    `${lecture}: "${figure.caption}" has ${figure.values.length} value rows for ${figure.rows.length} row labels`,
+                );
+                figure.values.forEach((row, index) => {
+                    assert.equal(
+                        row.length,
+                        figure.columns.length,
+                        `${lecture}: "${figure.caption}" row ${index} has ${row.length} cells for ${figure.columns.length} column labels`,
+                    );
+                });
+            }
         }
     });
 
@@ -707,12 +778,28 @@ describe("figures", () => {
 
     it("has enough points to draw", () => {
         for (const { lecture, figure } of figures()) {
-            const series =
-                figure.kind === "plot" ? figure.series : figure.groups;
-            for (const entry of series) {
+            if (figure.kind === "plot" || figure.kind === "scatter") {
+                const series =
+                    figure.kind === "plot" ? figure.series : figure.groups;
+                for (const entry of series) {
+                    assert.ok(
+                        entry.points.length >= (figure.kind === "plot" ? 2 : 1),
+                        `${lecture}: series "${entry.label}" in "${figure.caption}" has ${entry.points.length} points`,
+                    );
+                }
+            }
+
+            if (figure.kind === "bar") {
                 assert.ok(
-                    entry.points.length >= (figure.kind === "plot" ? 2 : 1),
-                    `${lecture}: series "${entry.label}" in "${figure.caption}" has ${entry.points.length} points`,
+                    figure.categories.length >= 1 && figure.series.length >= 1,
+                    `${lecture}: "${figure.caption}" has no bars to draw`,
+                );
+            }
+
+            if (figure.kind === "heatmap") {
+                assert.ok(
+                    figure.rows.length >= 1 && figure.columns.length >= 1,
+                    `${lecture}: "${figure.caption}" has no cells to draw`,
                 );
             }
         }

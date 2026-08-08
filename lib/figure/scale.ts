@@ -41,6 +41,48 @@ export function linearScale(
     return scale;
 }
 
+/**
+ * Positions for a categorical axis: N bands across a range, evenly spaced.
+ *
+ * `linearScale` cannot do this. A bar or a heatmap cell occupies an *interval*
+ * rather than sitting at a point, so what a caller needs back is a left edge
+ * and a width, not a coordinate — and the width has to come out of the same
+ * arithmetic as the position or the last band overshoots the axis.
+ *
+ * `padding` is the fraction of each step left as space, which is what puts the
+ * surface gap between neighbouring bars. It is a fraction rather than a pixel
+ * count so that it survives the axis being 8 categories wide or 64.
+ */
+export interface Band {
+    /** The left edge of band `i`. */
+    (index: number): number;
+    /** The drawn width of one band, padding already removed. */
+    width: number;
+    /** The distance from one band's left edge to the next. */
+    step: number;
+    /** The centre of band `i`, for a tick or a label. */
+    center(index: number): number;
+}
+
+export function bandScale(
+    count: number,
+    [start, end]: readonly [number, number],
+    { padding = 0.2 }: { padding?: number } = {},
+): Band {
+    // A zero count would divide by zero; one band filling the range is the
+    // sensible reading of "no categories" and keeps the axis drawable.
+    const step = (end - start) / Math.max(1, count);
+    const width = step * (1 - padding);
+
+    const band = ((index: number) =>
+        start + index * step + (step - width) / 2) as Band;
+
+    band.width = width;
+    band.step = step;
+    band.center = (index) => band(index) + width / 2;
+    return band;
+}
+
 /** The smallest and largest of `values`, or a unit interval if there are none. */
 export function extent(values: number[]): [number, number] {
     if (values.length === 0) return [0, 1];
