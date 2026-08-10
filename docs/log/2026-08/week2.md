@@ -1,7 +1,8 @@
 # Week 2 — 8–14 August 2026
 
-**Status:** in progress (written 8 August)
-**Commits so far:** 2 (`ee386e4`, `9f7b1b8`), plus uncommitted work in the tree
+**Status:** in progress (written 8 August, extended 10 August)
+**Commits so far:** 3 (`ee386e4`, `9f7b1b8`, `22491cc`), plus uncommitted work in
+the tree
 
 ---
 
@@ -27,7 +28,11 @@ Understand → Build → Explore arc end to end.
 - [x] `InteractiveWidget` — controls → `run()` → figures
 - [x] Per-lab `experiment.ts` for entropy and PCA; flip `status` to `"live"`
 - [x] Checker rules for live experiments; closed-form tests for both modules
-- [ ] Commit the 4d work
+- [x] Commit the 4d work — `22491cc`
+- [x] Make `runnable.demo` a visible, editable pane (10 Aug)
+- [x] Draft Q9 — what "from scratch" asks of the learner
+- [ ] Run the Q9 experiment: blank a listing, fill it from §4's pseudocode alone
+- [ ] Pose Q8 — how a bundled dataset reaches its three consumers
 - [ ] Phase 5 — biomedical dataset integration
 
 ---
@@ -38,8 +43,20 @@ Understand → Build → Explore arc end to end.
 | --- | --- |
 | `ee386e4` | **Phase 4a — Monaco.** `lib/monaco/{editor,python,theme}.ts`, `scripts/sync-monaco.mjs`, `MonacoEditor.tsx`, `EditableSource.tsx`; `CodeEditor.tsx` deleted. 17 files, +1191 |
 | `9f7b1b8` | Q7's spec and resolution, `lib/experiment/`, the `bar` and `heatmap` figure kinds, and the weekly log files |
+| `22491cc` | **Phase 4d — the experiment widget.** `InteractiveWidget.tsx`, the experiment contract and registry, both per-lab `experiment.ts`, the `line` overlay and label deconfliction, 4 checker rules and 16 closed-form tests. 18 files, +1834 |
 
-Uncommitted in the working tree — **Phase 4d**:
+Uncommitted in the working tree — **the §5 demo pane** (10 Aug):
+
+- **`RunnableCode.tsx`** — `runnable.demo` renders as a second editable pane
+  under the listing, behind a "Try it" bar, instead of being concatenated at run
+  time and never shown
+- **`PythonRuntime.tsx`** — `demoKey()`, demos seeded into `authored`/`sources`
+  so they get dirty-state and Revert, and `run()` composing from the edited demo
+  rather than the authored string
+- **`codingLabDevelopment.md`** — Q8 and Q9 opened in §6; Q9 written out in full
+  as a new §9
+
+What was committed as Phase 4d earlier in the week:
 
 - **`features/coding-content/experiment.ts`** — the `run(params, seed)` contract
   and a registry of dynamic imports
@@ -58,6 +75,26 @@ clean, and Phase 4 complete.
 ---
 
 ## Decisions
+
+**`runnable.demo` is rendered, not hidden — and it is editable without pressing
+Edit.** The demo was appended to the source at run time and shown nowhere, so a
+learner read a table whose columns, sample sizes and `random.seed(7)` were
+defined in code they could not see, and could edit the implementation but not
+the call. Rejected: **merging the demo into the listing body** — `PythonRuntime`
+runs a dependency for its definitions only and appends the demo of the listing
+actually clicked, so merging would make running listing 3 replay listings 1 and
+2's output; and **putting it behind a disclosure**, which is the same defect with
+a chevron on it. Editable by default because reading is the right default for an
+implementation and the wrong one for the learner's own question — gating it would
+have kept half the problem.
+
+**Q9 opened, not answered.** §5 hands over a finished implementation, so
+"Implementation From Scratch" currently means reading one. Recommendation in
+roadmap §9 is a Read / Build toggle with authored gaps and closed-form
+assertions; rejected there are blank-by-default (dead-ends §6–§10, which all
+treat §5 as the reference), mechanically generated gaps, and a separate workbook
+route. **Deliberately left open** — its premise is that §4's pseudocode is a
+sufficient scaffold, and that is an experiment, not an argument.
 
 **Q7 — TypeScript per lab, on a shared numeric core.** The widget is a *second*
 implementation of ground the labs' Python already covers, deliberately.
@@ -140,6 +177,21 @@ opposite" criterion.
 
 ## Measurements
 
+**The demo pane, verified in the served HTML** (dev server, scripts stripped):
+
+| Lab | Listings | Demos | "Try it" panes rendered | `<pre>` blocks |
+| --- | ---: | ---: | ---: | ---: |
+| information-theory/entropy | 4 | 4 | 4 | 9 (4 + 4 + §4 pseudocode) |
+| machine-learning/pca | 5 | 5 | 5 | 11 (5 + 5 + §4 pseudocode) |
+
+Each demo appears exactly once, syntax-highlighted, server-rendered. Suite at
+**107 tests**, `tsc` and `eslint` clean.
+
+**Still unmeasured, and it is the one that matters:** this doubles the Monaco
+instances on a lab page — 8 on entropy, 10 on PCA, against 4 and 5 before. Not
+checked in a browser yet. If it costs anything, the fallback is a two-line
+change (render the demo as a `SourceBox` and mount Monaco on Edit).
+
 **Monaco payload.** 6 files, **3.3 MB**, out of a `min/vs` that is ~40 MB.
 
 **Cyclic Jacobi — the measurement that decided Q7.** The lab's own eigensolver,
@@ -191,16 +243,42 @@ only place commit mode engages.
 
 ## Next
 
-**Phase 5 — biomedical dataset integration.** Section 8 of the reference lab
-describes its data without loading any, and it is the section that connects the
-method to the platform's actual subject. Start with a small bundled EEG or
-genomics sample.
+**Two contract questions before Phase 6 authoring resumes**, for the same
+reason in both cases: 23 labs authored against a contract that then changes is
+23 rewrites.
 
-Nothing is blocking. The 4d work should land as a commit first.
+- **Q8 — how a bundled dataset reaches its three consumers.** Phase 5's real
+  question, not yet posed. §8 renders prose, §5's Python has the stdlib and no
+  route for a file, §7's widget computes in JS off a synthetic generator.
+  Delivery format, size cap, worker-protocol change and provenance fields all
+  fall out of it.
+- **Q9 — run the experiment before deciding.** Blank `entropy()`'s summation
+  loop and try to fill it from §4's pseudocode alone. If the pseudocode is not a
+  sufficient scaffold, the recommendation in roadmap §9 fails on its premise.
+
+**Phase 5 itself is gated on neither** and stays the current phase. Start with a
+small bundled EEG or genomics sample on the reference lab — entropy's binned
+spike train is stdlib-parseable; PCA's expression matrix is the right second
+target, not the first.
+
+Blocking nothing. The demo-pane work needs a browser pass and a commit.
 
 ---
 
 ## Worth noting
+
+**Grepping the served HTML for source text does not work, and fails as a false
+negative.** `CodeSource` wraps every token in its own `<span>`, so `random.seed`
+is split across three of them and `grep` reports zero occurrences of code that is
+plainly on the page. Two minutes were spent believing the demo pane had not
+rendered. Strip the tags before matching, or match a single token.
+
+**A hidden `demo` was hiding teaching, not just plumbing.** The entropy lab's
+fourth listing ends its demo with `# Try breaking one: drop the max(nats, 0.0)
+clamp in entropy() and rerun.` — an instruction addressed to the learner, in a
+pane the learner could not open. Four demos, and the two most interesting things
+in the section (that comment, and the experiment design in the estimator table)
+were both in them.
 
 **The centring control was inert, and the test caught it.** The PCA widget's
 generator produced zero-mean data, so switching *Center the data* off changed

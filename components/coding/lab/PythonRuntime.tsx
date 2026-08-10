@@ -57,6 +57,17 @@ interface RuntimeValue {
 
 const RuntimeContext = createContext<RuntimeValue | null>(null);
 
+/**
+ * The key a listing's demo occupies in `sources`.
+ *
+ * The demo is authored inside `runnable`, but it is rendered as a second
+ * editable surface with its own dirty state, so it needs an entry of its own.
+ * Namespacing it off the listing's id keeps everything in one map — `setSource`,
+ * `revertSource` and `edited` operate on a demo without knowing it is one — and
+ * `::` cannot collide with an authored listing id.
+ */
+export const demoKey = (id: string) => `${id}::demo`;
+
 export function usePythonRuntime() {
     const value = useContext(RuntimeContext);
     if (!value) {
@@ -72,10 +83,19 @@ export default function PythonRuntime({
     samples: CodeSample[];
     children: ReactNode;
 }) {
-    const authored = useMemo(
-        () => Object.fromEntries(samples.map((s) => [s.id, s.code])),
-        [samples],
-    );
+    // Both surfaces of every listing: the definitions, and the demo underneath
+    // them. Written as a loop rather than a `flatMap` so the entries stay
+    // tuples rather than widening to string[].
+    const authored = useMemo(() => {
+        const entries: [string, string][] = [];
+        for (const sample of samples) {
+            entries.push([sample.id, sample.code]);
+            if (sample.runnable?.demo) {
+                entries.push([demoKey(sample.id), sample.runnable.demo]);
+            }
+        }
+        return Object.fromEntries(entries);
+    }, [samples]);
     const byId = useMemo(
         () => new Map(samples.map((s) => [s.id, s])),
         [samples],
@@ -212,7 +232,10 @@ export default function PythonRuntime({
 
             for (const stepId of chain) {
                 const isTarget = stepId === id;
-                const demo = byId.get(stepId)?.runnable?.demo;
+                // From `sources`, not from the authored sample: the demo is a
+                // pane the learner can edit, and a run has to execute what is
+                // on screen.
+                const demo = sources[demoKey(stepId)];
                 // A dependency contributes definitions only. The demo belongs
                 // to the listing the learner actually clicked.
                 const code =

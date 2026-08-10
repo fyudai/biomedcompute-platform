@@ -583,6 +583,17 @@ And the platform performance criteria (`product-spec.md`):
    per lab, on a shared numeric core, checked against closed-form expectations.**
    Section 5's Python stays the reference implementation and section 7 is a
    second one, deliberately. See §7 for the measurements that forced it.
+8. **How a bundled dataset reaches its three consumers** — ❓ **open.** Phase 5's
+   question, not yet posed in full: §8 renders prose, §5's Python runs in Pyodide
+   with the standard library and no route for a file, and §7's widget computes in
+   JS off a synthetic generator. "Load a dataset" means something different to
+   each, and the delivery format, the size cap, the worker-protocol change, and
+   the provenance/licence fields all fall out of which of them is being served.
+9. **What "from scratch" asks of the learner** — ❓ **open, recommendation in
+   §9.** Section 5 ships a finished implementation, so "Implementation From
+   Scratch" currently means reading one. Whether the learner should be asked to
+   write any of it — and if so, how the attempt is checked without a server — is
+   a `CodeSample` contract question, which puts it before Phase 6.
 
 ---
 
@@ -716,3 +727,132 @@ Phase 5 is gated on neither.
 
 Phase 6 is pure authoring against the §4 loop, and every new lab only has to
 flip its `status` to `"available"` to become routable.
+
+---
+
+## 9. Q9 — what "from scratch" asks of the learner
+
+❓ **Open. Recommended: a Read / Build toggle per listing, gaps authored by hand
+against §4's pseudocode, checked by closed-form assertions in the existing
+Pyodide worker. Read stays the default. Not yet decided — see the experiment
+that should settle it, below.**
+
+Section 5 is called *Implementation From Scratch* and `codingLab.md` gives its
+purpose as "build the computational method using only fundamental programming
+constructs." What it renders is a finished implementation. **"Build Before
+Libraries" is satisfied — there is no numpy anywhere — but "build" is doing no
+work in that sentence for the learner.** The scratch is ours.
+
+### The evidence
+
+**The platform is already shaped for the learner to walk this, and stops one
+step short.** §3 gives the mathematics, §4 gives pseudocode and a complexity
+budget, §5 gives code. The learner traverses math → pseudocode. The platform
+traverses pseudocode → code on their behalf — and that arrow is the one the
+Coding Lab pillar exists to be about.
+
+**`complete-the-code` is already a declared exercise kind with nowhere to
+complete anything.** `ExerciseKind` has had the member since Phase 0 and
+`ExercisesCard` renders it as a badge on a paragraph. The entropy lab's `e1`
+asks the learner to write a `surprisal(p)` helper and confirm it agrees with
+`entropy()` to 1e−12; there is no editor on that section, no runtime, and no
+check. The intent has been in the type system for two months without a surface.
+
+**What today's demo fix did and did not solve.** Rendering `runnable.demo` as a
+visible, editable second pane (`RunnableCode.tsx`) means the learner can now ask
+their own question of the implementation instead of watching a table produced by
+code they could not see. That is the *Explore* half of §5, and it was missing.
+It does not touch the *Build* half: the implementation above the demo is still
+handed over complete.
+
+### What constrains the answer
+
+**§5 is a reference as well as a lesson.** §6's probes, §7's widget, §8's task
+and all six of §10's exercises assume the finished functions exist and are
+correct. Whatever this becomes, a learner who abandons a gap must still be able
+to finish the lab.
+
+**CI cannot execute the check.** Q7's follow-on decision established that the
+test runner is Node with a TS loader and that putting `python3` or Pyodide in it
+buys neither correctness nor confidence. So an assertion snippet authored for a
+gapped listing is *unexecuted by CI* — exactly like every Python listing in the
+corpus already is. The checker can enforce structure and pairing, and nothing
+more. This is a real limit and is not a reason to reject the approach; it is a
+reason not to claim the approach is tested.
+
+**Authoring cost multiplies by 25.** Two labs are authored and 23 are planned.
+Any field added to `CodeSample` that a lab *must* fill is a tax on every future
+lab, which is what makes the optional-with-conditional-checker pattern from the
+4d control decision the right precedent rather than a convenience.
+
+### The options
+
+| Option | What it means | Verdict |
+| --- | --- | --- |
+| **A. Read / Build toggle per listing** | The listing keeps its finished form; an authored gapped variant and an assertion snippet sit beside it, and the learner chooses | **Recommended.** The only one that adds the missing step without removing the reference |
+| B. Ship §5 gapped by default, solution behind a reveal | The strongest reading of "from scratch" | **Rejected.** Dead-ends every downstream section for a learner who stalls, and makes the lab unusable as the reference §7 and §10 treat it as |
+| C. Leave §5 alone; give §10's `complete-the-code` a real surface instead | Smaller change, honours the existing kind | **Rejected as the whole answer, kept as a consequence.** The gap the platform exists to close is between §4 and §5, not in the exercises appendix — but A's machinery gives §10 its surface for free, so this is what A buys, not an alternative to it |
+| D. Generate gaps mechanically (strip a line, blank a token) | No authoring cost | **Rejected.** Produces guess-the-missing-token rather than a derivation, and there is no stable target for an assertion to check |
+| E. A separate per-lab "workbook" route | Keeps §5 pristine | **Rejected.** A second namespace, a second runtime instance, and a duplicate of the content contract to keep in sync |
+
+**Why A rather than B is the whole decision here**, and it is not timidity. A
+finished implementation and a blank one are answering different learners in the
+same position: one who wants to see how the pseudocode becomes code, and one who
+wants to try. The platform has no way to know which is reading, and guessing
+wrong is expensive in one direction only — a learner who wanted to try and was
+shown the answer has lost an exercise; a learner who wanted to read and was
+shown a blank has lost the lab.
+
+### What A commits us to
+
+- **`CodeSample` gains one optional field**, both halves authored together:
+
+  ```ts
+  build?: {
+      /** The listing with its gaps, syntactically valid Python. */
+      gapped: string;
+      /** Assertions against closed forms. Appended like `demo`. */
+      verify: string;
+  }
+  ```
+
+  `tests/content.test.ts` requires them as a pair, requires `gapped` to differ
+  from `code`, and requires it to carry at least one gap marker — the same shape
+  as the rule that demands `min`/`max`/`initial` only once a control goes live.
+
+- **Gaps are authored, one per pseudocode line, and marked with `...`.** Python's
+  Ellipsis keeps the gapped listing parseable, so a learner who runs it before
+  filling anything gets a wrong *answer* rather than a `SyntaxError` — which is
+  the failure the assertions are there to report. The one-per-pseudocode-line
+  rule is what makes §4 load-bearing instead of decorative.
+
+- **Checking is by closed form, reusing Q7's decision on the other side of the
+  wall.** A fair coin is exactly 1 bit; uniform over K is exactly log₂K; a
+  certain outcome is exactly 0. The assertions run through the Pyodide worker
+  that already exists, in the namespace the listing already shares. No grader,
+  no server, no new runtime, and no bundle cost — the editor and the interpreter
+  are both already on the page.
+
+- **A third mode is not needed.** Read *is* the solution view. The toggle is
+  Read / Build, and Build has a Check button.
+
+- **`sources` gains a third key per listing**, alongside the listing and the
+  demo added today. `demoKey()` in `PythonRuntime.tsx` is the pattern.
+
+**Stated plainly so it is not discovered later: the check is gameable.** A
+learner who writes `return 1.0` passes the fair-coin assertion. That is
+acceptable — the assertions are feedback, not proctoring — but the UI must not
+be worded as though it were marking. "Checks passed" and not "Correct."
+
+### The experiment that should settle this
+
+**Blank `entropy()`'s summation loop by hand, and try to fill it from §4's
+pseudocode alone.** A's entire premise is that the pseudocode is a sufficient
+scaffold; if it is not, the gaps become guesswork and the answer changes — most
+likely toward C, with §4 growing before §5 does. Doing this to two or three
+listings across both authored labs also gives the number that is otherwise a
+guess: **minutes of authoring per gapped listing**, which is what determines
+whether this is affordable across 23 planned labs.
+
+Worth doing before the decision rather than after it. Week 2's record is six
+defects found by running the thing and none by re-reading the plan.
