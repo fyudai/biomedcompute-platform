@@ -1,8 +1,9 @@
 # Week 2 — 8–14 August 2026
 
 **Status:** in progress (written 8 August, extended 10 August)
-**Commits so far:** 3 (`ee386e4`, `9f7b1b8`, `22491cc`), plus uncommitted work in
-the tree
+**Commits so far:** 4 (`ee386e4`, `9f7b1b8`, `22491cc`, `bab27a6`), plus the
+Q9 experiment's findings uncommitted in the tree
+**Days worked:** 8 August (Phases 4a–4d), 10 August (§5's demo pane, Q9)
 
 ---
 
@@ -31,7 +32,7 @@ Understand → Build → Explore arc end to end.
 - [x] Commit the 4d work — `22491cc`
 - [x] Make `runnable.demo` a visible, editable pane (10 Aug)
 - [x] Draft Q9 — what "from scratch" asks of the learner
-- [ ] Run the Q9 experiment: blank a listing, fill it from §4's pseudocode alone
+- [x] Run the Q9 experiment: blank a listing, fill it from §4's pseudocode alone
 - [ ] Pose Q8 — how a bundled dataset reaches its three consumers
 - [ ] Phase 5 — biomedical dataset integration
 
@@ -44,19 +45,16 @@ Understand → Build → Explore arc end to end.
 | `ee386e4` | **Phase 4a — Monaco.** `lib/monaco/{editor,python,theme}.ts`, `scripts/sync-monaco.mjs`, `MonacoEditor.tsx`, `EditableSource.tsx`; `CodeEditor.tsx` deleted. 17 files, +1191 |
 | `9f7b1b8` | Q7's spec and resolution, `lib/experiment/`, the `bar` and `heatmap` figure kinds, and the weekly log files |
 | `22491cc` | **Phase 4d — the experiment widget.** `InteractiveWidget.tsx`, the experiment contract and registry, both per-lab `experiment.ts`, the `line` overlay and label deconfliction, 4 checker rules and 16 closed-form tests. 18 files, +1834 |
+| `bab27a6` | **§5's demo pane, and Q9 opened.** `RunnableCode.tsx` renders `runnable.demo` as a second editable pane behind a "Try it" bar; `PythonRuntime.tsx` gains `demoKey()` and runs the edited demo rather than the authored string; Q8 and Q9 opened in roadmap §6, Q9 written out as §9. 4 files, +328/−30 |
 
-Uncommitted in the working tree — **the §5 demo pane** (10 Aug):
+Uncommitted in the working tree — **Q9's experiment** (10 Aug):
 
-- **`RunnableCode.tsx`** — `runnable.demo` renders as a second editable pane
-  under the listing, behind a "Try it" bar, instead of being concatenated at run
-  time and never shown
-- **`PythonRuntime.tsx`** — `demoKey()`, demos seeded into `authored`/`sources`
-  so they get dirty-state and Revert, and `run()` composing from the edited demo
-  rather than the authored string
-- **`codingLabDevelopment.md`** — Q8 and Q9 opened in §6; Q9 written out in full
-  as a new §9
+- **`codingLabDevelopment.md` §9** — seven findings from running two authored
+  gaps, as stated amendments; the two rules they overturn marked in place rather
+  than rewritten
+- **this file** — the results table, the coverage count, and the day's entry
 
-What was committed as Phase 4d earlier in the week:
+Detail on what `22491cc` carried, written the day it landed:
 
 - **`features/coding-content/experiment.ts`** — the `run(params, seed)` contract
   and a registry of dynamic imports
@@ -69,8 +67,11 @@ What was committed as Phase 4d earlier in the week:
 - **A `line` overlay on `BarFigure`**, and end-label deconfliction in
   `PlotFigure` — both forced by figures this phase produced
 
-Ends the week's work so far at **107 tests**, `tsc` / `eslint` / `next build`
-clean, and Phase 4 complete.
+Ends the week's work so far at **107 tests**, `tsc` / `eslint` clean, Phase 4
+complete, and §5 running the whole Understand → Build → Explore arc with its
+demo visible. No test count moved on the 10th: the demo pane changed how
+authored content is rendered, not what is authored, and Q9's work was an
+experiment and a document rather than a feature.
 
 ---
 
@@ -87,6 +88,18 @@ actually clicked, so merging would make running listing 3 replay listings 1 and
 a chevron on it. Editable by default because reading is the right default for an
 implementation and the wrong one for the learner's own question — gating it would
 have kept half the problem.
+
+**Q9's experiment was run the same day, and it amended Q9.** Option A survives —
+a Read / Build toggle with authored gaps and closed-form assertions — but its
+anchoring rule does not. §4's pseudocode names **3 of the 21 functions** §5
+defines, and five of nine listings have no pseudocode at all, so gaps cannot
+hang on pseudocode lines. What rescued A is that the scaffold is wider than §4:
+gap A (`miller_madow_entropy`) has no pseudocode and is fillable anyway, because
+its docstring states the formula. **The rule is now "a gap is authorable where
+the prose already on the page determines the answer"**, which is a per-listing
+property — and `build?` was already optional per `CodeSample`, so the design
+absorbed it. Rejected on the evidence: hanging gaps on §4, and growing §4 to
+cover §5 (it is a design section, and `A ← JᵀAJ` is the right altitude for one).
 
 **Q9 opened, not answered.** §5 hands over a finished implementation, so
 "Implementation From Scratch" currently means reading one. Recommendation in
@@ -192,6 +205,18 @@ instances on a lab page — 8 on entropy, 10 on PCA, against 4 and 5 before. Not
 checked in a browser yet. If it costs anything, the fallback is a two-line
 change (render the demo as a `SourceBox` and mount Monaco on Edit).
 
+**Q9's two gaps, run in CPython 3.9.** Gap A is `miller_madow_entropy`'s body;
+gap B is the rotation application inside `jacobi_eigen`.
+
+| Fill | Gap A — Miller–Madow | Gap B — Jacobi rotation |
+| --- | --- | --- |
+| unfilled (`...`) | caught: returned `None` | **passed 2 of 3 assertions** — see below |
+| written from the page's prose | **3.00070 bits** vs correct **3.00225** — caught | aliased update; eigenvalues sum to **5.839** vs trace **9.0** — caught |
+| correct | passes | passes, eigenvalues 4.732 / 3.000 / 1.268 |
+
+**§4's coverage of §5, counted.** 21 functions authored across both labs; §4's
+pseudocode names **3**. Five of nine listings have no pseudocode at all.
+
 **Monaco payload.** 6 files, **3.3 MB**, out of a `min/vs` that is ~40 MB.
 
 **Cyclic Jacobi — the measurement that decided Q7.** The lab's own eigensolver,
@@ -252,20 +277,37 @@ reason in both cases: 23 labs authored against a contract that then changes is
   route for a file, §7's widget computes in JS off a synthetic generator.
   Delivery format, size cap, worker-protocol change and provenance fields all
   fall out of it.
-- **Q9 — run the experiment before deciding.** Blank `entropy()`'s summation
-  loop and try to fill it from §4's pseudocode alone. If the pseudocode is not a
-  sufficient scaffold, the recommendation in roadmap §9 fails on its premise.
+- **Q9 — the experiment is done and A survived it.** What remains before it can
+  be decided is the authoring cost across 23 labs, which two gaps written by one
+  hand cannot estimate. The cheap way to get it: author `build` for the entropy
+  lab's four listings during Phase 5 and count what it actually took.
 
 **Phase 5 itself is gated on neither** and stays the current phase. Start with a
 small bundled EEG or genomics sample on the reference lab — entropy's binned
 spike train is stdlib-parseable; PCA's expression matrix is the right second
 target, not the first.
 
-Blocking nothing. The demo-pane work needs a browser pass and a commit.
+**One debt carried out of the 10th:** the demo pane was verified in the served
+HTML — 4 and 5 panes, each rendered once, server-side — but never in a browser.
+It doubles the Monaco instances on a lab page (4 → 8 on entropy, 5 → 10 on PCA),
+and nothing has looked at what that costs. Every other Phase 4 surface got a
+Chrome pass before it was called done; this one has not. If it costs anything,
+the fallback is two lines — render the demo as a `SourceBox` and mount Monaco on
+Edit.
 
 ---
 
 ## Worth noting
+
+**An unfilled gap passed two of its three assertions, and that is the finding of
+the day.** With `jacobi_eigen`'s rotation blanked, the function returns the
+diagonal of `A` and the identity matrix — which satisfies the trace invariant
+*and* the unit-length check, because a matrix that was never rotated is
+trivially consistent with itself. Only `A v = λv` caught it. This is week 2's
+vacuous orientation test again, in a new place and found the same way: by
+running the broken version deliberately. **Generalised into the authoring loop —
+fill the gap with `...` and confirm every assertion fails.** The checker cannot
+detect this; nothing but running it can.
 
 **Grepping the served HTML for source text does not work, and fails as a false
 negative.** `CodeSource` wraps every token in its own `<span>`, so `random.seed`
@@ -371,3 +413,48 @@ for the Measurements section existing.
 Worth flagging for next week: Phase 4 took two sessions against a roadmap that
 had budgeted 4a alone for one. The estimates are holding better than the *how*
 is.
+
+### 10 August
+
+**The day started somewhere the roadmap does not go.** The plan was Phase 5, and
+what actually opened the session was a question about whether §5 is any good —
+that its `main` is invisible and that handing over finished code sits badly with
+a pillar whose whole claim is closing the gap between mathematics and code. Both
+were right, and neither is anywhere in `codingLabDevelopment.md`, because a
+roadmap tracks what is built and not whether it teaches. **Phases 0–4 built the
+machinery of a lab; nothing so far has asked whether a learner in front of it
+learns anything.** That is a gap in the document, not just in §5.
+
+**The two complaints turned out to be different kinds of thing**, and separating
+them was most of the value. The hidden demo was a defect — small, contained,
+fixable in an afternoon, and shipped the same day. "The code is already
+complete" is a design question with a real trade-off on both sides, and it went
+into the roadmap as Q9 rather than into the editor. Treating the second like the
+first would have meant blanking §5 by lunchtime and discovering by Thursday that
+§6 through §10 all quietly depend on those functions being present and correct.
+
+**Q9 was drafted and then half-demolished by its own experiment, inside a day.**
+That is the best outcome available and it is worth being explicit about why it
+worked: the section was written with its premise stated out loud — *§4's
+pseudocode is a sufficient scaffold* — which made it something that could be
+tested rather than argued about. The count took ten minutes and killed the rule.
+A premise left implicit would have survived into the implementation and been
+found by an author, six labs in, wondering why none of their listings had a
+pseudocode line to hang a gap on.
+
+**Running it beat reading it again, and this time against my own analysis.** I
+had reasoned my way to "the closed-form check catches the interesting errors"
+and written it into §9. Running it produced something I had not predicted and
+would not have: an *unfilled* gap passing two of its three assertions, because a
+matrix that was never rotated is trivially consistent with itself. The week's
+score is now seven, and the two most valuable findings in it — this and the
+vacuous orientation test — both came from deliberately running the broken
+version. That is now twice in one week that "write the test, then break the
+code" paid for itself, which is enough to stop calling it a habit and put it in
+the §4 authoring loop.
+
+**The demo pane is the one thing today that was not verified the way the rest of
+Phase 4 was.** Counting panes in the served HTML is a real check and it is not a
+browser. It is logged under *Next* as a debt rather than quietly counted as
+done, because the pattern this week has been that the things nobody looked at in
+Chrome are exactly where the defects were.

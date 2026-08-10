@@ -732,10 +732,16 @@ flip its `status` to `"available"` to become routable.
 
 ## 9. Q9 — what "from scratch" asks of the learner
 
-❓ **Open. Recommended: a Read / Build toggle per listing, gaps authored by hand
-against §4's pseudocode, checked by closed-form assertions in the existing
-Pyodide worker. Read stays the default. Not yet decided — see the experiment
-that should settle it, below.**
+❓ **Open, and now evidenced. Recommended: a Read / Build toggle per listing,
+gaps authored by hand where the page's own prose determines the answer, checked
+by closed-form assertions in the existing Pyodide worker. Read stays the
+default.**
+
+The experiment this section called for was run on 10 August and **option A
+survived it; two of the rules proposed for A did not.** Read this section
+together with *The experiment was run* at the end — the amendments there
+override the "one gap per pseudocode line" rule and two of the checker rules
+below. Still open because the authoring cost across 23 labs is unmeasured.
 
 Section 5 is called *Implementation From Scratch* and `codingLab.md` gives its
 purpose as "build the computational method using only fundamental programming
@@ -820,7 +826,10 @@ shown a blank has lost the lab.
   from `code`, and requires it to carry at least one gap marker — the same shape
   as the rule that demands `min`/`max`/`initial` only once a control goes live.
 
-- **Gaps are authored, one per pseudocode line, and marked with `...`.** Python's
+- **Gaps are authored, one per pseudocode line, and marked with `...`.**
+  *(Amended 10 August — the one-per-pseudocode-line rule is withdrawn; §4 names
+  3 of the 21 authored functions. The marker survives. See amendments 1–3.)*
+  Python's
   Ellipsis keeps the gapped listing parseable, so a learner who runs it before
   filling anything gets a wrong *answer* rather than a `SyntaxError` — which is
   the failure the assertions are there to report. The one-per-pseudocode-line
@@ -843,6 +852,8 @@ shown a blank has lost the lab.
 learner who writes `return 1.0` passes the fair-coin assertion. That is
 acceptable — the assertions are feedback, not proctoring — but the UI must not
 be worded as though it were marking. "Checks passed" and not "Correct."
+*(Amended 10 August — overstated; a target recomputed from the learner's own
+earlier functions is materially harder to game. See amendment 7.)*
 
 ### The experiment that should settle this
 
@@ -856,3 +867,81 @@ whether this is affordable across 23 planned labs.
 
 Worth doing before the decision rather than after it. Week 2's record is six
 defects found by running the thing and none by re-reading the plan.
+
+### ✅ The experiment was run — 10 August
+
+Two gaps were authored by hand and executed against real assertions in CPython
+3.9: **gap A**, the body of `miller_madow_entropy`; **gap B**, the rotation
+application inside `jacobi_eigen`. **Option A survives. The
+"one gap per pseudocode line" rule does not, and two of the checker rules
+proposed above are wrong.** Amendments below.
+
+**1. §4 does not cover enough of §5 to anchor gaps to it.** Counted across both
+authored labs:
+
+| | Functions defined in §5 | Named by §4's pseudocode |
+| --- | ---: | ---: |
+| information-theory/entropy | 7 | 1 (`entropy`) |
+| machine-learning/pca | 14 | 2 (`pca`, `jacobi_eigen`) |
+| **Total** | **21** | **3** |
+
+Five of the nine authored listings — `estimators`, `joint-conditional`,
+`matrix`, `svd`, `checks` — have no pseudocode at all. A rule that hangs each
+gap on a pseudocode line can reach one seventh of the corpus.
+
+**2. Where §4 does reach, its altitude is not uniform.** `ENTROPY`'s pseudocode
+is a transcription: six steps, six statements, gap-fillable. `JACOBI-EIGEN`
+compresses the hardest thing in either lab — an in-place similarity transform
+that must read both entries before writing either — into `A ← JᵀAJ`. Filling
+gap B from that line produces the aliased version (`A[k][p]` written, then read
+back while computing `A[k][q]`), which is caught: eigenvalues sum to **5.839**
+against a trace of **9.0**. But nothing on the page tells the learner why, so
+the check leaves them stopped rather than moving. **Gap-ability is limited by
+the scaffold, not by the checkability**, and the two are easy to confuse.
+
+**3. The real scaffold is wider than §4, which is what rescues A.** Gap A has no
+pseudocode whatsoever, and is fillable anyway — because
+`miller_madow_entropy`'s own docstring states the formula, and §5's
+`numericalNotes` name `fsum`. So the authorability rule is not "where §4 has a
+line" but:
+
+> A gap is authorable where the prose already on the page — the §3 definition,
+> the §4 line, the docstring, the numerical note — determines the answer. That
+> is a per-listing property, which is why `build?` is optional per `CodeSample`
+> rather than required per lab.
+
+**4. `...` as the gap marker works exactly as hoped.** The gapped listing
+parses, and an unfilled gap fails on a written assertion rather than a
+`SyntaxError`.
+
+**5. The check earns its place — the plausible wrong answer is the common one.**
+Transcribing Miller–Madow's docstring literally gives
+`plugin + (k-1)/(2n)` and omits the nats→bits conversion the docstring's word
+"nats" implies. Result: **3.00070 bits against a correct 3.00225**. Both look
+like "about 3 bits". Without the assertion the learner ships it.
+
+**6. ⚠ Amendment — a do-nothing implementation passes a weak check.** With gap B
+unfilled, `jacobi_eigen` returns the diagonal of `A` and the identity matrix.
+That satisfies the trace invariant **and** the unit-length check — two of the
+three assertions written for it — because a matrix that was never rotated is
+trivially consistent with itself. Only `A v = λv` catches it. **The assertions
+must check the method's defining property, not invariants that an untouched
+input happens to satisfy.** This is the same failure as week 2's vacuous
+eigenvector-orientation test, and it will recur; the checker cannot detect it,
+so it belongs in the §4 authoring loop as a written step: *fill the gap with
+`...` and confirm every assertion fails.*
+
+**7. ⚠ Amendment — the gaming warning above was overstated.** `return 1.0` beats
+a hardcoded expectation. It does not beat an expectation **recomputed from the
+learner's own earlier functions** — gap A's check derives its target from the
+learner's `plugin_entropy` and `tally`, so passing it requires the correction to
+be right relative to code they already wrote. Prefer a recomputed target to a
+literal constant wherever an earlier listing supplies one. The UI wording rule
+stands regardless.
+
+**What this does not settle.** No authoring-time figure is quoted, because two
+gaps written by the same hand that wrote the analysis is not a sample. What the
+two did show is where the cost sits: writing the gap is minutes, and deciding
+whether the surrounding prose actually determines the answer is the slow part —
+which is a judgement, so it will not amortise across 23 labs the way a mechanical
+step would.
