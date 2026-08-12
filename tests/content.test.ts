@@ -33,7 +33,6 @@ import {
     researchApplicationsPillar,
 } from "@/features/pillars/data";
 import {
-    CTAButtons,
     footerSections,
     frameworks,
     liveLabs,
@@ -573,7 +572,6 @@ const CONTENT_SOURCES: Record<string, unknown> = {
     "journal club pillar": journalClubPillar,
     "primary nav": navLinks,
     footer: footerSections,
-    "landing CTAs": CTAButtons,
     "landing frameworks": frameworks,
     "landing live labs": liveLabs,
     "about paths": aboutPaths,

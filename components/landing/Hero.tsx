@@ -1,67 +1,101 @@
-import Container from "@/components/ui/Container";
-import StatusBadge from "@/components/ui/StatusBadge";
-import { CTAButtons } from "@/features/landing/data";
-
 import Link from "next/link";
 
+import Container from "@/components/ui/Container";
+import FigureStack from "@/components/landing/FigureStack";
+import FigureView from "@/components/ui/figure";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { heroFigures } from "@/features/landing/figure";
+import { CTA_ROUTES } from "@/features/navigation/route";
+
+/**
+ * The fold.
+ *
+ * Two things changed here, and they are the same change. It used to open with
+ * a headline, a paragraph, and a four-card grid naming the four pillars — and
+ * those four pillars were then named again by the framework sections and a
+ * third time by the approach cards, three passes over one list before a
+ * visitor saw anything the platform actually does. The cards are gone; the
+ * pillars are named once, further down, where their curriculum is.
+ *
+ * What takes the space is a real figure. It is server-rendered SVG through the
+ * same `FigureView` the lectures use, so the fold still costs no JavaScript,
+ * and it is the exact function the runnable listing below computes — the two
+ * halves of "Understand → Build" put next to each other rather than described.
+ */
 export default function Hero() {
     return (
-        <section className="flex items-center pt-28 pb-8 lg:min-h-[80vh] lg:pt-30">
+        <section className="pt-28 pb-8 lg:pt-32">
             <Container>
-                {/* Main text */}
-                <div className="text-center">
-                    <h1 className="font-display text-4xl font-medium tracking-tight text-balance sm:text-5xl md:text-7xl/25">
-                        Building Computational Intuition{" "}
-                        <span className="text-muted md:block">
-                            in Biomedical Research
-                        </span>
-                    </h1>
-                    <p className="mx-auto mt-6 max-w-4xl text-base leading-relaxed sm:text-lg">
-                        BioMedCompute Lab is a living computational platform that combines mathematical learning, algorithm implementation, real-world biomedical research applications, and frontier scientific discovery in one unified ecosystem.
-                    </p>
-                </div>
+                {/* `min-w-0` on both columns, and it is load-bearing rather
+                    than defensive. A grid item's automatic minimum size is its
+                    *content's* minimum, and `Figure` gives its svg
+                    `min-w-[420px]` so a plot never collapses into an unreadable
+                    sliver. Without this the figure column refuses to go below
+                    420px, the single-column mobile track inherits that floor,
+                    and the whole page — headline and buttons included — scrolls
+                    sideways at 390px. The figure's own `overflow-x-auto` is
+                    what handles the narrow case, and it only gets the chance
+                    once the column is allowed to be narrower than its child. */}
+                <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+                    <div className="min-w-0">
+                        <h1 className="font-display text-4xl font-medium tracking-tight text-balance sm:text-5xl lg:text-6xl/[1.1]">
+                            Building Computational Intuition{" "}
+                            <span className="text-muted">
+                                in Biomedical Research
+                            </span>
+                        </h1>
+                        <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
+                            Derive the mathematics, implement the method from
+                            scratch, and run it in the browser — no installs, no
+                            notebooks, and no library hiding the part that
+                            matters.
+                        </p>
 
-                {/* CTA buttons — the four pillars as a guided path */}
-                <div className="grid grid-cols-1 gap-5 py-12 sm:grid-cols-2 lg:grid-cols-4">
-                    {CTAButtons.map((cta, i) => (
-                        <Link
-                            key={cta.id}
-                            href={cta.href}
-                            className="group relative flex h-full min-h-[220px] flex-col overflow-hidden rounded-2xl border border-hairline bg-card p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                        >
-                            {/* Accent bar that fills in on hover */}
-                            <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-brand transition-transform duration-300 group-hover:scale-x-100" />
-
-                            {/* Numbered eyebrow */}
-                            <div className="flex items-center gap-2.5">
-                                <span className="font-display text-sm font-semibold tabular-nums text-brand">
-                                    {String(i + 1).padStart(2, "0")}
-                                </span>
-                                <span className="h-px flex-1 bg-hairline transition-colors duration-300 group-hover:bg-brand/40" />
-                                <span className="text-xs font-medium uppercase tracking-[0.14em] text-faint">
-                                    {cta.kicker}
-                                </span>
-                            </div>
-
-                            <h3 className="mt-5 font-display text-lg font-semibold leading-snug text-ink transition-colors duration-300 group-hover:text-brand">
-                                {cta.title}
-                            </h3>
-                            <p className="mt-3 text-sm leading-relaxed text-muted">
-                                {cta.description}
-                            </p>
-
-                            <div className="mt-auto flex items-center gap-1.5 pt-6 text-sm font-medium text-brand">
-                                Explore
-                                <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
+                        <div className="mt-8 flex flex-wrap items-center gap-3">
+                            <Link
+                                href={CTA_ROUTES.codingLabs}
+                                className="group inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-brand-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                            >
+                                Open a coding lab
+                                <span
+                                    aria-hidden
+                                    className="transition-transform duration-300 group-hover:translate-x-1"
+                                >
                                     →
                                 </span>
-                            </div>
-                        </Link>
-                    ))}
-                </div>
+                            </Link>
+                            <Link
+                                href={CTA_ROUTES.mathClass}
+                                className="inline-flex items-center gap-2 rounded-full border border-hairline px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                            >
+                                Start with the mathematics
+                            </Link>
+                        </div>
 
-                <div className="mt-8 flex justify-center">
-                    <StatusBadge />
+                        <div className="mt-8">
+                            <StatusBadge />
+                        </div>
+                    </div>
+
+                    {/* Each figure carries its own caption, so none of them is
+                        introduced twice. The figures are rendered here, on the
+                        server, and handed to the stack as children — the client
+                        component switches between them and draws none of them. */}
+                    <div className="min-w-0 lg:pl-4">
+                        <FigureStack
+                            items={heroFigures.map((figure) => ({
+                                id: figure.id,
+                                label: figure.label,
+                                source: figure.source,
+                                figure: (
+                                    <FigureView
+                                        id={`hero-${figure.id}`}
+                                        spec={figure.spec}
+                                    />
+                                ),
+                            }))}
+                        />
+                    </div>
                 </div>
             </Container>
         </section>

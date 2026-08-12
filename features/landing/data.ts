@@ -1,5 +1,6 @@
 import { CTA_LABELS, CTA_ROUTES } from "@/features/navigation/route";
 import { mathClassData } from "@/features/math-content/data";
+import { allLectures, availableLectures } from "@/features/math-content/registry";
 import { codingLabsData } from "@/features/coding-content/data";
 import { availableLabs } from "@/features/coding-content/registry";
 import { authoredSections, LAB_SECTIONS } from "@/features/coding-content/sections";
@@ -74,59 +75,6 @@ export const footerSections: FooterSection[] = [
     },
 ]
 
-// CTA Buttons — the four pillars, presented as a guided path (Learn → Discuss).
-export const CTAButtons = [
-    {
-        id: "cta-math",
-        kicker: "Learn",
-        title: "Math Foundation Class",
-        description: "Learn the mathematical knowledge for modern scientific computing.",
-        href: CTA_ROUTES.mathClass
-    },
-    {
-        id: "cta-code",
-        kicker: "Implement",
-        title: "Computational Methods & Implementation Lab",
-        description: "Transform mathematical theory into practical computational tools.",
-        href: CTA_ROUTES.codingLabs
-    },
-    {
-        id: "cta-research",
-        kicker: "Apply",
-        title: "Research Applications & Case Studies",
-        description: "Connect computational knowledge to real-world biomedical research.",
-        href: CTA_ROUTES.researchApplications
-    },
-    {
-        id: "cta-journal",
-        kicker: "Discuss",
-        title: "Frontier Research Journal Club",
-        description: "A collaborative community for cutting-edge scientific developments.",
-        href: CTA_ROUTES.journalClub
-    }
-]
-
-// Learning Philosophy data
-export const philosophy = [
-    {
-        title: "LEARN",
-        description:
-            "Build mathematical intuition and theoretical understanding.",
-    },
-
-    {
-        title: "IMPLEMENT",
-        description:
-            "Develop computational methods from first principles through coding.",
-    },
-
-    {
-        title: "DISCOVER",
-        description:
-            "Apply computational methods to modern biomedical research and emerging scientific problems.",
-    },
-];
-
 /* ---------------------------------------------------------------------------
    Core framework data.
 
@@ -160,6 +108,16 @@ export interface Framework {
     href: string;
     reverse: boolean;
     items: FrameworkItem[];
+    /**
+     * Whether the pillar has anything behind it yet.
+     *
+     * This is what decides how much of the landing page a pillar gets, and it
+     * is the same distinction `status` already draws on an item, a lab and a
+     * topic card — raised one level, to the pillar itself. A built pillar earns
+     * a full section with its curriculum listed; a planned one is named once,
+     * with the others, and nothing more. See `ComingNext`.
+     */
+    status: "built" | "planned";
 }
 
 const mathItems: FrameworkItem[] = mathClassData.map((category) => ({
@@ -197,6 +155,7 @@ export const frameworks: Framework[] = [
         href: CTA_ROUTES.mathClass,
         reverse: false,
         items: mathItems,
+        status: "built",
     },
 
     {
@@ -207,6 +166,7 @@ export const frameworks: Framework[] = [
         href: CTA_ROUTES.codingLabs,
         reverse: true,
         items: codingItems,
+        status: "built",
     },
 
     {
@@ -217,6 +177,7 @@ export const frameworks: Framework[] = [
         href: CTA_ROUTES.researchApplications,
         reverse: false,
         items: topicItems(researchApplicationTopics),
+        status: "planned",
     },
 
     {
@@ -227,8 +188,27 @@ export const frameworks: Framework[] = [
         href: CTA_ROUTES.journalClub,
         reverse: true,
         items: topicItems(journalClubTopics),
+        status: "planned",
     },
 ];
+
+/* The landing page renders these two lists, never `frameworks` itself.
+
+   Before this split all four pillars got the same full-width alternating
+   section, which spent an entire screen of the page on twelve cards that all
+   read "PLANNED" — immediately after `LiveNow` had carefully said only two
+   labs exist. The honest denominator and the four equal sections were making
+   opposite claims about the same thing.
+
+   `frameworks` stays exported because `tests/content.test.ts` walks it for
+   link validity, and that check should cover the planned pillars too. */
+export const builtFrameworks = frameworks.filter(
+    (framework) => framework.status === "built",
+);
+
+export const plannedFrameworks = frameworks.filter(
+    (framework) => framework.status === "planned",
+);
 
 /* ---------------------------------------------------------------------------
    What is actually built, for the "Live now" section.
@@ -280,6 +260,66 @@ export const curriculum = {
     codingDomains: codingLabsData.length,
     codingLabs: codingLabsData.reduce(
         (total, domain) => total + domain.labs.length,
+        0,
+    ),
+};
+
+/* ---------------------------------------------------------------------------
+   What the platform is, in numbers it can prove.
+
+   Every figure below is counted out of the registries at build time, for the
+   same reason `liveLabs` is: a landing page that states its own scale is
+   stating something a reader can check, and the moment one of these is typed
+   by hand it starts drifting away from the thing it describes. The one number
+   that is *not* here is the test count — nothing on this page can derive it,
+   and a hard-coded "107 tests" would be stale by the next commit.
+   --------------------------------------------------------------------------- */
+
+const liveLabDefinitions = codingLabsData.flatMap((domain) =>
+    availableLabs(domain),
+);
+
+export const platformFacts = {
+    /** Labs a visitor can open and run today. */
+    liveLabs: liveLabDefinitions.length,
+    /** Sections every lab carries, authored or deliberately blank. */
+    sectionsPerLab: LAB_SECTIONS.length,
+    /** Listings a learner can execute in place, across the live labs. */
+    runnableListings: liveLabDefinitions.reduce(
+        (total, lab) =>
+            total +
+            (lab.implementation?.samples ?? []).filter(
+                (sample) => sample.runnable,
+            ).length,
+        0,
+    ),
+    /** Experiment widgets whose controls actually move. */
+    liveExperiments: liveLabDefinitions.filter(
+        (lab) => lab.experiment?.status === "live",
+    ).length,
+    /**
+     * Math lectures — authored, and mapped.
+     *
+     * Both halves, always. 2 of 218 is the true state of the math curriculum,
+     * and either number alone misleads in a different direction: the 2 makes
+     * the platform look like nothing, and the 218 makes it look finished.
+     */
+    mathLectures: mathClassData.reduce(
+        (total, category) =>
+            total +
+            category.units.reduce(
+                (units, unit) => units + availableLectures(unit).length,
+                0,
+            ),
+        0,
+    ),
+    mathLecturesMapped: mathClassData.reduce(
+        (total, category) =>
+            total +
+            category.units.reduce(
+                (units, unit) => units + allLectures(unit).length,
+                0,
+            ),
         0,
     ),
 };
