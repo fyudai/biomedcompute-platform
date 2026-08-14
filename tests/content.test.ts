@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import katex from "katex";
@@ -40,6 +40,7 @@ import {
 } from "@/features/landing/data";
 import { aboutPaths } from "@/features/about/data";
 import { pillarApproaches } from "@/features/approach/data";
+import { researchApplicationTopics } from "@/features/content/data/applicationData";
 
 import type { CodingLab, CodeSample } from "@/features/coding-content/types";
 import {
@@ -953,6 +954,190 @@ describe("links", () => {
                     `${pillar.slug}: topic "${topic.id}" is available but ${topic.href} is not a route`,
                 );
             }
+        }
+    });
+});
+
+/* ---- Curriculum documents ------------------------------------------------
+   `docs/curriculum/` states the syllabus at an altitude the data cannot be read
+   at — 218 lectures across 21 directories are not a curriculum anyone can see
+   the shape of — and holds the cross-pillar map that only two authored unit
+   hubs have committed to data so far.
+
+   That makes it a second description of the same thing, and a second
+   description drifts: a unit gets added, a lab gets renamed, and the document
+   quietly becomes fiction. Rule 1 of `docs/curriculum/README.md` is what makes
+   the drift detectable — every entry carries its registry id in backticks —
+   and this is the half that makes it fail loudly.
+
+   Both directions matter, and they catch different mistakes. A document citing
+   an id the registry does not have is a typo or a rename nobody followed
+   through. A registry id no document mentions is a piece of curriculum that
+   was added to the data and never planned — no chapter, no cross-links, no
+   place in the map.
+   -------------------------------------------------------------------------- */
+
+const CURRICULUM_DIR = new URL("docs/curriculum/", ROOT);
+
+/**
+ * Ids `docs/curriculum/` must name, each mapped to what it is so a failure can
+ * say which piece of curriculum went undocumented.
+ *
+ * **Lecture ids are deliberately absent.** Rule 2 of
+ * `docs/curriculum/README.md` stops the documents at chapter for math and at
+ * lab for coding: copying 218 lecture titles into markdown would duplicate the
+ * registry, and the duplicate is exactly what drifts. Adding them here would
+ * force the documents to grow tenfold — change the rule first, or not at all.
+ *
+ * A few ids collide across pillars (`information-theory` and
+ * `dynamical-systems` are each both a math unit and a coding domain, and
+ * `applications` is a chapter in two units). The map keeps the last
+ * description, which is fine: this is an existence check, and naming the id
+ * once satisfies every claim on it.
+ */
+function documentedIds(): Map<string, string> {
+    const ids = new Map<string, string>();
+
+    for (const category of mathClassData) {
+        ids.set(category.id, `math category ${category.href}`);
+        for (const unit of category.units) {
+            ids.set(unit.id, `math unit ${unit.href}`);
+            for (const chapter of unit.chapters) {
+                ids.set(
+                    chapter.id,
+                    `chapter "${chapter.title}" of ${unit.href}`,
+                );
+            }
+        }
+    }
+
+    for (const domain of codingLabsData) {
+        ids.set(domain.id, `coding domain ${domain.href}`);
+        for (const lab of domain.labs) ids.set(lab.id, `lab ${lab.href}`);
+    }
+
+    // The one pillar with no registry behind it — six topic cards and no
+    // dynamic route. The documents are ahead of the code here rather than
+    // behind it, so this is the direction that matters: an application domain
+    // must still appear in the authoring queue.
+    for (const topic of researchApplicationTopics) {
+        ids.set(topic.id, `research application domain "${topic.title}"`);
+    }
+
+    return ids;
+}
+
+/**
+ * Ids the documents propose that the registry does not have.
+ *
+ * Every entry is an open decision recorded in prose, not a mistake: a document
+ * proposing new curriculum has to be able to name it. Delete the entry when the
+ * proposal is adopted — the id becomes real — or when it is dropped.
+ *
+ * `cardiac-signals` — the seventh research-application domain that ECG work
+ * would need. See *Unplaced* in `research-applications.md`.
+ */
+const PROPOSED_IDS = new Set(["cardiac-signals"]);
+
+/**
+ * Every backticked token in a document that is making a claim about the
+ * registry.
+ *
+ * Three things are filtered out, and each for a reason:
+ *
+ *   - **Anything with a dot** is a filename or a property path —
+ *     `subject-map.md`, `CodingLab.lab`, `features/*​/data.ts`.
+ *   - **Slashed tokens** are `domain/lab` if the prefix is a real domain, and
+ *     a directory otherwise (`features/math-content/`, `docs/log/`). Checking
+ *     the prefix is what tells the two apart, and it keeps
+ *     `signal-processing/wrong-lab` in scope rather than skipping it as a path.
+ *   - **Single words** are as likely to be vocabulary (`planned`, `available`,
+ *     `id`) as ids, and the reverse check already proves every one-word id is
+ *     named. So only hyphenated tokens are checked forward — which is where a
+ *     typo actually hides. `information-geometory` is the mistake this catches,
+ *     and the directory of that name in `features/` is the proof it happens.
+ */
+function citedIds(text: string): string[] {
+    const cited: string[] = [];
+
+    for (const [, token] of text.matchAll(/`([^`\n]+)`/g)) {
+        if (token.includes(".")) continue;
+
+        if (token.includes("/")) {
+            const [prefix] = token.split("/");
+            if (codingLabsData.some((domain) => domain.id === prefix)) {
+                cited.push(token);
+            }
+            continue;
+        }
+
+        if (/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(token)) cited.push(token);
+    }
+
+    return cited;
+}
+
+describe("curriculum documents", () => {
+    const documents = readdirSync(CURRICULUM_DIR)
+        .filter((name) => name.endsWith(".md"))
+        .map((name) => ({
+            name,
+            text: readFileSync(new URL(name, CURRICULUM_DIR), "utf8"),
+        }));
+
+    const required = documentedIds();
+
+    // What a document is *allowed* to name: everything it must name, plus the
+    // `domain/lab` form, plus the open proposals. Lab paths are permitted but
+    // never required — the subject map cites a whole domain where all four of
+    // its labs apply, and spelling them out would say less.
+    const permitted = new Set([
+        ...required.keys(),
+        ...codingLabsData.flatMap((domain) =>
+            domain.labs.map((lab) => `${domain.id}/${lab.id}`),
+        ),
+        ...PROPOSED_IDS,
+    ]);
+
+    it("reads documents that actually cite ids", () => {
+        // Both checks below pass vacuously if the directory moves or the
+        // backtick convention is abandoned wholesale. This is the guard that
+        // notices, the same job the formula walker's own count check does.
+        assert.ok(documents.length > 0, `no .md files in ${CURRICULUM_DIR}`);
+        assert.ok(
+            documents.flatMap((doc) => citedIds(doc.text)).length > 50,
+            "the documents cite almost no ids — the backtick convention has lapsed, or citedIds() stopped matching",
+        );
+    });
+
+    it("cites no id the registry does not have", () => {
+        for (const { name, text } of documents) {
+            for (const id of citedIds(text)) {
+                assert.ok(
+                    permitted.has(id),
+                    `${name}: cites \`${id}\`, which is not in the registry — fix the id, or add it to PROPOSED_IDS if the document is proposing it`,
+                );
+            }
+        }
+    });
+
+    it("names every category, unit, chapter, domain, lab and application", () => {
+        const cited = new Set(
+            documents.flatMap(({ text }) => [
+                ...citedIds(text),
+                // One-word ids skip the forward check but still have to be
+                // named, so match them literally here.
+                ...[...text.matchAll(/`([a-z0-9-]+)`/g)].map(([, id]) => id),
+            ]),
+        );
+
+        for (const [id, what] of required) {
+            assert.ok(
+                cited.has(id) ||
+                    // A lab named only in its `domain/lab` form still counts.
+                    [...cited].some((token) => token.endsWith(`/${id}`)),
+                `${what} is in the registry but no document in docs/curriculum/ names \`${id}\``,
+            );
         }
     });
 });
